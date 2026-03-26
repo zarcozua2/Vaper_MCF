@@ -11,6 +11,7 @@ public class Producto {
 
 	@Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
+	@Column(name = "id_producto")
     private Long idProducto;
 	
 	@ManyToOne(fetch = FetchType.LAZY)
