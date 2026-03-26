@@ -9,6 +9,7 @@ public class DetallePedido {
 	
 	@Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
+	@Column(name = "id_detalle_pedido")
     private Long idDetallePedido;
 	
 	@ManyToOne(fetch = FetchType.LAZY)
