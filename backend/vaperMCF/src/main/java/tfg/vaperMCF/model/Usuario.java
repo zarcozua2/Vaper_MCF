@@ -1,5 +1,134 @@
 package tfg.vaperMCF.model;
 
+import jakarta.persistence.*;
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
+
+@Entity
+@Table(name = "usuario")
 public class Usuario {
 
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "id_usuario")
+    private Integer idUsuario;
+
+    @Column(name = "email", unique = true, nullable = false)
+    private String email;
+
+    @Column(name = "nombre", nullable = false)
+    private String nombre;
+
+    @Column(name = "contrasenia", nullable = false)
+    private String contrasenia;
+
+    @Column(name = "fecha_creacion")
+    private LocalDateTime fechaCreacion;
+    
+    @OneToOne(mappedBy = "usuario", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    private Carrito carrito;
+
+    @OneToOne(mappedBy = "usuario", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    private ListaDeseados ListaDeseados;
+
+    @OneToMany(mappedBy = "usuario", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<Direccion> direcciones = new ArrayList<>();
+
+    @OneToMany(mappedBy = "usuario")
+    private List<Pedido> pedidos = new ArrayList<>();
+
+    @OneToMany(mappedBy = "usuario")
+    private List<Resena> resenas = new ArrayList<>();
+
+
+    public Usuario() {
+        this.fechaCreacion = LocalDateTime.now();
+    }
+
+    public Usuario(String email, String nombre, String contrasenia) {
+        this();
+        this.email = email;
+        this.nombre = nombre;
+        this.contrasenia = contrasenia;
+    }
+
+    public Integer getIdUsuario() { 
+    	return idUsuario; 
+    	}
+    public void setIdUsuario(Integer idUsuario) { 
+    	this.idUsuario = idUsuario; 
+    	}
+
+    public String getEmail() { 
+    	return email; 
+    	}
+    public void setEmail(String email) { 
+    	this.email = email; 
+    	}
+
+    public String getNombre() { 
+    	return nombre; 
+    	}
+    public void setNombre(String nombre) { 
+    	this.nombre = nombre; 
+    	}
+
+    public String getContrasenia() { 
+    	return contrasenia; 
+    	}
+    public void setContrasenia(String contrasenia) { 
+    	this.contrasenia = contrasenia; 
+    	}
+
+    public LocalDateTime getFechaCreacion() { 
+    	return fechaCreacion; 
+    	}
+    public void setFechaCreacion(LocalDateTime fechaCreacion) { 
+    	this.fechaCreacion = fechaCreacion; 
+    	}
+
+    public Carrito getCarrito() { 
+    	return carrito; 
+    	}
+    public void setCarrito(Carrito carrito) { 
+    	this.carrito = carrito; 
+    	}
+
+    public ListaDeseados getListaDeseos() { 
+    	return ListaDeseados; 
+    	}
+    public void setListaDeseos(ListaDeseados listaDeseos) { 
+    	this.ListaDeseados = listaDeseos; 
+    	}
+
+    public List<Direccion> getDirecciones() { 
+    	return direcciones; 
+    	}
+    public void setDirecciones(List<Direccion> direcciones) { 
+    	this.direcciones = direcciones; 
+    	}
+
+    public List<Pedido> getPedidos() { 
+    	return pedidos; 
+    	}
+    public void setPedidos(List<Pedido> pedidos) { 
+    	this.pedidos = pedidos; 
+    	}
+
+    public List<Resena> getResenas() { 
+    	return resenas; 
+    	}
+    public void setResenas(List<Resena> resenas) { 
+    	this.resenas = resenas; 
+    	}
+
+    @Override
+    public String toString() {
+        return "Usuario{" +
+                "id=" + idUsuario +
+                ", email='" + email + '\'' +
+                ", nombre='" + nombre + '\'' +
+                '}';
+    }
 }
