@@ -19,9 +19,8 @@ public class Carrito {
     private Usuario usuario;
 
     @Column(name = "fecha_actualizacion")
-    @Temporal(TemporalType.TIMESTAMP)
     private LocalDateTime fechaActualizacion;
-    
+
     @OneToMany(mappedBy = "carrito")
     private List<DetalleCarrito> detallesCarrito = new ArrayList<>();
 
@@ -66,4 +65,3 @@ public class Carrito {
                 '}';
     }
 }
-

@@ -16,8 +16,8 @@ public class Descuento {
 
     @Column(name = "codigo", unique = true)
     private String codigo;
-    
-    //FIJO, PORCENTAJE
+
+    // FIJO, PORCENTAJE
 
     @Column(name = "tipo")
     private String tipo;
@@ -26,12 +26,11 @@ public class Descuento {
     private Double valor;
 
     @Column(name = "fecha_expiracion")
-    @Temporal(TemporalType.DATE)
     private LocalDateTime fechaExpiracion;
 
     @Column(name = "uso_maximo")
     private Integer usoMaximo;
-    
+
     @OneToMany(mappedBy = "descuento")
     private List<Pedido> pedidos = new ArrayList<>();
 
@@ -105,4 +104,3 @@ public class Descuento {
                 '}';
     }
 }
-

@@ -7,6 +7,6 @@ import org.springframework.stereotype.Repository;
 import tfg.vaperMCF.model.Categoria;
 
 @Repository
-public interface CategoriaRepository extends JpaRepository <Categoria, Long>{
-	Optional<Categoria> findByNombre(String nombre);
+public interface CategoriaRepository extends JpaRepository<Categoria, Long> {
+	Optional<Categoria> findByNombreCategoria(String nombreCategoria);
 }
