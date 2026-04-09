@@ -8,6 +8,6 @@ import tfg.vaperMCF.model.Usuario;
 
 @Repository
 public interface UsuarioRepository extends JpaRepository<Usuario, Long>{
-	Usuario findUserByUsername(String nombre);
+	Usuario findUserBynombre(String nombre);
 	Optional<Usuario> findByEmail(String email);
 }

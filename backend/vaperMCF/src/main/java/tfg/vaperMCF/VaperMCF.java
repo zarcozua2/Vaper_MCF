@@ -2,11 +2,11 @@ package tfg.vaperMCF;
 
 import org.springframework.boot.SpringApplication;
 
+import org.springframework.boot.autoconfigure.SpringBootApplication;
 
-public class VaperMCF 
-{
-    public static void main( String[] args )
-    {
-    	SpringApplication.run(VaperMCF.class, args);
+@SpringBootApplication
+public class VaperMCF {
+    public static void main(String[] args) {
+        SpringApplication.run(VaperMCF.class, args);
     }
 }
