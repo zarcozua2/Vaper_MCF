@@ -12,7 +12,7 @@ public class Usuario {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id_usuario")
-    private Integer idUsuario;
+    private Long idUsuario;
 
     @Column(name = "email", unique = true, nullable = false)
     private String email;
@@ -53,10 +53,10 @@ public class Usuario {
         this.contrasenia = contrasenia;
     }
 
-    public Integer getIdUsuario() { 
+    public Long getIdUsuario() { 
     	return idUsuario; 
     	}
-    public void setIdUsuario(Integer idUsuario) { 
+    public void setIdUsuario(Long idUsuario) { 
     	this.idUsuario = idUsuario; 
     	}
 

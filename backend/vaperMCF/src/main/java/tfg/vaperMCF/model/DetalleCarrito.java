@@ -9,7 +9,7 @@ public class DetalleCarrito {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id_detalle_carrito")
-    private Integer idDetalleCarrito;
+    private Long idDetalleCarrito;
 
     // Relación Muchos a Uno con Carritos
     @ManyToOne
@@ -33,11 +33,11 @@ public class DetalleCarrito {
         this.cantidad = cantidad;
     }
 
-    public Integer getIdDetalleCarrito() {
+    public Long getIdDetalleCarrito() {
         return idDetalleCarrito;
     }
 
-    public void setIdDetalleCarrito(Integer idDetalleCarrito) {
+    public void setIdDetalleCarrito(Long idDetalleCarrito) {
         this.idDetalleCarrito = idDetalleCarrito;
     }
 
@@ -76,4 +76,3 @@ public class DetalleCarrito {
                 '}';
     }
 }
-

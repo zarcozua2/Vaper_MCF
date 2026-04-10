@@ -9,5 +9,5 @@ import tfg.vaperMCF.model.Carrito;
 
 @Repository
 public interface CarritoRepository extends JpaRepository <Carrito, Long>{
-	Optional<Carrito> findByUsuarioIdUsuario(Integer idUsuario);
+	Optional<Carrito> findByUsuarioIdUsuario(Long idUsuario);
 }

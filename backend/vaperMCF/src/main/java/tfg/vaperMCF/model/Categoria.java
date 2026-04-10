@@ -12,7 +12,7 @@ public class Categoria {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id_categoria")
-    private Integer idCategoria;
+    private Long idCategoria;
 
     @Column(name = "nombre_categoria")
     private String nombreCategoria;
@@ -31,11 +31,11 @@ public class Categoria {
         this.descripcion = descripcion;
     }
 
-    public Integer getIdCategoria() {
+    public Long getIdCategoria() {
         return idCategoria;
     }
 
-    public void setIdCategoria(Integer idCategoria) {
+    public void setIdCategoria(Long idCategoria) {
         this.idCategoria = idCategoria;
     }
 
@@ -64,4 +64,3 @@ public class Categoria {
                 '}';
     }
 }
-

@@ -12,12 +12,12 @@ public class Descuento {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id_descuento")
-    private Integer idDescuento;
+    private Long idDescuento;
 
     @Column(name = "codigo", unique = true)
     private String codigo;
-
-    // FIJO, PORCENTAJE
+    
+    //FIJO, PORCENTAJE
 
     @Column(name = "tipo")
     private String tipo;
@@ -30,7 +30,7 @@ public class Descuento {
 
     @Column(name = "uso_maximo")
     private Integer usoMaximo;
-
+    
     @OneToMany(mappedBy = "descuento")
     private List<Pedido> pedidos = new ArrayList<>();
 
@@ -44,11 +44,11 @@ public class Descuento {
         this.usoMaximo = usoMaximo;
     }
 
-    public Integer getIdDescuento() {
+    public Long getIdDescuento() {
         return idDescuento;
     }
 
-    public void setIdDescuento(Integer idDescuento) {
+    public void setIdDescuento(Long idDescuento) {
         this.idDescuento = idDescuento;
     }
 
