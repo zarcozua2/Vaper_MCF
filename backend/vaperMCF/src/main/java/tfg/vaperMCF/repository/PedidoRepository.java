@@ -7,5 +7,5 @@ import tfg.vaperMCF.model.Pedido;
 
 @Repository
 public interface PedidoRepository extends JpaRepository<Pedido, Long>{
-	List<Pedido> findByUsuarioIdUsuario(Integer idUsuario);
+	List<Pedido> findByUsuarioIdUsuario(Long idUsuario);
 }

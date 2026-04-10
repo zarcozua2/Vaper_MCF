@@ -8,5 +8,5 @@ import tfg.vaperMCF.model.Producto;
 
 @Repository
 public interface ProductoRepository extends JpaRepository<Producto, Long> {
-	List<Producto> findByCategoriaIdCategoria(Integer idCategoria);
+	List<Producto> findByCategoriaIdCategoria(Long idCategoria);
 }

@@ -12,7 +12,7 @@ public class Direccion {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id_direccion")
-    private Integer idDireccion;
+    private Long idDireccion;
 
     // Relación Muchos a Uno con Usuarios
     @ManyToOne
@@ -49,11 +49,11 @@ public class Direccion {
         this.tipo = tipo;
     }
 
-    public Integer getIdDireccion() {
+    public Long getIdDireccion() {
         return idDireccion;
     }
 
-    public void setIdDireccion(Integer idDireccion) {
+    public void setIdDireccion(Long idDireccion) {
         this.idDireccion = idDireccion;
     }
 

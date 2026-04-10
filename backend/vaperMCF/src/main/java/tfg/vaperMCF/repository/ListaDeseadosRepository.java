@@ -8,5 +8,5 @@ import tfg.vaperMCF.model.ListaDeseados;
 
 @Repository
 public interface ListaDeseadosRepository extends JpaRepository <ListaDeseados, Long>{
-	Optional<ListaDeseados> findByUsuarioIdUsuario(Integer idUsuario);
+	Optional<ListaDeseados> findByUsuarioIdUsuario(Long idUsuario);
 }

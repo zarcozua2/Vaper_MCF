@@ -10,7 +10,7 @@ public class Resena {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id_resena")
-    private Integer idResena;
+    private Long idResena;
 
     // Relación Muchos a Uno con Productos
     @ManyToOne
@@ -42,11 +42,11 @@ public class Resena {
         this.fecha = LocalDateTime.now();
     }
 
-    public Integer getIdResena() {
+    public Long getIdResena() {
         return idResena;
     }
 
-    public void setIdResena(Integer idResena) {
+    public void setIdResena(Long idResena) {
         this.idResena = idResena;
     }
 

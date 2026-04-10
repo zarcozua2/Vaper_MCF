@@ -8,6 +8,6 @@ import tfg.vaperMCF.model.Resena;
 
 @Repository
 public interface ResenaRepository extends JpaRepository<Resena, Long>{
-	List<Resena> findByUsuarioIdUsuario(Integer idUsuario);
+	List<Resena> findByUsuarioIdUsuario(Long idUsuario);
 	List<Resena> findByProductoIdProducto(Long idProducto);
 }

@@ -8,5 +8,5 @@ import tfg.vaperMCF.model.DetalleCarrito;
 
 @Repository
 public interface DetalleCarritoRepository extends JpaRepository <DetalleCarrito, Long>{
-	List<DetalleCarrito> findByCarritoIdCarrito(Integer idCarrito);
+	List<DetalleCarrito> findByCarritoIdCarrito(Long idCarrito);
 }

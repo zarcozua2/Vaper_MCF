@@ -8,5 +8,5 @@ import tfg.vaperMCF.model.Direccion;
 
 @Repository
 public interface DireccionRepository extends JpaRepository<Direccion, Long>{
-	List<Direccion> findByUsuarioIdUsuario(Integer idUsuario);
+	List<Direccion> findByUsuarioIdUsuario(Long idUsuario);
 }
