@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VaperMCF - Inicio</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- ===== HEADER ===== -->
+    <header>
+        <div class="header-top">
+
+            <!-- Logo y nombre -->
+            <a href="index.html" class="logo-link">
+                <img src="img/logo.png" alt="Logo VaperMCF" class="logo">
+                <span class="logo-text">VaperMCF</span>
+            </a>
+
+            <!-- Buscador y filtro de categorías (las categorías se cargan desde el backend) -->
+            <div class="search-container">
+                <input type="text" id="search-input" placeholder="Buscar productos...">
+                <select id="category-filter">
+                    <option value="todas">Todas las categorías</option>
+                    <!-- Las demás opciones se añaden dinámicamente desde la API de categorías -->
+                </select>
+            </div>
+
+            <!-- Acciones: wishlist, carrito, perfil/login -->
+            <div class="header-actions">
+
+                <!-- Lista de deseos -->
+                <div class="action-item">
+                    <span class="action-link" id="wishlist-trigger">
+                        ❤️ <span class="badge" id="wishlist-badge">0</span>
+                    </span>
+                    <div class="wishlist-dropdown" id="wishlist-menu">
+                        <div class="wishlist-header">
+                            <h4>Mis Deseos</h4>
+                            <span id="close-wishlist" style="cursor:pointer">✖</span>
+                        </div>
+                        <div id="wishlist-items-list"></div>
+                    </div>
+                </div>
+
+                <!-- Carrito -->
+                <div class="action-item">
+                    <span class="action-link" id="cart-trigger">
+                        🛒 <span class="badge" id="cart-badge">0</span>
+                    </span>
+                    <div class="wishlist-dropdown" id="cart-menu">
+                        <div class="wishlist-header">
+                            <h4>Mi Carrito</h4>
+                            <span id="close-cart" style="cursor:pointer">✖</span>
+                        </div>
+                        <div id="cart-items-list"></div>
+                        <div class="cart-total">
+                            <strong>Total: <span id="cart-total-price">0,00</span>€</strong>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Perfil del usuario (visible cuando hay sesión) -->
+                <div class="action-item" id="header-perfil" style="display:none">
+                    <a href="perfil.html" class="profile-icon">👤 Mi Perfil</a>
+                </div>
+
+                <!-- Botón Login (visible cuando NO hay sesión) -->
+                <div class="action-item" id="header-login">
+                    <button class="btn-header-login" id="btn-abrir-login">Iniciar Sesión</button>
+                </div>
+
+            </div>
+        </div>
+        <!-- Overlay para cerrar los dropdowns al hacer clic fuera -->
+        <div id="overlay-js" class="overlay"></div>
+    </header>
+
+    <!-- ===== CATÁLOGO PRINCIPAL ===== -->
+    <main class="container">
+        <h2>Catálogo de Productos</h2>
+        <section class="product-grid" id="main-catalog"></section>
+    </main>
+
+    <!-- ===== MODAL LOGIN / REGISTRO ===== -->
+    <div class="modal-overlay" id="modal-login">
+        <div class="modal-box">
+
+            <button class="btn-modal-close" id="btn-cerrar-login">✕</button>
+
+            <!-- Pestañas Login / Registro -->
+            <div class="modal-tabs">
+                <button class="modal-tab active" data-tab="tab-login">Iniciar Sesión</button>
+                <button class="modal-tab" data-tab="tab-registro">Crear Cuenta</button>
+            </div>
+
+            <!-- Formulario Login -->
+            <!-- Campos: email + contrasenia (modelo Usuario) -->
+            <div class="modal-form active" id="tab-login">
+                <label for="login-email">Correo Electrónico</label>
+                <input type="email" id="login-email" placeholder="alumno@dam.es">
+
+                <label for="login-pass">Contraseña</label>
+                <input type="password" id="login-pass" placeholder="••••••••">
+
+                <button class="btn-modal-submit" id="btn-login-submit">Entrar</button>
+            </div>
+
+            <!-- Formulario Registro -->
+            <!-- Campos: nombre + email + contrasenia (modelo Usuario) -->
+            <div class="modal-form" id="tab-registro">
+                <label for="reg-nombre">Nombre de Usuario</label>
+                <input type="text" id="reg-nombre" placeholder="Tu nombre">
+
+                <label for="reg-email">Correo Electrónico</label>
+                <input type="email" id="reg-email" placeholder="alumno@dam.es">
+
+                <label for="reg-pass">Contraseña</label>
+                <input type="password" id="reg-pass" placeholder="••••••••">
+
+                <button class="btn-modal-submit" id="btn-registro-submit">Crear Cuenta</button>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- ===== FOOTER ===== -->
+    <footer>
+        <div class="container">
+            <div class="footer-links">
+                <a href="#">Contáctanos</a> |
+                <a href="#">Términos y Condiciones</a> |
+                <a href="#">Política de Privacidad</a>
+            </div>
+            <p>&copy; 2026 VaperMCF. Todos los derechos reservados.</p>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>
