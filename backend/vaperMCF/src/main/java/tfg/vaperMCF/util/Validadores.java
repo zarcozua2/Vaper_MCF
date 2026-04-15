@@ -1,4 +1,4 @@
-package tfg.vaperMCF.service;
+package tfg.vaperMCF.util;
 
 public class Validadores {
 	
