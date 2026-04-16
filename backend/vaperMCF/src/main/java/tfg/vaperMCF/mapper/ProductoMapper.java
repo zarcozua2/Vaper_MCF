@@ -1,5 +1,7 @@
 package tfg.vaperMCF.mapper;
 
+import java.util.List;
+
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import tfg.vaperMCF.model.Producto;
@@ -16,4 +18,5 @@ public interface ProductoMapper {
 
     @Mapping(target = "promedioPuntuacion", expression = "java(producto.getPromedioPuntuacion())")
     ProductoDto toResponse(Producto producto);
+    List<ProductoDto> toResponseList(List<Producto> productos);
 }
