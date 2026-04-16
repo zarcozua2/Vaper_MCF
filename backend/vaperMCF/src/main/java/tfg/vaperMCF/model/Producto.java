@@ -49,7 +49,7 @@ public class Producto {
 	}
 	
 	public double getPromedioPuntuacion() {
-		//TERMINAR METODO DE PUNTUACION
+		//TODO: terminar metodo de puntuacion.
 		double puntuacion = 0.0;
 		if(resenas != null && !resenas.isEmpty()) {
 			

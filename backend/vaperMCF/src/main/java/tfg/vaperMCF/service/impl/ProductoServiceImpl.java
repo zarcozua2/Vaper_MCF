@@ -4,6 +4,7 @@ package tfg.vaperMCF.service.impl;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import tfg.vaperMCF.dto.response.ProductoDto;
+import tfg.vaperMCF.exception.AppExceptions;
 import tfg.vaperMCF.mapper.ProductoMapper;
 import tfg.vaperMCF.model.Producto;
 import tfg.vaperMCF.repository.ProductoRepository;
@@ -11,7 +12,7 @@ import tfg.vaperMCF.service.ProductoService;
 
 import java.util.List;
 import java.util.stream.Collectors;
-
+//TODO: terminar de crear todas las service implementation.
 @Service
 public class ProductoServiceImpl implements ProductoService {
 
@@ -24,16 +25,22 @@ public class ProductoServiceImpl implements ProductoService {
 
     @Override
     public ProductoDto getProductoById(Long id) {
-        Producto producto = productoRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Producto no encontrado"));
+    	
+    	Producto producto = productoRepository.findById(id).orElse(null);
+
+        if (producto == null) {
+            throw new AppExceptions.ResourceNotFoundException("Producto no encontrado");
+        }
+
         return productoMapper.toResponse(producto);
     }
 
     @Override
     public List<ProductoDto> getAllProductos() {
-        return productoRepository.findAll()
-                .stream()
-                .map(productoMapper::toResponse)
-                .collect(Collectors.toList());
+    	
+    	List<ProductoDto> productosDto = productoMapper
+    			.toResponseList(productoRepository.findAll());
+
+        return productosDto;
     }
 }
