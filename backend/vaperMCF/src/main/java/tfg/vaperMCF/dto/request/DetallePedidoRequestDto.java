@@ -8,6 +8,7 @@ import lombok.NoArgsConstructor;
 @Data
 @NoArgsConstructor
 public class DetallePedidoRequestDto {
+	
     @NotNull(message = "El ID del producto es obligatorio")
     private Long idProducto;
     @NotNull(message = "La cantidad es obligatoria")

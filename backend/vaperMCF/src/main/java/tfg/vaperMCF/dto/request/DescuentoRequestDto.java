@@ -9,6 +9,7 @@ import lombok.NoArgsConstructor;
 @Data
 @NoArgsConstructor
 public class DescuentoRequestDto {
+	
     @NotBlank(message = "El código de descuento es obligatorio")
     private String codigo;
     @NotBlank(message = "El tipo de descuento es obligatorio")

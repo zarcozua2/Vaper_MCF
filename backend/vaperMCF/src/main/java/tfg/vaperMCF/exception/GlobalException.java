@@ -6,7 +6,6 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 import tfg.vaperMCF.dto.response.ErrorResponse;
-import tfg.vaperMCF.exception.AppExceptions;
 
 import java.time.LocalDateTime;
 
@@ -16,12 +15,17 @@ public class GlobalException {
     // Maneja cualquier 404
     @ExceptionHandler(AppExceptions.ResourceNotFoundException.class)
     public ResponseEntity<ErrorResponse> handleNotFound(AppExceptions.ResourceNotFoundException ex) {
+    	
         ErrorResponse error = new ErrorResponse(
                 LocalDateTime.now(), 
                 ex.getMessage(), 
                 HttpStatus.NOT_FOUND.value()
         );
-        return new ResponseEntity<>(error, HttpStatus.NOT_FOUND);
+        
+        ResponseEntity <ErrorResponse> traduccionError = 
+        		new ResponseEntity<ErrorResponse>(error, HttpStatus.NOT_FOUND);
+        
+        return traduccionError;
     }
 
     // Maneja cualquier 400
@@ -32,7 +36,11 @@ public class GlobalException {
                 ex.getMessage(), 
                 HttpStatus.BAD_REQUEST.value()
         );
-        return new ResponseEntity<>(error, HttpStatus.BAD_REQUEST);
+        
+        ResponseEntity <ErrorResponse> traduccionError = 
+        		new ResponseEntity<ErrorResponse>(error, HttpStatus.BAD_REQUEST);
+        
+        return traduccionError;
     }
     
     // Maneja cualquier 401
@@ -43,7 +51,11 @@ public class GlobalException {
                 ex.getMessage(), 
                 HttpStatus.UNAUTHORIZED.value()
         );
-        return new ResponseEntity<>(error, HttpStatus.BAD_REQUEST);
+        
+        ResponseEntity <ErrorResponse> traduccionError = 
+        		new ResponseEntity<ErrorResponse>(error, HttpStatus.UNAUTHORIZED);
+        
+        return traduccionError;
     }
 
     // Maneja errores inesperados (500) 
@@ -54,6 +66,10 @@ public class GlobalException {
                 "Ha ocurrido un error inesperado en el servidor", 
                 HttpStatus.INTERNAL_SERVER_ERROR.value()
         );
-        return new ResponseEntity<>(error, HttpStatus.INTERNAL_SERVER_ERROR);
+        
+        ResponseEntity <ErrorResponse> traduccionError = 
+        		new ResponseEntity<ErrorResponse>(error, HttpStatus.INTERNAL_SERVER_ERROR);
+        
+        return traduccionError;
     }
 }

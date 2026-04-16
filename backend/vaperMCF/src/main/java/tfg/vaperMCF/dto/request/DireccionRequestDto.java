@@ -8,6 +8,7 @@ import lombok.NoArgsConstructor;
 @Data
 @NoArgsConstructor
 public class DireccionRequestDto {
+	
     @NotBlank(message = "La calle es obligatoria")
     private String calle;
     @NotBlank(message = "La ciudad es obligatoria")
