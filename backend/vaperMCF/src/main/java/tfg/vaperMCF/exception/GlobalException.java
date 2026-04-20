@@ -4,72 +4,43 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
-
 import tfg.vaperMCF.dto.response.ErrorResponse;
-
 import java.time.LocalDateTime;
 
 @RestControllerAdvice
 public class GlobalException {
-
-    // Maneja cualquier 404
+	
+	//Error 404
     @ExceptionHandler(AppExceptions.ResourceNotFoundException.class)
     public ResponseEntity<ErrorResponse> handleNotFound(AppExceptions.ResourceNotFoundException ex) {
-    	
-        ErrorResponse error = new ErrorResponse(
-                LocalDateTime.now(), 
-                ex.getMessage(), 
-                HttpStatus.NOT_FOUND.value()
-        );
-        
-        ResponseEntity <ErrorResponse> traduccionError = 
-        		new ResponseEntity<ErrorResponse>(error, HttpStatus.NOT_FOUND);
-        
-        return traduccionError;
-    }
-
-    // Maneja cualquier 400
-    @ExceptionHandler(AppExceptions.BadRequestException.class)
-    public ResponseEntity<ErrorResponse> handleBadRequest(AppExceptions.BadRequestException ex) {
-        ErrorResponse error = new ErrorResponse(
-                LocalDateTime.now(), 
-                ex.getMessage(), 
-                HttpStatus.BAD_REQUEST.value()
-        );
-        
-        ResponseEntity <ErrorResponse> traduccionError = 
-        		new ResponseEntity<ErrorResponse>(error, HttpStatus.BAD_REQUEST);
-        
-        return traduccionError;
+        return crearRespuestaError(ex.getMessage(), HttpStatus.NOT_FOUND);
     }
     
-    // Maneja cualquier 401
+    //Error 400
+    @ExceptionHandler(AppExceptions.BadRequestException.class)
+    public ResponseEntity<ErrorResponse> handleBadRequest(AppExceptions.BadRequestException ex) {
+        return crearRespuestaError(ex.getMessage(), HttpStatus.BAD_REQUEST);
+    }
+    
+    //Error 401
     @ExceptionHandler(AppExceptions.UnauthorizedException.class)
     public ResponseEntity<ErrorResponse> handleNotAuthorized(AppExceptions.UnauthorizedException ex) {
-        ErrorResponse error = new ErrorResponse(
-                LocalDateTime.now(), 
-                ex.getMessage(), 
-                HttpStatus.UNAUTHORIZED.value()
-        );
-        
-        ResponseEntity <ErrorResponse> traduccionError = 
-        		new ResponseEntity<ErrorResponse>(error, HttpStatus.UNAUTHORIZED);
-        
-        return traduccionError;
+        return crearRespuestaError(ex.getMessage(), HttpStatus.UNAUTHORIZED);
+    }
+    
+    //Error 500
+    @ExceptionHandler(Exception.class)
+    public ResponseEntity<ErrorResponse> handleGeneralException(Exception ex) { 
+        return crearRespuestaError("Ha ocurrido un error inesperado en el servidor", HttpStatus.INTERNAL_SERVER_ERROR);
     }
 
-    // Maneja errores inesperados (500) 
-    @ExceptionHandler(Exception.class)
-    public ResponseEntity<ErrorResponse> handleGeneralException(Exception ex) {
+ 
+    private ResponseEntity<ErrorResponse> crearRespuestaError(String mensaje, HttpStatus status) {
         ErrorResponse error = new ErrorResponse(
                 LocalDateTime.now(), 
-                "Ha ocurrido un error inesperado en el servidor", 
-                HttpStatus.INTERNAL_SERVER_ERROR.value()
+                mensaje, 
+                status.value()
         );
-        
-        ResponseEntity <ErrorResponse> traduccionError = 
-        		new ResponseEntity<ErrorResponse>(error, HttpStatus.INTERNAL_SERVER_ERROR);
-        
-        return traduccionError;
+        return new ResponseEntity<>(error, status);
     }
 }

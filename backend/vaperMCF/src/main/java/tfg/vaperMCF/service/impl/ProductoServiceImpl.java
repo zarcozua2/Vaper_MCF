@@ -31,7 +31,9 @@ public class ProductoServiceImpl implements ProductoService {
             throw new AppExceptions.ResourceNotFoundException("Producto no encontrado");
         }
 
-        return productoMapper.toResponse(producto);
+        ProductoDto productoTraducido = productoMapper.toResponse(producto);
+       
+        return productoTraducido;
     }
 
     @Override
