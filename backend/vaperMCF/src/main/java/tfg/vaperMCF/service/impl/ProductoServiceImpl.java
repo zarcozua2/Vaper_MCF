@@ -11,7 +11,6 @@ import tfg.vaperMCF.repository.ProductoRepository;
 import tfg.vaperMCF.service.ProductoService;
 
 import java.util.List;
-import java.util.stream.Collectors;
 //TODO: terminar de crear todas las service implementation.
 @Service
 public class ProductoServiceImpl implements ProductoService {
@@ -32,7 +31,9 @@ public class ProductoServiceImpl implements ProductoService {
             throw new AppExceptions.ResourceNotFoundException("Producto no encontrado");
         }
 
-        return productoMapper.toResponse(producto);
+        ProductoDto productoTraducido = productoMapper.toResponse(producto);
+       
+        return productoTraducido;
     }
 
     @Override
