@@ -5,6 +5,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import tfg.vaperMCF.dto.response.UsuarioResponseDto;
+import tfg.vaperMCF.dto.request.LoginRequestDto;
+import tfg.vaperMCF.dto.request.RegistroRequestDto;
 import tfg.vaperMCF.dto.request.UsuarioRequestDto;
 import tfg.vaperMCF.service.UsuarioService;
 
@@ -16,6 +18,20 @@ public class UsuarioController {
 
     @Autowired
     private UsuarioService usuarioService;
+
+    // ==================== AUTENTICACIÓN ====================
+
+    @PostMapping("/login")
+    public ResponseEntity<UsuarioResponseDto> login(@RequestBody LoginRequestDto request) {
+        return ResponseEntity.ok(usuarioService.login(request));
+    }
+
+    @PostMapping("/registro")
+    public ResponseEntity<UsuarioResponseDto> registro(@RequestBody RegistroRequestDto request) {
+        return new ResponseEntity<>(usuarioService.registro(request), HttpStatus.CREATED);
+    }
+
+    // ==================== CRUD ====================
 
     @GetMapping("/{id}")
     public ResponseEntity<UsuarioResponseDto> getUsuarioById(@PathVariable Long id) {
@@ -43,3 +59,4 @@ public class UsuarioController {
         return ResponseEntity.noContent().build();
     }
 }
+

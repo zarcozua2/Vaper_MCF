@@ -1,0 +1,82 @@
+export let cart = JSON.parse(localStorage.getItem('vapermcf_cart')) || [];
+
+export function guardarCarrito() {
+    localStorage.setItem('vapermcf_cart', JSON.stringify(cart));
+}
+
+export function addToCart(producto) {
+    if (!producto || producto.stock === 0) return;
+
+    const existente = cart.find(i => i.idProducto === producto.idProducto);
+    if (existente) {
+        existente.cantidad++;
+    } else {
+        cart.push({ ...producto, cantidad: 1 });
+    }
+
+    guardarCarrito();
+    actualizarCarritoUI();
+    animarIconoCarrito();
+}
+
+export function actualizarCarritoUI() {
+    const container = document.getElementById('cart-items-list');
+    const badge = document.getElementById('cart-badge');
+    const totalEl = document.getElementById('cart-total-price');
+    if (!container || !badge || !totalEl) return;
+
+    container.innerHTML = '';
+    let total = 0;
+    let count = 0;
+
+    cart.forEach(item => {
+        total += item.precio * item.cantidad;
+        count += item.cantidad;
+
+        const el = document.createElement('div');
+        el.className = 'wishlist-item';
+        el.innerHTML = `
+            <img src="${item.imageUrl}" alt="${item.nombre}">
+            <div class="item-info">
+                <span class="item-name">${item.nombre}</span>
+                <div class="item-quantity">
+                    <button class="change-qty" data-id="${item.idProducto}" data-amt="-1">−</button>
+                    <span>${item.cantidad}</span>
+                    <button class="change-qty" data-id="${item.idProducto}" data-amt="1">+</button>
+                </div>
+            </div>
+            <span>${(item.precio * item.cantidad).toLocaleString('es-ES')}€</span>
+        `;
+        container.appendChild(el);
+    });
+
+    badge.textContent = count;
+    totalEl.textContent = total.toLocaleString('es-ES', { minimumFractionDigits: 2 });
+
+    // Eventos de cambio de cantidad
+    container.querySelectorAll('.change-qty').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const id = parseInt(btn.dataset.id);
+            const amt = parseInt(btn.dataset.amt);
+            const item = cart.find(i => i.idProducto === id);
+            if (!item) return;
+            item.cantidad += amt;
+            if (item.cantidad <= 0) cart = cart.filter(i => i.idProducto !== id);
+            guardarCarrito();
+            actualizarCarritoUI();
+        });
+    });
+}
+
+export function animarIconoCarrito() {
+    const cartIcon = document.getElementById('cart-trigger');
+    if (!cartIcon) return;
+    cartIcon.classList.remove('jump');
+    void cartIcon.offsetWidth; // Reinicia la animación
+    cartIcon.classList.add('jump');
+    setTimeout(() => cartIcon.classList.remove('jump'), 300);
+}
+
+export function initCart() {
+    actualizarCarritoUI();
+}

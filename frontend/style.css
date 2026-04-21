@@ -451,6 +451,18 @@ button:hover { background: #219653; }
 }
 .btn-modal-submit:hover { background: #219653; }
 
+/* Mensaje de error en formularios del modal */
+.form-error {
+    display: none;
+    color: #e74c3c;
+    font-size: 0.85rem;
+    margin: 0 0 12px 0;
+    padding: 8px 12px;
+    background: #fdecea;
+    border-radius: 5px;
+    border-left: 3px solid #e74c3c;
+}
+
 .btn-modal-close {
     position: absolute;
     top: 15px;
