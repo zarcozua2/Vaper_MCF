@@ -1,4 +1,4 @@
-package tfg.vaperMCF.service.aux;
+package tfg.vaperMCF.service.auxiliar;
 //TODO: implementar clase e generar factura mariete.
 public class GenerarFactura {
 
