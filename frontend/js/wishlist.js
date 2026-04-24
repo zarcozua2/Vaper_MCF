@@ -1,7 +1,39 @@
-export let wishlist = JSON.parse(localStorage.getItem('vapermcf_wishlist')) || [];
+import { getUsuarioActual } from './auth.js';
+
+export let wishlist = [];
+
+function getWishlistKey() {
+    const u = getUsuarioActual();
+    return u ? `vapermcf_wishlist_${u.idUsuario}` : null;
+}
+
+export function cargarWishlist() {
+    const key = getWishlistKey();
+    if (key) {
+        wishlist = JSON.parse(localStorage.getItem(key)) || [];
+    } else {
+        wishlist = [];
+    }
+    actualizarWishlistUI();
+    document.dispatchEvent(new CustomEvent('wishlistUpdated', { detail: { idProducto: -1 } }));
+}
+
+// Call initially
+cargarWishlist();
 
 export function guardarWishlist() {
-    localStorage.setItem('vapermcf_wishlist', JSON.stringify(wishlist));
+    const key = getWishlistKey();
+    if (key) {
+        localStorage.setItem(key, JSON.stringify(wishlist));
+    }
+}
+
+export function limpiarWishlist() {
+    wishlist.length = 0; // Empty memory array so hearts aren't red, but DON'T delete from localStorage backend
+    actualizarWishlistUI();
+    document.dispatchEvent(new CustomEvent('wishlistUpdated', { 
+        detail: { idProducto: -1 } 
+    }));
 }
 
 export function toggleWishlist(producto) {

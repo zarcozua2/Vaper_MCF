@@ -1,12 +1,27 @@
 import { API_BASE } from './config.js';
 import { addToCart } from './cart.js';
 import { toggleWishlist, wishlist } from './wishlist.js';
+import { getUsuarioActual } from './auth.js';
 
 let productos = [];
+let catSeleccionada = 'todas';
 
 const catalogContainer = document.getElementById('main-catalog');
-const categoryFilter   = document.getElementById('category-filter');
-const searchInput      = document.getElementById('search-input');
+const searchInput = document.getElementById('search-input');
+const btnToggleCategories = document.getElementById('btn-toggle-categories');
+const categorySidebar = document.getElementById('category-sidebar');
+
+if (btnToggleCategories && categorySidebar) {
+    btnToggleCategories.addEventListener('click', () => {
+        categorySidebar.classList.toggle('collapsed');
+        const icon = btnToggleCategories.querySelector('.toggle-icon');
+        if (categorySidebar.classList.contains('collapsed')) {
+            icon.textContent = 'Categorias ▶';
+        } else {
+            icon.textContent = '▼';
+        }
+    });
+}
 
 async function cargarProductos() {
     if (!catalogContainer) return;
@@ -19,13 +34,13 @@ async function cargarProductos() {
         const data = await res.json();
 
         productos = data.map(p => ({
-            idProducto : p.idProducto,
-            nombre     : p.nombre,
+            idProducto: p.idProducto,
+            nombre: p.nombre,
             descripcion: p.descripcion,
-            precio     : parseFloat(p.precio),
-            imageUrl   : p.imageUrl || 'img/vaper.jpg',
-            stock      : p.stock,
-            categoria  : p.categoria?.nombreCategoria ?? 'Sin categoría'
+            precio: parseFloat(p.precio),
+            imageUrl: p.imageUrl || 'img/vaper.jpg',
+            stock: p.stock,
+            categoria: p.categoria?.nombreCategoria ?? 'Sin categoría'
         }));
 
     } catch (err) {
@@ -40,17 +55,8 @@ async function cargarProductos() {
 }
 
 function cargarCategorias() {
-    if (!categoryFilter) return;
-
-    while (categoryFilter.options.length > 1) categoryFilter.remove(1);
-
-    const categorias = [...new Set(productos.map(p => p.categoria))];
-    categorias.forEach(cat => {
-        const opt = document.createElement('option');
-        opt.value = cat;
-        opt.textContent = cat;
-        categoryFilter.appendChild(opt);
-    });
+    // Hidden method to load dynamic categories from backend if we reinstate select later
+    console.log("Categorias de productos inicializadas");
 }
 
 function renderCatalogo() {
@@ -58,11 +64,10 @@ function renderCatalogo() {
 
     catalogContainer.innerHTML = '';
 
-    const catSeleccionada = categoryFilter ? categoryFilter.value : 'todas';
     const query = searchInput ? searchInput.value.toLowerCase() : '';
 
     const filtrados = productos.filter(p => {
-        const matchCat   = catSeleccionada === 'todas' || p.categoria === catSeleccionada;
+        const matchCat = catSeleccionada === 'todas' || p.categoria === catSeleccionada;
         const matchQuery = p.nombre.toLowerCase().includes(query);
         return matchCat && matchQuery;
     });
@@ -73,10 +78,10 @@ function renderCatalogo() {
     }
 
     filtrados.forEach(producto => {
-        const esFavorito  = wishlist.some(item => item.idProducto === producto.idProducto);
-        const heartIcon   = esFavorito ? '❤️' : '🤍';
-        const stockTexto  = producto.stock > 0 ? `${producto.stock} en stock` : 'Agotado';
-        const stockClase  = producto.stock > 0 ? '' : 'agotado';
+        const esFavorito = wishlist.some(item => item.idProducto === producto.idProducto);
+        const heartIcon = esFavorito ? '❤️' : '🤍';
+        const stockTexto = producto.stock > 0 ? `${producto.stock} en stock` : 'Agotado';
+        const stockClase = producto.stock > 0 ? '' : 'agotado';
 
         const card = document.createElement('div');
         card.className = 'product-card';
@@ -107,13 +112,38 @@ function renderCatalogo() {
     asignarEventosBotones();
 }
 
-window.guardarProductoActual = function(idProducto) {
+window.guardarProductoActual = function (idProducto) {
     const producto = productos.find(p => p.idProducto === idProducto);
     if (producto) localStorage.setItem('vapermcf_producto_actual', JSON.stringify(producto));
 };
 
-if (catalogContainer && categoryFilter) categoryFilter.addEventListener('change', renderCatalogo);
-if (catalogContainer && searchInput)    searchInput.addEventListener('input', renderCatalogo);
+if (catalogContainer && searchInput) searchInput.addEventListener('input', renderCatalogo);
+
+document.querySelectorAll('.nav-categories a, .hamburger-list a').forEach(el => {
+    el.addEventListener('click', (e) => {
+        e.preventDefault();
+        const cat = e.target.dataset.cat;
+        
+        catSeleccionada = cat;
+
+        // Active class styling for hamburger list
+        document.querySelectorAll('.hamburger-list li').forEach(li => li.classList.remove('active-category'));
+        const li = e.target.closest('li');
+        if (li) li.classList.add('active-category');
+
+        // Close hamburger if open
+        const hamburgerMenu = document.getElementById('hamburger-menu');
+        if (hamburgerMenu && hamburgerMenu.classList.contains('active')) {
+            hamburgerMenu.classList.remove('active');
+            const overlay = document.getElementById('overlay-js');
+            if (overlay) overlay.classList.remove('active');
+        }
+
+        // Reset search and trigger render
+        if(searchInput) searchInput.value = '';
+        renderCatalogo();
+    });
+});
 
 function asignarEventosBotones() {
     document.querySelectorAll('.btn-buy-js').forEach(btn => {
@@ -131,6 +161,11 @@ function asignarEventosBotones() {
 
     document.querySelectorAll('.btn-wishlist-js:not(#btn-single-wishlist)').forEach(btn => {
         btn.onclick = () => {
+            if (!getUsuarioActual()) {
+                const modalLogin = document.getElementById('modal-login');
+                if (modalLogin) modalLogin.classList.add('active');
+                return;
+            }
             const idProducto = parseInt(btn.dataset.id);
             const producto = productos.find(p => p.idProducto === idProducto);
             if (producto) toggleWishlist(producto);

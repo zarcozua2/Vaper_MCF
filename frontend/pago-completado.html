@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pago Completado | VaperMCF</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .success-box {
+            background: white;
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            max-width: 600px;
+            margin: 50px auto;
+            text-align: center;
+        }
+        .success-icon {
+            font-size: 4rem;
+            color: #2ecc71;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body class="bg-alt">
+    <header>
+        <div class="header-top" style="justify-content: center;">
+            <a href="index.html">
+                <img src="img/logo.png" alt="Logo" class="logo" style="height: 50px;">
+            </a>
+        </div>
+    </header>
+
+    <main class="container">
+        <div class="success-box">
+            <div class="success-icon">✔️</div>
+            <h2>¡Tu pedido se ha realizado con éxito!</h2>
+            <p>Gracias por tu compra en VaperMCF. Hemos recibido tu pedido y lo estamos procesando.</p>
+            <p>Puedes descargar la factura en formato PDF pulsando el siguiente botón.</p>
+            
+            <button id="btn-descargar-factura" class="btn-primary" style="margin-top: 20px; padding: 10px 20px;">Descargar Factura (PDF)</button>
+            <br><br>
+            <a href="index.html" style="color: #3498db; text-decoration: none; font-weight: bold;">Volver a la tienda</a>
+        </div>
+    </main>
+
+    <script type="module">
+        import { API_BASE } from './js/config.js';
+
+        document.getElementById('btn-descargar-factura').addEventListener('click', () => {
+            const pedidoId = sessionStorage.getItem("last_pedido_id");
+            if (!pedidoId) {
+                alert("No se encontró ningún pedido reciente.");
+                return;
+            }
+
+            // Descargar PDF (suponiendo que el endpoint GET devuelve el PDF application/pdf)
+            window.location.href = `${API_BASE}/pedidos/${pedidoId}/factura`;
+        });
+    </script>
+</body>
+</html>

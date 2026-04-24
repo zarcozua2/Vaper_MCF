@@ -1,5 +1,5 @@
 import { initAuth } from './auth.js';
-import { configurarMenus } from './ui.js';
+import { configurarMenus, configurarCarousel, configurarStickyCart } from './ui.js';
 import { initCart } from './cart.js';
 import { initWishlist } from './wishlist.js';
 
@@ -9,4 +9,6 @@ document.addEventListener('DOMContentLoaded', () => {
     configurarMenus();
     initCart();
     initWishlist();
+    configurarCarousel();
+    configurarStickyCart();
 });

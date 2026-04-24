@@ -12,6 +12,7 @@ public class UsuarioResponseDto {
 	private Long idUsuario;
     private String email;
     private String nombre;
+    private String tarjetaCredito;
     private LocalDateTime fechaCreacion;
     
     // Relaciones 1 a 1

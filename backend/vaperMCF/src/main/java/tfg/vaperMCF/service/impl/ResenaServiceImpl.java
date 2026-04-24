@@ -20,6 +20,9 @@ public class ResenaServiceImpl implements ResenaService {
     private ResenaRepository resenaRepository;
     
     @Autowired
+    private tfg.vaperMCF.repository.PedidoRepository pedidoRepository;
+    
+    @Autowired
     private ResenaMapper resenaMapper;
 
     @Override
@@ -39,11 +42,13 @@ public class ResenaServiceImpl implements ResenaService {
 
     @Override
     public ResenaDto createResena(ResenaRequestDto request) {
+        if (!pedidoRepository.hasUsuarioCompradoProducto(request.getIdUsuario(), request.getIdProducto())) {
+            throw new AppExceptions.BadRequestException("El usuario debe comprar el producto para dejar una reseña");
+        }
         
         Resena entity = resenaMapper.toEntity(request);
         entity = resenaRepository.save(entity);
         return resenaMapper.toResponse(entity);
-        
     }
 
     @Override

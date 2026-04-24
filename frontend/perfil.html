@@ -19,50 +19,72 @@
     </header>
 
     <!-- ===== PERFIL DEL USUARIO ===== -->
-    <main class="container">
-        <a href="index.html" class="back-catalog-link">← Volver al Catálogo</a>
+    <main class="container account-layout">
+        
+        <!-- Sidebar de cuenta -->
+        <aside class="account-sidebar">
+            <h3 class="sidebar-title">Mi Cuenta</h3>
+            <nav class="account-nav">
+                <a href="perfil.html" class="nav-link active">👤 Ajustes de Perfil</a>
+                <a href="pedidos.html" class="nav-link">📦 Mis Pedidos</a>
+                <a href="#" id="btn-sidebar-logout" class="nav-link logout-link" style="color:red; margin-top:20px;">🚪 Cerrar Sesión</a>
+            </nav>
+        </aside>
 
-        <!--
-            Campos alineados con el modelo Usuario del backend:
-              - nombre, email, contrasenia, fechaCreacion
-        -->
-        <div class="profile-card">
-
-            <div class="profile-header">
-                <!-- Avatar: se puede cambiar con el botón de subir foto -->
-                <div class="avatar" id="avatar-preview"></div>
-                <h2>Mi Cuenta</h2>
-            </div>
-
-            <form class="profile-form" id="user-profile-form">
-
-                <!-- Subir foto (se muestra solo en modo edición) -->
-                <div id="photo-edit-container" style="display: none; text-align: center; margin-bottom: 15px;">
-                    <label for="file-upload" class="custom-file-upload">📷 Subir nueva foto</label>
-                    <input id="file-upload" type="file" accept="image/*">
+        <!-- Contenido principal -->
+        <section class="account-content">
+            <div class="profile-card">
+                <div class="profile-header">
+                    <!-- Avatar: se puede cambiar con el botón de subir foto -->
+                    <div class="avatar" id="avatar-preview"></div>
+                    <h2>Mis Datos Personales</h2>
                 </div>
 
-                <!-- Usuario.nombre -->
-                <label for="user-nombre">Nombre de Usuario</label>
-                <input type="text" id="user-nombre" value="Alumno DAM 2" readonly>
+                <form class="profile-form" id="user-profile-form">
 
-                <!-- Usuario.email -->
-                <label for="user-email">Correo Electrónico</label>
-                <input type="email" id="user-email" value="alumno@dam.es" readonly>
+                    <!-- Subir foto (se muestra solo en modo edición) -->
+                    <div id="photo-edit-container" style="display: none; text-align: center; margin-bottom: 15px;">
+                        <label for="file-upload" class="custom-file-upload">📷 Subir nueva foto</label>
+                        <input id="file-upload" type="file" accept="image/*">
+                    </div>
 
-                <!-- Usuario.contrasenia -->
-                <label for="user-contrasenia">Contraseña</label>
-                <input type="password" id="user-contrasenia" value="secreta123" readonly>
+                    <!-- Usuario.nombre -->
+                    <label for="user-nombre">Nombre de Usuario</label>
+                    <input type="text" id="user-nombre" value="Alumno DAM 2" readonly>
 
-                <!-- Usuario.fechaCreacion (siempre de solo lectura) -->
-                <label for="user-fecha-creacion">Miembro desde</label>
-                <input type="text" id="user-fecha-creacion" class="readonly-field" value="—" readonly>
+                    <!-- Usuario.email -->
+                    <label for="user-email">Correo Electrónico</label>
+                    <input type="email" id="user-email" value="alumno@dam.es" readonly>
 
-                <button type="button" id="btn-edit-profile" class="btn-primary">Editar Perfil</button>
-                <button type="button" id="btn-logout" class="btn-logout">Cerrar Sesión</button>
+                    <!-- Usuario.contrasenia -->
+                    <label for="user-contrasenia">Contraseña</label>
+                    <input type="password" id="user-contrasenia" value="secreta123" readonly>
 
-            </form>
-        </div>
+                    <hr style="margin:20px 0;">
+                    <h3 style="margin-bottom:15px;">Datos de Pago y Envío</h3>
+
+                    <label for="user-tarjeta">Tarjeta de Crédito</label>
+                    <input type="text" id="user-tarjeta" placeholder="0000 0000 0000 0000" readonly>
+
+                    <label for="user-calle">Calle de Envío</label>
+                    <input type="text" id="user-calle" placeholder="Calle Ejemplo 123" readonly>
+
+                    <label for="user-ciudad">Ciudad de Envío</label>
+                    <input type="text" id="user-ciudad" placeholder="Ciudad" readonly>
+
+                    <label for="user-cp">Código Postal</label>
+                    <input type="text" id="user-cp" placeholder="28080" readonly>
+                    <hr style="margin:20px 0;">
+
+                    <!-- Usuario.fechaCreacion (siempre de solo lectura) -->
+                    <label for="user-fecha-creacion">Miembro desde</label>
+                    <input type="text" id="user-fecha-creacion" class="readonly-field" value="—" readonly>
+
+                    <button type="button" id="btn-edit-profile" class="btn-primary">Editar Perfil</button>
+
+                </form>
+            </div>
+        </section>
     </main>
 
     <!-- ===== FOOTER ===== -->

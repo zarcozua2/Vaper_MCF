@@ -11,8 +11,11 @@ import tfg.vaperMCF.repository.ProductoRepository;
 import tfg.vaperMCF.service.ProductoService;
 
 import java.util.List;
+import org.springframework.transaction.annotation.Transactional;
+
 //TODO: terminar de crear todas las service implementation.
 @Service
+@Transactional
 public class ProductoServiceImpl implements ProductoService {
 
     @Autowired

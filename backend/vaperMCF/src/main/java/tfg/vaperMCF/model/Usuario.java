@@ -23,6 +23,9 @@ public class Usuario {
     @Column(name = "contrasenia", nullable = false)
     private String contrasenia;
 
+    @Column(name = "tarjeta_credito")
+    private String tarjetaCredito;
+
     @Column(name = "fecha_creacion")
     private LocalDateTime fechaCreacion;
     
@@ -80,6 +83,13 @@ public class Usuario {
     public void setContrasenia(String contrasenia) { 
     	this.contrasenia = contrasenia; 
     	}
+
+    public String getTarjetaCredito() {
+        return tarjetaCredito;
+    }
+    public void setTarjetaCredito(String tarjetaCredito) {
+        this.tarjetaCredito = tarjetaCredito;
+    }
 
     public LocalDateTime getFechaCreacion() { 
     	return fechaCreacion; 

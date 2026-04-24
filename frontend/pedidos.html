@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mis Pedidos | VaperMCF</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="bg-alt">
+
+    <header>
+        <div class="header-top">
+            <a href="index.html" class="logo-link">
+                <img src="img/logo.png" alt="Logo VaperMCF" class="logo">
+                <span class="logo-text">VaperMCF</span>
+            </a>
+        </div>
+    </header>
+
+    <main class="container account-layout">
+        
+        <!-- Sidebar de cuenta -->
+        <aside class="account-sidebar">
+            <h3 class="sidebar-title">Mi Cuenta</h3>
+            <nav class="account-nav">
+                <a href="perfil.html" class="nav-link">👤 Ajustes de Perfil</a>
+                <a href="pedidos.html" class="nav-link active">📦 Mis Pedidos</a>
+                <a href="#" id="btn-sidebar-logout" class="nav-link logout-link" style="color:red; margin-top:20px;">🚪 Cerrar Sesión</a>
+            </nav>
+        </aside>
+
+        <!-- Contenido principal -->
+        <section class="account-content">
+            <div class="profile-card">
+                <h2>Historial de Pedidos</h2>
+                <div id="pedidos-list">
+                    <p>Cargando tus pedidos...</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="container">
+            <div class="footer-links">
+                <a href="#">Contáctanos</a> |
+                <a href="#">Términos y Condiciones</a> |
+                <a href="#">Política de Privacidad</a>
+            </div>
+            <p>&copy; 2026 VaperMCF. Todos los derechos reservados.</p>
+        </div>
+    </footer>
+
+    <script type="module" src="js/main.js"></script>
+    <script type="module" src="js/pedidos.js"></script>
+</body>
+</html>

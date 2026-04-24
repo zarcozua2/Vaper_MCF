@@ -7,6 +7,12 @@ import tfg.vaperMCF.dto.request.PedidoRequestDto;
 import tfg.vaperMCF.exception.AppExceptions;
 import tfg.vaperMCF.mapper.PedidoMapper;
 import tfg.vaperMCF.model.Pedido;
+import tfg.vaperMCF.model.Usuario;
+import tfg.vaperMCF.model.Direccion;
+import tfg.vaperMCF.model.Descuento;
+import tfg.vaperMCF.repository.UsuarioRepository;
+import tfg.vaperMCF.repository.DireccionRepository;
+import tfg.vaperMCF.repository.DescuentoRepository;
 import tfg.vaperMCF.repository.PedidoRepository;
 import tfg.vaperMCF.service.PedidoService;
 
@@ -21,6 +27,15 @@ public class PedidoServiceImpl implements PedidoService {
     
     @Autowired
     private PedidoMapper pedidoMapper;
+
+    @Autowired
+    private UsuarioRepository usuarioRepository;
+
+    @Autowired
+    private DireccionRepository direccionRepository;
+
+    @Autowired
+    private DescuentoRepository descuentoRepository;
 
     @Override
     public PedidoDto getPedidoById(Long id) {
@@ -39,11 +54,49 @@ public class PedidoServiceImpl implements PedidoService {
 
     @Override
     public PedidoDto createPedido(PedidoRequestDto request) {
-        
         Pedido entity = pedidoMapper.toEntity(request);
+        
+        Usuario user = usuarioRepository.findById(request.getIdUsuario())
+                .orElseThrow(() -> new AppExceptions.ResourceNotFoundException("Usuario no encontrado"));
+        entity.setUsuario(user);
+
+        Direccion dir = null;
+        if (request.getIdDireccion() != null && request.getIdDireccion() > 0) {
+            dir = direccionRepository.findById(request.getIdDireccion()).orElse(null);
+        }
+        if (dir == null) {
+            dir = new Direccion();
+            dir.setUsuario(user);
+            dir.setCalle(request.getDireccionCompleta());
+            dir.setCiudad(request.getCiudadEnvio());
+            try {
+                dir.setCodigoPostal(Integer.parseInt(request.getCodigoPostalEnvio()));
+            } catch (Exception e) {
+                dir.setCodigoPostal(0);
+            }
+            dir.setPais(request.getPaisEnvio());
+            dir.setTipo("Envío");
+            dir = direccionRepository.save(dir);
+        }
+        entity.setDireccion(dir);
+
+        if (request.getIdDescuento() != null) {
+            Descuento desc = descuentoRepository.findById(request.getIdDescuento()).orElse(null);
+            entity.setDescuento(desc);
+        } else {
+            Descuento desc = descuentoRepository.findById(1L).orElse(null);
+            if (desc == null) {
+                desc = new Descuento();
+                desc.setCodigo("SIN_DESC_" + System.currentTimeMillis());
+                desc.setTipo("FIJO");
+                desc.setValor(0.0);
+                desc = descuentoRepository.save(desc);
+            }
+            entity.setDescuento(desc);
+        }
+
         entity = pedidoRepository.save(entity);
         return pedidoMapper.toResponse(entity);
-        
     }
 
     @Override

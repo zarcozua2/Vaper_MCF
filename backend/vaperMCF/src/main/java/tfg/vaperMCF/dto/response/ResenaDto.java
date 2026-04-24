@@ -12,4 +12,6 @@ public class ResenaDto {
     private Integer calificacion;
     private String comentario;
     private LocalDateTime fecha;
+    private String nombreUsuario;
+    private boolean anonimo;
 }
