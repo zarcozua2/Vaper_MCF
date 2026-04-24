@@ -16,10 +16,25 @@ public class PedidoController {
 
     @Autowired
     private PedidoService pedidoService;
+    
+    @Autowired
+    private tfg.vaperMCF.service.FacturaService facturaService;
 
     @GetMapping("/{id}")
     public ResponseEntity<PedidoDto> getPedidoById(@PathVariable Long id) {
         return ResponseEntity.ok(pedidoService.getPedidoById(id));
+    }
+
+    @GetMapping("/{id}/factura")
+    public ResponseEntity<byte[]> descargarFactura(@PathVariable Long id) {
+        PedidoDto pedido = pedidoService.getPedidoById(id);
+        byte[] pdf = facturaService.generarFacturaPdf(pedido);
+        
+        org.springframework.http.HttpHeaders headers = new org.springframework.http.HttpHeaders();
+        headers.setContentType(org.springframework.http.MediaType.APPLICATION_PDF);
+        headers.setContentDispositionFormData("filename", "factura_" + id + ".pdf");
+        
+        return new ResponseEntity<>(pdf, headers, HttpStatus.OK);
     }
 
     @GetMapping
@@ -28,7 +43,17 @@ public class PedidoController {
     }
 
     @PostMapping
-    public ResponseEntity<PedidoDto> createPedido(@RequestBody PedidoRequestDto request) {
+    public ResponseEntity<?> createPedido(@RequestBody PedidoRequestDto request) {
+        if (!tfg.vaperMCF.util.Validadores.isDniNieValido(request.getDni())) {
+            return ResponseEntity.badRequest().body("{\"mensaje\": \"El DNI/NIE de facturación no es válido\"}");
+        }
+        if (!tfg.vaperMCF.util.Validadores.isCodigoPostalValido(request.getCodigoPostalEnvio())) {
+            return ResponseEntity.badRequest().body("{\"mensaje\": \"El Código Postal de envío no es válido\"}");
+        }
+        if (!tfg.vaperMCF.util.Validadores.isTarjetaCreditoValida(request.getTarjetaCredito())) {
+            return ResponseEntity.badRequest().body("{\"mensaje\": \"La Tarjeta de Crédito no es válida\"}");
+        }
+        
         return new ResponseEntity<>(pedidoService.createPedido(request), HttpStatus.CREATED);
     }
 

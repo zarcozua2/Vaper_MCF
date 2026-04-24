@@ -14,5 +14,6 @@ public interface ResenaMapper {
     @Mapping(target = "fecha", ignore = true)
     Resena toEntity(ResenaRequestDto request);
 
+    @Mapping(target = "nombreUsuario", expression = "java(resena.getAnonimo() != null && resena.getAnonimo() ? \"Anónimo\" : (resena.getUsuario() != null ? resena.getUsuario().getNombre() : \"Usuario Desconocido\"))")
     ResenaDto toResponse(Resena resena);
 }

@@ -25,6 +25,12 @@ public class PedidoRequestDto {
     private String codigoPostalEnvio;
     private String paisEnvio;
     
+    @NotBlank(message = "El DNI/NIE es obligatorio")
+    private String dni;
+    
+    @NotBlank(message = "La tarjeta de crédito es obligatoria")
+    private String tarjetaCredito;
+    
     @NotNull(message = "El precio total es obligatorio")
     private BigDecimal precioTotal;
 }

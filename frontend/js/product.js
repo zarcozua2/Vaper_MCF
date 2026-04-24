@@ -30,10 +30,30 @@ function initPaginaProducto() {
     const btnAdd = document.getElementById('btn-single-add');
     const btnWishlist = document.getElementById('btn-single-wishlist');
     
+    let currentQty = 1;
+    const qtyVal = document.getElementById('qty-val');
+    const btnMinus = document.getElementById('btn-qty-minus');
+    const btnPlus = document.getElementById('btn-qty-plus');
+
+    if (btnMinus && btnPlus && qtyVal) {
+        btnMinus.onclick = () => {
+            if (currentQty > 1) {
+                currentQty--;
+                qtyVal.textContent = currentQty;
+            }
+        };
+        btnPlus.onclick = () => {
+            if (currentQty < productoGuardado.stock) {
+                currentQty++;
+                qtyVal.textContent = currentQty;
+            }
+        };
+    }
+
     if (btnAdd) {
         btnAdd.dataset.id = productoGuardado.idProducto;
         btnAdd.onclick = () => {
-            addToCart(productoGuardado);
+            addToCart(productoGuardado, currentQty);
             btnAdd.classList.remove('jump');
             void btnAdd.offsetWidth;
             btnAdd.classList.add('jump');
@@ -45,12 +65,16 @@ function initPaginaProducto() {
         btnWishlist.dataset.id = productoGuardado.idProducto;
         btnWishlist.textContent = wishlist.some(i => i.idProducto === productoGuardado.idProducto) ? '❤️' : '🤍';
         btnWishlist.onclick = () => {
+            if (!getUsuarioActual()) {
+                const modalLogin = document.getElementById('modal-login');
+                if (modalLogin) modalLogin.classList.add('active');
+                return;
+            }
             toggleWishlist(productoGuardado);
         };
     }
 }
 
-// Reseñas
 const formResena = document.getElementById('form-resena');
 if (formResena) {
     formResena.addEventListener('submit', (e) => {
@@ -58,30 +82,72 @@ if (formResena) {
 
         const calificacion = document.getElementById('resena-calificacion')?.value;
         const comentario = document.getElementById('resena-comentario')?.value.trim();
+        const anonimo = document.getElementById('resena-anonimo')?.checked || false;
 
         if (!comentario) return;
 
-        const commentsList = document.getElementById('comments-list');
-        if (commentsList) {
-            const usuarioActual = getUsuarioActual();
-            const nombreUsuario = usuarioActual ? usuarioActual.nombre : 'Anónimo';
-            const estrellasTexto = '★'.repeat(parseInt(calificacion)) + '☆'.repeat(5 - parseInt(calificacion));
-            const hoy = new Date().toLocaleDateString('es-ES');
-
-            const nuevoCard = document.createElement('div');
-            nuevoCard.className = 'comment-card';
-            nuevoCard.innerHTML = `
-                <div class="comment-header">
-                    <strong>${nombreUsuario}</strong>
-                    <span class="stars">${estrellasTexto}</span>
-                </div>
-                <p>${comentario}</p>
-                <span class="comment-date">${hoy}</span>
-            `;
-            commentsList.insertBefore(nuevoCard, commentsList.firstChild);
+        const usuarioActual = getUsuarioActual();
+        if (!usuarioActual) {
+            alert("Debes iniciar sesión para publicar una reseña");
+            const modalLogin = document.getElementById('modal-login');
+            if (modalLogin) modalLogin.classList.add('active');
+            return;
         }
 
-        formResena.reset();
+        const productoGuardado = JSON.parse(localStorage.getItem('vapermcf_producto_actual'));
+        if (!productoGuardado) return;
+
+        const resenaReq = {
+            idProducto: productoGuardado.idProducto,
+            idUsuario: usuarioActual.idUsuario,
+            calificacion: parseInt(calificacion),
+            comentario: comentario,
+            anonimo: anonimo
+        };
+
+        fetch('http://localhost:8080/api/resenas', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(resenaReq)
+        })
+        .then(async res => {
+            if (!res.ok) {
+                const text = await res.text();
+                let errorMsg = 'Error al publicar reseña';
+                try {
+                    const errorObj = JSON.parse(text);
+                    if (errorObj.message) errorMsg = errorObj.message;
+                } catch (e) {
+                    // Si no es JSON, mostrar algo genérico
+                    if (res.status === 400 || res.status === 403) errorMsg = 'El usuario debe comprar el producto para dejar una reseña';
+                }
+                throw new Error(errorMsg);
+            }
+            return res.json();
+        })
+        .then(nuevaResena => {
+            const commentsList = document.getElementById('comments-list');
+            if (commentsList) {
+                const estrellasTexto = '★'.repeat(nuevaResena.calificacion) + '☆'.repeat(5 - nuevaResena.calificacion);
+                const fechaFormat = new Date(nuevaResena.fecha).toLocaleDateString('es-ES');
+
+                const nuevoCard = document.createElement('div');
+                nuevoCard.className = 'comment-card';
+                nuevoCard.innerHTML = `
+                    <div class="comment-header">
+                        <strong>${nuevaResena.nombreUsuario}</strong>
+                        <span class="stars">${estrellasTexto}</span>
+                    </div>
+                    <p>${nuevaResena.comentario}</p>
+                    <span class="comment-date">${fechaFormat}</span>
+                `;
+                commentsList.insertBefore(nuevoCard, commentsList.firstChild);
+            }
+            formResena.reset();
+        })
+        .catch(error => {
+            alert(error.message);
+        });
     });
 }
 

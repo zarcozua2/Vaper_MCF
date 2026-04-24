@@ -4,14 +4,14 @@ export function guardarCarrito() {
     localStorage.setItem('vapermcf_cart', JSON.stringify(cart));
 }
 
-export function addToCart(producto) {
+export function addToCart(producto, cantidad = 1) {
     if (!producto || producto.stock === 0) return;
 
     const existente = cart.find(i => i.idProducto === producto.idProducto);
     if (existente) {
-        existente.cantidad++;
+        existente.cantidad += cantidad;
     } else {
-        cart.push({ ...producto, cantidad: 1 });
+        cart.push({ ...producto, cantidad });
     }
 
     guardarCarrito();
@@ -46,11 +46,15 @@ export function actualizarCarritoUI() {
                 </div>
             </div>
             <span>${(item.precio * item.cantidad).toLocaleString('es-ES')}€</span>
+            <span class="btn-delete-cart-js" data-id="${item.idProducto}" style="cursor:pointer; color:#e74c3c; margin-left:10px;">🗑️</span>
         `;
         container.appendChild(el);
     });
 
     badge.textContent = count;
+    const stickyBadge = document.getElementById('sticky-cart-count');
+    if (stickyBadge) stickyBadge.textContent = count;
+    
     totalEl.textContent = total.toLocaleString('es-ES', { minimumFractionDigits: 2 });
 
     // Eventos de cambio de cantidad
@@ -62,6 +66,16 @@ export function actualizarCarritoUI() {
             if (!item) return;
             item.cantidad += amt;
             if (item.cantidad <= 0) cart = cart.filter(i => i.idProducto !== id);
+            guardarCarrito();
+            actualizarCarritoUI();
+        });
+    });
+
+    // Eventos para eliminar producto
+    container.querySelectorAll('.btn-delete-cart-js').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const id = parseInt(btn.dataset.id);
+            cart = cart.filter(i => i.idProducto !== id);
             guardarCarrito();
             actualizarCarritoUI();
         });
@@ -79,4 +93,12 @@ export function animarIconoCarrito() {
 
 export function initCart() {
     actualizarCarritoUI();
+
+    const btnCheckout = document.getElementById('btn-checkout');
+    if (btnCheckout) {
+        btnCheckout.textContent = "Ver Carrito";
+        btnCheckout.addEventListener('click', () => {
+             window.location.href = 'carrito.html';
+        });
+    }
 }

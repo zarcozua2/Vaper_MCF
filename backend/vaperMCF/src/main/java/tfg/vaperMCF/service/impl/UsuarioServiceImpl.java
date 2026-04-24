@@ -3,8 +3,6 @@ package tfg.vaperMCF.service.impl;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import tfg.vaperMCF.dto.response.UsuarioResponseDto;
-import tfg.vaperMCF.dto.request.LoginRequestDto;
-import tfg.vaperMCF.dto.request.RegistroRequestDto;
 import tfg.vaperMCF.dto.request.UsuarioRequestDto;
 import tfg.vaperMCF.exception.AppExceptions;
 import tfg.vaperMCF.mapper.UsuarioMapper;
@@ -41,15 +39,6 @@ public class UsuarioServiceImpl implements UsuarioService {
     }
 
     @Override
-    public UsuarioResponseDto createUsuario(UsuarioRequestDto request) {
-        
-        Usuario entity = usuarioMapper.toEntity(request);
-        entity = usuarioRepository.save(entity);
-        return usuarioMapper.toResponse(entity);
-        
-    }
-
-    @Override
     public UsuarioResponseDto updateUsuario(Long id, UsuarioRequestDto request) {
         Usuario existing = usuarioRepository.findById(id)
                 .orElseThrow(() -> new AppExceptions.ResourceNotFoundException("Usuario no encontrado"));
@@ -65,10 +54,8 @@ public class UsuarioServiceImpl implements UsuarioService {
         usuarioRepository.deleteById(id);
     }
 
-    // ==================== AUTENTICACIÓN ====================
-
     @Override
-    public UsuarioResponseDto login(LoginRequestDto request) {
+    public UsuarioResponseDto login(UsuarioRequestDto request) {
         // Buscar usuario por email
         Usuario usuario = usuarioRepository.findByEmail(request.getEmail())
                 .orElseThrow(() -> new AppExceptions.ResourceNotFoundException(
@@ -83,7 +70,12 @@ public class UsuarioServiceImpl implements UsuarioService {
     }
 
     @Override
-    public UsuarioResponseDto registro(RegistroRequestDto request) {
+    public UsuarioResponseDto registro(UsuarioRequestDto request) {
+        // Validar que el nombre no esté vacío (en login no se envía, pero en registro sí es obligatorio)
+        if (request.getNombre() == null || request.getNombre().isBlank()) {
+            throw new AppExceptions.BadRequestException("El nombre es obligatorio");
+        }
+
         // Comprobar que no exista ya un usuario con ese email
         Optional<Usuario> existente = usuarioRepository.findByEmail(request.getEmail());
         if (existente.isPresent()) {

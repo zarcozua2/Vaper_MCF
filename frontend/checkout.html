@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Finalizar Compra | VaperMCF</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .checkout-form {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .full-width {
+            grid-column: span 2;
+        }
+
+        .checkout-form label {
+            font-weight: bold;
+            margin-bottom: 5px;
+            display: block;
+            color: #2c3e50;
+        }
+
+        .checkout-form input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            box-sizing: border-box;
+        }
+
+        .card-details {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr;
+            gap: 10px;
+        }
+
+        .address-details {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 15px;
+        }
+
+        /* Estilos para el Cupón */
+        .coupon-section {
+            background: #f1f2f6;
+            padding: 15px;
+            border-radius: 5px;
+            margin-top: 20px;
+            border: 1px dashed #3498db;
+        }
+
+        .coupon-input-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        #coupon-message {
+            font-size: 0.9rem;
+            margin-top: 5px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body class="bg-alt">
+    <header>
+        <div class="header-top" style="justify-content: center;">
+            <a href="index.html">
+                <img src="img/logo.png" alt="Logo" class="logo" style="height: 50px; border-radius: 5px;">
+            </a>
+        </div>
+    </header>
+
+    <main class="container" style="max-width: 800px;">
+        <a href="index.html" class="back-catalog-link"
+            style="color: #3498db; text-decoration: none; font-weight: bold;">← Volver a la tienda</a>
+
+        <div
+            style="background: white; padding: 40px; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); margin-top: 20px;">
+            <h2 style="color: #2c3e50; border-bottom: 2px solid #3498db; padding-bottom: 10px; margin-top: 0;">Detalles
+                de Facturación y Pago</h2>
+
+            <form id="form-checkout">
+                <div class="checkout-form">
+                    <div class="full-width">
+                        <label>Nombre y Apellidos</label>
+                        <input type="text" id="nombre" placeholder="Ej. Juan Pérez García" required>
+                    </div>
+                    <div>
+                        <label>DNI / NIE</label>
+                        <input type="text" id="dni" placeholder="12345678X" required>
+                    </div>
+                    <div>
+                        <label>Correo Electrónico</label>
+                        <input type="email" id="correo" placeholder="ejemplo@correo.com" required>
+                    </div>
+
+                    <h3 class="full-width" style="margin-top: 15px; margin-bottom: 0; color: #2c3e50;">Dirección de
+                        Envío</h3>
+                    <div class="full-width">
+                        <label>Dirección (Calle, Avenida, Plaza...)</label>
+                        <input type="text" id="direccion" placeholder="Ej. Calle de la Innovación, 42" required>
+                    </div>
+                    <div class="full-width address-details">
+                        <div><label>Portal</label><input type="text" id="portal"></div>
+                        <div><label>Piso</label><input type="text" id="piso"></div>
+                        <div><label>Puerta</label><input type="text" id="puerta"></div>
+                    </div>
+                    <div>
+                        <label>CP</label>
+                        <input type="text" id="cp" maxlength="5" required>
+                    </div>
+                    <div>
+                        <label>Ciudad</label>
+                        <input type="text" id="ciudad" required>
+                    </div>
+
+                    <h3 class="full-width" style="margin-top: 20px; margin-bottom: 0; color: #2c3e50;">Pago y Descuentos
+                    </h3>
+
+                    <div class="full-width coupon-section">
+                        <label>¿Tienes un código de descuento?</label>
+                        <div class="coupon-input-group">
+                            <input type="text" id="coupon-code" placeholder="Introduce tu código">
+                            <button type="button" id="apply-coupon" class="btn-primary"
+                                style="background: #34495e; width: auto; padding: 0 20px;">Aplicar</button>
+                        </div>
+                        <div id="coupon-message"></div>
+                    </div>
+
+                    <div class="full-width card-details" style="margin-top: 15px;">
+                        <div>
+                            <label>Número de Tarjeta</label>
+                            <input type="text" id="tarjeta-numero" placeholder="0000 0000 0000 0000" maxlength="19" required>
+                        </div>
+                        <div>
+                            <label>Caducidad</label>
+                            <input type="text" id="tarjeta-caducidad" placeholder="MM/AA" maxlength="5" required>
+                        </div>
+                        <div>
+                            <label>CVV</label>
+                            <input type="text" id="tarjeta-cvv" placeholder="123" maxlength="3" required>
+                        </div>
+                    </div>
+
+                    <p class="form-error full-width" id="checkout-error"></p>
+
+                    <button type="submit" class="btn-primary full-width"
+                        style="margin-top: 20px; padding: 15px; font-size: 1.1rem;">Confirmar Pago</button>
+                </div>
+            </form>
+        </div>
+    </main>
+
+    <footer style="margin-top: 40px;">
+        <div class="container text-center">
+            <p>&copy; 2026 VaperMCF. Todos los derechos reservados.</p>
+        </div>
+    </footer>
+
+    <script type="module" src="js/checkout.js"></script>
+</body>
+
+</html>

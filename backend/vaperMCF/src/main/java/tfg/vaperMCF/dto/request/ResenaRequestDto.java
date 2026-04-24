@@ -21,4 +21,6 @@ public class ResenaRequestDto {
     private Integer calificacion;
     
     private String comentario;
+    
+    private boolean anonimo;
 }

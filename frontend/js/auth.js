@@ -1,5 +1,6 @@
 import { API_BASE } from './config.js';
 import { actualizarHeaderSesion } from './ui.js';
+import { limpiarWishlist, cargarWishlist } from './wishlist.js';
 
 export function getUsuarioActual() {
     return JSON.parse(sessionStorage.getItem('vapermcf_usuario'));
@@ -11,7 +12,14 @@ export function guardarUsuario(usuario) {
 
 export function cerrarSesion() {
     sessionStorage.removeItem('vapermcf_usuario');
+    limpiarWishlist();
     actualizarHeaderSesion();
+    
+    // Redirigir a inicio si estamos en una zona que requiere usuario
+    const protectedPages = ['perfil.html', 'pedidos.html', 'checkout.html'];
+    if (protectedPages.some(page => window.location.pathname.endsWith(page))) {
+        window.location.href = 'index.html';
+    }
 }
 
 /**
@@ -44,6 +52,13 @@ export function initAuth() {
     actualizarHeaderSesion();
 
     const modalLogin = document.getElementById('modal-login');
+
+    // Auto open modal using URL param
+    const urlParams = new URLSearchParams(window.location.search);
+    if (urlParams.get('action') === 'login' && modalLogin) {
+        modalLogin.classList.add('active');
+        window.history.replaceState({}, document.title, window.location.pathname);
+    }
 
     // Abrir modal
     const btnAbrirLogin = document.getElementById('btn-abrir-login');
@@ -114,6 +129,7 @@ export function initAuth() {
                     guardarUsuario(usuario);
                     if (modalLogin) modalLogin.classList.remove('active');
                     actualizarHeaderSesion();
+                    cargarWishlist();
                 } else {
                     const err = await res.json();
                     mostrarError('login-error', err.mensaje || 'Error al iniciar sesión');
@@ -153,6 +169,7 @@ export function initAuth() {
                     guardarUsuario(usuario);
                     if (modalLogin) modalLogin.classList.remove('active');
                     actualizarHeaderSesion();
+                    cargarWishlist();
                 } else {
                     const err = await res.json();
                     mostrarError('registro-error', err.mensaje || 'No se pudo crear la cuenta');

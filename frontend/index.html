@@ -1,11 +1,13 @@
 <!DOCTYPE html>
 <html lang="es">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>VaperMCF - Inicio</title>
     <link rel="stylesheet" href="style.css">
 </head>
+
 <body>
 
     <!-- ===== HEADER ===== -->
@@ -18,20 +20,16 @@
                 <span class="logo-text">VaperMCF</span>
             </a>
 
-            <!-- Buscador y filtro de categorías (las categorías se cargan desde el backend) -->
+            <!-- Buscador central -->
             <div class="search-container">
                 <input type="text" id="search-input" placeholder="Buscar productos...">
-                <select id="category-filter">
-                    <option value="todas">Todas las categorías</option>
-                    <!-- Las demás opciones se añaden dinámicamente desde la API de categorías -->
-                </select>
             </div>
 
             <!-- Acciones: wishlist, carrito, perfil/login -->
             <div class="header-actions">
 
                 <!-- Lista de deseos -->
-                <div class="action-item">
+                <div class="action-item" id="header-wishlist">
                     <span class="action-link" id="wishlist-trigger">
                         ❤️ <span class="badge" id="wishlist-badge">0</span>
                     </span>
@@ -58,12 +56,27 @@
                         <div class="cart-total">
                             <strong>Total: <span id="cart-total-price">0,00</span>€</strong>
                         </div>
+                        <button class="btn-primary" id="btn-checkout"
+                            style="width:100%; margin-top:10px; padding:10px;">Tramitar Pedido</button>
                     </div>
                 </div>
 
                 <!-- Perfil del usuario (visible cuando hay sesión) -->
                 <div class="action-item" id="header-perfil" style="display:none">
-                    <a href="perfil.html" class="profile-icon">👤 Mi Perfil</a>
+                    <span class="action-link profile-icon" id="profile-trigger">👤 Mi Perfil</span>
+                    <div class="wishlist-dropdown" id="profile-menu">
+                        <div class="wishlist-header">
+                            <h4>Mi Cuenta</h4>
+                            <span id="close-profile" style="cursor:pointer">✖</span>
+                        </div>
+                        <div style="padding: 10px; display:flex; flex-direction:column; gap:8px;">
+                            <a href="perfil.html" style="text-decoration:none; color:#333;">Mis Datos</a>
+                            <a href="pedidos.html" style="text-decoration:none; color:#333;">Mis Pedidos</a>
+                            <hr style="border:0; border-top:1px solid #ddd; margin:5px 0;">
+                            <a href="#" id="btn-header-logout"
+                                style="text-decoration:none; color:#c0392b; font-weight:bold;">Cerrar Sesión</a>
+                        </div>
+                    </div>
                 </div>
 
                 <!-- Botón Login (visible cuando NO hay sesión) -->
@@ -77,10 +90,59 @@
         <div id="overlay-js" class="overlay"></div>
     </header>
 
+    <!-- Segunda Barra de Navegación -->
+    <nav id="secondary-nav" class="secondary-nav">
+        <div class="nav-left">
+            <button id="hamburger-trigger" class="hamburger-btn">☰</button>
+            <ul class="nav-categories">
+                <li><a href="#" data-cat="Vapers Desechables">Vapers Desechables</a></li>
+                <li><a href="#" data-cat="Líquidos">Líquidos</a></li>
+                <li><a href="#" data-cat="Resistencias">Resistencias</a></li>
+                <li><a href="#" data-cat="Kits">Kits</a></li>
+                <li><a href="#" data-cat="Accesorios">Accesorios</a></li>
+            </ul>
+        </div>
+        <div id="sticky-cart-summary" class="sticky-cart" style="display:none;">
+            <span>🛒 Llevas <span id="sticky-cart-count">0</span> productos</span>
+        </div>
+    </nav>
+
+    <!-- Menú Hamburguesa Off-canvas -->
+    <div id="hamburger-menu" class="hamburger-menu">
+        <div class="hamburger-header">
+            <h3>Categorías</h3>
+            <span id="close-hamburger" class="close-btn">✖</span>
+        </div>
+        <ul class="hamburger-list">
+            <li class="active-category"><a href="#" data-cat="todas">Todas las categorías</a></li>
+            <li><a href="#" data-cat="Vapers Desechables">Vapers Desechables</a></li>
+            <li><a href="#" data-cat="Líquidos">Líquidos</a></li>
+            <li><a href="#" data-cat="Resistencias">Resistencias</a></li>
+            <li><a href="#" data-cat="Kits">Kits</a></li>
+            <li><a href="#" data-cat="Accesorios">Accesorios</a></li>
+        </ul>
+    </div>
+
+    <!-- ===== CAROUSEL ===== -->
+    <section class="home-carousel" id="home-carousel">
+        <div class="carousel-container" id="carousel-track">
+            <img class="carousel-slide active" src="https://via.placeholder.com/1200x350/2c3e50/ffffff?text=Lo+mas+vendido+1" alt="Destacado 1">
+            <img class="carousel-slide" src="https://via.placeholder.com/1200x350/27ae60/ffffff?text=Lo+mas+vendido+2" alt="Destacado 2">
+            <img class="carousel-slide" src="https://via.placeholder.com/1200x350/3498db/ffffff?text=Lo+mas+vendido+3" alt="Destacado 3">
+        </div>
+        <button class="carousel-nav-btn carousel-prev" id="carousel-prev">❮</button>
+        <button class="carousel-nav-btn carousel-next" id="carousel-next">❯</button>
+    </section>
+
     <!-- ===== CATÁLOGO PRINCIPAL ===== -->
-    <main class="container">
-        <h2>Catálogo de Productos</h2>
-        <section class="product-grid" id="main-catalog"></section>
+    <main class="container catalog-layout">
+        <!-- El Sidebar antiguo de categorías fue eliminado -->
+        
+        <!-- Contenido principal -->
+        <section class="catalog-content">
+            <h2>Catálogo de Productos</h2>
+            <div class="product-grid" id="main-catalog"></div>
+        </section>
     </main>
 
     <!-- ===== MODAL LOGIN / REGISTRO ===== -->
@@ -131,9 +193,9 @@
     <footer>
         <div class="container">
             <div class="footer-links">
-                <a href="#">Contáctanos</a> |
-                <a href="#">Términos y Condiciones</a> |
-                <a href="#">Política de Privacidad</a>
+                <a href="quienes-somos.html">Contáctanos</a> |
+                <a href="terminos.html">Términos y Condiciones</a> |
+                <a href="privacidad.html">Política de Privacidad</a>
             </div>
             <p>&copy; 2026 VaperMCF. Todos los derechos reservados.</p>
         </div>
@@ -142,4 +204,5 @@
     <script type="module" src="js/main.js"></script>
     <script type="module" src="js/catalog.js"></script>
 </body>
+
 </html>

@@ -31,6 +31,9 @@ public class Resena {
     @Column(name = "fecha")
     private LocalDateTime fecha;
 
+    @Column(name = "anonimo", columnDefinition = "boolean default false")
+    private Boolean anonimo;
+
     public Resena() {
     }
 
@@ -88,6 +91,14 @@ public class Resena {
 
     public void setFecha(LocalDateTime fecha) {
         this.fecha = fecha;
+    }
+
+    public Boolean getAnonimo() {
+        return anonimo;
+    }
+
+    public void setAnonimo(Boolean anonimo) {
+        this.anonimo = anonimo;
     }
 
     @Override

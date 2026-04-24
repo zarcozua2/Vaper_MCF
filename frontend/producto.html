@@ -20,7 +20,7 @@
             <div class="header-actions">
 
                 <!-- Lista de deseos -->
-                <div class="action-item">
+                <div class="action-item" id="header-wishlist">
                     <span class="action-link" id="wishlist-trigger">
                         ❤️ <span class="badge" id="wishlist-badge">0</span>
                     </span>
@@ -47,12 +47,25 @@
                         <div class="cart-total">
                             <strong>Total: <span id="cart-total-price">0,00</span>€</strong>
                         </div>
+                        <button class="btn-primary" id="btn-checkout" style="width:100%; margin-top:10px; padding:10px;">Tramitar Pedido</button>
                     </div>
                 </div>
 
                 <!-- Perfil / Login -->
                 <div class="action-item" id="header-perfil" style="display:none">
-                    <a href="perfil.html" class="profile-icon">👤 Mi Perfil</a>
+                    <span class="action-link profile-icon" id="profile-trigger">👤 Mi Perfil</span>
+                    <div class="wishlist-dropdown" id="profile-menu">
+                        <div class="wishlist-header">
+                            <h4>Mi Cuenta</h4>
+                            <span id="close-profile" style="cursor:pointer">✖</span>
+                        </div>
+                        <div style="padding: 10px; display:flex; flex-direction:column; gap:8px;">
+                            <a href="perfil.html" style="text-decoration:none; color:#333;">Mis Datos</a>
+                            <a href="pedidos.html" style="text-decoration:none; color:#333;">Mis Pedidos</a>
+                            <hr style="border:0; border-top:1px solid #ddd; margin:5px 0;">
+                            <a href="#" id="btn-header-logout" style="text-decoration:none; color:#c0392b; font-weight:bold;">Cerrar Sesión</a>
+                        </div>
+                    </div>
                 </div>
                 <div class="action-item" id="header-login">
                     <button class="btn-header-login" id="btn-abrir-login">Iniciar Sesión</button>
@@ -105,6 +118,12 @@
 
                 <!-- Stock (Producto.stock) -->
                 <p class="detail-stock" id="detail-stock">—</p>
+
+                <div class="prod-qty">
+                    <button class="btn-qty" id="btn-qty-minus">−</button>
+                    <span id="qty-val">1</span>
+                    <button class="btn-qty" id="btn-qty-plus">+</button>
+                </div>
 
                 <!-- Botón añadir al carrito: el data-id se asigna por JS -->
                 <button id="btn-single-add" class="btn-jump large" data-id="0">Añadir al Carrito</button>
@@ -160,6 +179,11 @@
 
                     <!-- comentario → Resena.comentario -->
                     <textarea id="resena-comentario" placeholder="Escribe tu opinión sobre el producto..." required></textarea>
+
+                    <div style="margin-bottom: 10px;">
+                        <input type="checkbox" id="resena-anonimo">
+                        <label for="resena-anonimo">Publicar de forma anónima</label>
+                    </div>
 
                     <button type="submit" class="btn-primary">Publicar reseña</button>
                 </form>
