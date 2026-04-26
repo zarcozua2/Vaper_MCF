@@ -24,6 +24,10 @@ public class Pedido {
     private Direccion direccion;
     
     @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "id_direccion_facturacion", nullable = true)
+    private Direccion direccionFacturacion;
+    
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "id_descuento", nullable = true)
     private Descuento descuento;
     
@@ -41,6 +45,9 @@ public class Pedido {
     
     @Column(name = "pais_envio")
     private String paisEnvio; 
+    
+    @Column(name = "telefono_contacto")
+    private String telefonoContacto; 
     
     @Column(name = "precio_total", nullable = false)
     private BigDecimal precioTotal;
@@ -93,6 +100,14 @@ public class Pedido {
 		this.direccion = direccion;
 	}
 
+	public Direccion getDireccionFacturacion() {
+		return direccionFacturacion;
+	}
+
+	public void setDireccionFacturacion(Direccion direccionFacturacion) {
+		this.direccionFacturacion = direccionFacturacion;
+	}
+
 	public Descuento getDescuento() {
 		return descuento;
 	}
@@ -139,6 +154,14 @@ public class Pedido {
 
 	public void setPaisEnvio(String paisEnvio) {
 		this.paisEnvio = paisEnvio;
+	}
+
+	public String getTelefonoContacto() {
+		return telefonoContacto;
+	}
+
+	public void setTelefonoContacto(String telefonoContacto) {
+		this.telefonoContacto = telefonoContacto;
 	}
 
 	public BigDecimal getPrecioTotal() {

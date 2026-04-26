@@ -6,7 +6,7 @@ import tfg.vaperMCF.model.Pedido;
 import tfg.vaperMCF.dto.response.PedidoDto;
 import tfg.vaperMCF.dto.request.PedidoRequestDto;
 
-@Mapper(componentModel = "spring", uses = {DescuentoMapper.class, DireccionMapper.class})
+@Mapper(componentModel = "spring", uses = {DescuentoMapper.class, DireccionMapper.class, DetallePedidoMapper.class})
 public interface PedidoMapper {
     @Mapping(target = "idPedido", ignore = true)
     @Mapping(target = "usuario", ignore = true)

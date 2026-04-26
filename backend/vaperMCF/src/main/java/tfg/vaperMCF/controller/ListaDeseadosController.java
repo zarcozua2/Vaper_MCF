@@ -42,4 +42,16 @@ public class ListaDeseadosController {
         listadeseadosService.deleteListaDeseados(id);
         return ResponseEntity.noContent().build();
     }
+    
+    @PostMapping("/{idLista}/productos/{idProducto}")
+    public ResponseEntity<Void> addProducto(@PathVariable Long idLista, @PathVariable Long idProducto) {
+        listadeseadosService.addProducto(idLista, idProducto);
+        return ResponseEntity.ok().build();
+    }
+
+    @DeleteMapping("/{idLista}/productos/{idProducto}")
+    public ResponseEntity<Void> removeProducto(@PathVariable Long idLista, @PathVariable Long idProducto) {
+        listadeseadosService.removeProducto(idLista, idProducto);
+        return ResponseEntity.noContent().build();
+    }
 }

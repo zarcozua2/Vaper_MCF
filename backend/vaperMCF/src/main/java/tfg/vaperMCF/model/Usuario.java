@@ -26,6 +26,9 @@ public class Usuario {
     @Column(name = "tarjeta_credito")
     private String tarjetaCredito;
 
+    @Column(name = "telefono")
+    private String telefono;
+
     @Column(name = "fecha_creacion")
     private LocalDateTime fechaCreacion;
     
@@ -33,15 +36,15 @@ public class Usuario {
     private Carrito carrito;
 
     @OneToOne(mappedBy = "usuario", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
-    private ListaDeseados ListaDeseados;
+    private ListaDeseados listaDeseados;
 
     @OneToMany(mappedBy = "usuario", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Direccion> direcciones = new ArrayList<>();
 
-    @OneToMany(mappedBy = "usuario")
+    @OneToMany(mappedBy = "usuario", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Pedido> pedidos = new ArrayList<>();
 
-    @OneToMany(mappedBy = "usuario")
+    @OneToMany(mappedBy = "usuario", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Resena> resenas = new ArrayList<>();
 
 
@@ -91,6 +94,13 @@ public class Usuario {
         this.tarjetaCredito = tarjetaCredito;
     }
 
+    public String getTelefono() {
+        return telefono;
+    }
+    public void setTelefono(String telefono) {
+        this.telefono = telefono;
+    }
+
     public LocalDateTime getFechaCreacion() { 
     	return fechaCreacion; 
     	}
@@ -105,11 +115,11 @@ public class Usuario {
     	this.carrito = carrito; 
     	}
 
-    public ListaDeseados getListaDeseos() { 
-    	return ListaDeseados; 
+    public ListaDeseados getListaDeseados() { 
+    	return listaDeseados; 
     	}
-    public void setListaDeseos(ListaDeseados listaDeseos) { 
-    	this.ListaDeseados = listaDeseos; 
+    public void setListaDeseados(ListaDeseados listaDeseados) { 
+    	this.listaDeseados = listaDeseados; 
     	}
 
     public List<Direccion> getDirecciones() { 

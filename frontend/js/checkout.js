@@ -1,5 +1,5 @@
 import { API_BASE } from './config.js';
-import { getUsuarioActual } from './auth.js';
+import { getUsuarioActual, fetchWithAuth } from './auth.js';
 import { cart, guardarCarrito, actualizarCarritoUI } from './cart.js';
 
 function mostrarErrorCheckout(msg) {
@@ -32,6 +32,14 @@ document.addEventListener('DOMContentLoaded', () => {
         correoInput.readOnly = true;
     }
 
+    const telefonoInput = document.getElementById('telefono');
+    if (telefonoInput && usuario.telefono) {
+        let t = usuario.telefono;
+        if (t.startsWith('+34 ')) t = t.substring(4);
+        else if (t.startsWith('+34')) t = t.substring(3);
+        telefonoInput.value = t;
+    }
+
     // Calcular el resumen del pedido
     const summaryContainer = document.getElementById('checkout-summary');
     let total = 0;
@@ -48,6 +56,15 @@ document.addEventListener('DOMContentLoaded', () => {
         totalDiv.className = 'checkout-total';
         totalDiv.innerHTML = `<span>TOTAL:</span> <span>${total.toLocaleString('es-ES')}€</span>`;
         summaryContainer.appendChild(totalDiv);
+    }
+    
+    // Toggle Billing Address
+    const chkFacturacion = document.getElementById('misma-facturacion');
+    const seccionFacturacion = document.getElementById('facturacion-section');
+    if (chkFacturacion && seccionFacturacion) {
+        chkFacturacion.addEventListener('change', () => {
+            seccionFacturacion.style.display = chkFacturacion.checked ? 'none' : 'block';
+        });
     }
 
     const btnApplyCoupon = document.getElementById('apply-coupon');
@@ -99,9 +116,28 @@ document.addEventListener('DOMContentLoaded', () => {
             const tarjetaCaducidad = getVal('tarjeta-caducidad');
             const cvv = getVal('tarjeta-cvv');
 
+            // Leer Facturación
+            const isMismaFacturacion = document.getElementById('misma-facturacion')?.checked ?? true;
+            let dirFact = direccion;
+            let cpFact = cp;
+            let ciudadFact = ciudad;
+            if (!isMismaFacturacion) {
+                dirFact = getVal('direccion-fact');
+                cpFact = getVal('cp-fact');
+                ciudadFact = getVal('ciudad-fact');
+                if (!dirFact || !cpFact || !ciudadFact) {
+                    mostrarErrorCheckout('Rellena todos los campos de la dirección de facturación.');
+                    return;
+                }
+            }
+
             // Validaciones sencillas en frontend
-            if(!dni || !direccion || !cp || !ciudad) {
-                mostrarErrorCheckout('Rellena todos los campos de direcciones y DNI.');
+            const telInput = getVal('telefono');
+            const prefijoTelefono = getVal('prefijo-telefono') || '+34';
+            const telefonoContacto = telInput ? (prefijoTelefono + " " + telInput) : null;
+
+            if(!dni || !direccion || !cp || !ciudad || !telInput) {
+                mostrarErrorCheckout('Rellena todos los campos obligatorios, incluyendo direcciones, DNI y teléfono.');
                 return;
             }
             if(!tarjetaCredito || !tarjetaCaducidad || !cvv) {
@@ -111,61 +147,28 @@ document.addEventListener('DOMContentLoaded', () => {
 
             const dto = {
                 idUsuario: usuario.idUsuario,
-                idDireccion: 1, // Fix temporal si no hay seleccion de direcciones
-                nombreReceptor: usuario.nombre,
+                idDireccion: 0, // Se usara 0 como señal temporal
+                nombreReceptor: usuario.nombre, // O el input si lo cambian
                 direccionCompleta: direccion,
                 ciudadEnvio: ciudad,
                 codigoPostalEnvio: cp,
                 paisEnvio: pais,
                 dni: dni,
+                telefonoContacto: telefonoContacto,
                 tarjetaCredito: tarjetaCredito,
-                precioTotal: total
+                precioTotal: total,
+                
+                // Campos de facturación inventados para nuestra nueva lógica (se usarán en el DTO/backend)
+                mismaDireccionFacturacion: isMismaFacturacion,
+                direccionCompletaFacturacion: dirFact,
+                ciudadFacturacion: ciudadFact,
+                codigoPostalFacturacion: cpFact,
+                paisFacturacion: 'España'
             };
 
-            try {
-                const res = await fetch(`${API_BASE}/pedidos`, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(dto)
-                });
-                
-                if (res.ok) {
-                    const pedidoFinal = await res.json();
-                    
-                    // Enviar todos los DetallePedido
-                    for (let item of cart) {
-                        try {
-                           await fetch(`${API_BASE}/detalles-pedido`, {
-                               method: 'POST',
-                               headers: { 'Content-Type': 'application/json' },
-                               body: JSON.stringify({
-                                   idPedido: pedidoFinal.idPedido,
-                                   idProducto: item.idProducto,
-                                   cantidad: item.cantidad,
-                                   precioUnitario: item.precio
-                               })
-                           });
-                        } catch(err) {
-                           console.error("No se pudo añadir detalle producto:", item.nombre);
-                        }
-                    }
-
-                    // Limpiar carrito
-                    cart.length = 0;
-                    guardarCarrito();
-                    
-                    // Pasar datos del ID pedido a la otra pág
-                    sessionStorage.setItem("last_pedido_id", pedidoFinal.idPedido);
-                    window.location.href = 'pago-completado.html';
-
-                } else {
-                    const errorMsg = await res.json();
-                    mostrarErrorCheckout(errorMsg.mensaje || 'Error al validar datos en el servidor.');
-                }
-            } catch (err) {
-                console.error(err);
-                mostrarErrorCheckout('Error de conexión con el backend.');
-            }
+            // Guardamos en sesión y vamos a resumen-compra
+            sessionStorage.setItem('vapermcf_checkout_data', JSON.stringify(dto));
+            window.location.href = 'resumen-compra.html';
         });
     }
 });

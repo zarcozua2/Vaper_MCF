@@ -79,6 +79,26 @@ public class PedidoServiceImpl implements PedidoService {
             dir = direccionRepository.save(dir);
         }
         entity.setDireccion(dir);
+        
+        // Billing Address Logic
+        Direccion dirFact = null;
+        if (request.getMismaDireccionFacturacion() != null && request.getMismaDireccionFacturacion()) {
+            dirFact = dir;
+        } else {
+            dirFact = new Direccion();
+            dirFact.setUsuario(user);
+            dirFact.setCalle(request.getDireccionCompletaFacturacion());
+            dirFact.setCiudad(request.getCiudadFacturacion());
+            try {
+                dirFact.setCodigoPostal(Integer.parseInt(request.getCodigoPostalFacturacion()));
+            } catch (Exception e) {
+                dirFact.setCodigoPostal(0);
+            }
+            dirFact.setPais(request.getPaisFacturacion());
+            dirFact.setTipo("Facturación");
+            dirFact = direccionRepository.save(dirFact);
+        }
+        entity.setDireccionFacturacion(dirFact);
 
         if (request.getIdDescuento() != null) {
             Descuento desc = descuentoRepository.findById(request.getIdDescuento()).orElse(null);

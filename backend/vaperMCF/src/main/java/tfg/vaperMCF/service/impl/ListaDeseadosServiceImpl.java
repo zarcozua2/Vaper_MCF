@@ -12,12 +12,17 @@ import tfg.vaperMCF.service.ListaDeseadosService;
 
 import java.util.List;
 import java.util.stream.Collectors;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
+@Transactional
 public class ListaDeseadosServiceImpl implements ListaDeseadosService {
 
     @Autowired
     private ListaDeseadosRepository listadeseadosRepository;
+    
+    @Autowired
+    private tfg.vaperMCF.repository.ProductoRepository productoRepository;
     
     @Autowired
     private ListaDeseadosMapper listadeseadosMapper;
@@ -56,5 +61,34 @@ public class ListaDeseadosServiceImpl implements ListaDeseadosService {
             throw new AppExceptions.ResourceNotFoundException("ListaDeseados no encontrado");
         }
         listadeseadosRepository.deleteById(id);
+    }
+    
+    @Override
+    public void addProducto(Long idLista, Long idProducto) {
+        ListaDeseados lista = listadeseadosRepository.findById(idLista)
+            .orElseThrow(() -> new AppExceptions.ResourceNotFoundException("Lista de deseados no encontrada"));
+        tfg.vaperMCF.model.Producto producto = productoRepository.findById(idProducto)
+            .orElseThrow(() -> new AppExceptions.ResourceNotFoundException("Producto no encontrado"));
+            
+        boolean exists = lista.getDetalles().stream()
+            .anyMatch(d -> d.getProducto().getIdProducto().equals(idProducto));
+            
+        if (!exists) {
+            tfg.vaperMCF.model.DetalleListaDeseados detalle = new tfg.vaperMCF.model.DetalleListaDeseados();
+            detalle.setListaDeseados(lista);
+            detalle.setProducto(producto);
+            detalle.setFechaAgregado(java.time.LocalDateTime.now());
+            lista.getDetalles().add(detalle);
+            listadeseadosRepository.save(lista);
+        }
+    }
+
+    @Override
+    public void removeProducto(Long idLista, Long idProducto) {
+        ListaDeseados lista = listadeseadosRepository.findById(idLista)
+            .orElseThrow(() -> new AppExceptions.ResourceNotFoundException("Lista de deseados no encontrada"));
+            
+        lista.getDetalles().removeIf(d -> d.getProducto().getIdProducto().equals(idProducto));
+        listadeseadosRepository.save(lista);
     }
 }

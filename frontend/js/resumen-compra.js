@@ -1,118 +1,120 @@
 import { API_BASE } from './config.js';
 import { cart, guardarCarrito } from './cart.js';
+import { fetchWithAuth } from './auth.js';
 
-let userInfo = JSON.parse(sessionStorage.getItem('vapermcf_resumen_user'));
-let customDni = sessionStorage.getItem('vapermcf_resumen_dni') || '12345678Z';
+let checkoutData = JSON.parse(sessionStorage.getItem('vapermcf_checkout_data'));
+
+// Comprobar si venimos del skip flow de carrito
+const userSummaryData = JSON.parse(sessionStorage.getItem('vapermcf_resumen_user'));
+if (!checkoutData && userSummaryData) {
+    const dir = userSummaryData.direcciones && userSummaryData.direcciones.length > 0 ? userSummaryData.direcciones[0] : null; 
+    checkoutData = {
+        idUsuario: userSummaryData.idUsuario,
+        nombreReceptor: userSummaryData.nombre,
+        direccionCompleta: dir ? dir.calle : "",
+        ciudadEnvio: dir ? dir.ciudad : "",
+        codigoPostalEnvio: dir ? dir.codigoPostal : "",
+        paisEnvio: "España", 
+        dni: "No especificado", 
+        telefonoContacto: userSummaryData.telefono || "",
+        tarjetaCredito: userSummaryData.tarjetaCredito || "",
+        mismaDireccionFacturacion: true,
+        direccionCompletaFacturacion: dir ? dir.calle : "",
+        ciudadFacturacion: dir ? dir.ciudad : "",
+        codigoPostalFacturacion: dir ? dir.codigoPostal : "",
+        paisFacturacion: "España"
+    };
+    sessionStorage.setItem('vapermcf_checkout_data', JSON.stringify(checkoutData));
+}
 
 document.addEventListener('DOMContentLoaded', () => {
 
-    if (!userInfo || cart.length === 0) {
+    if (!checkoutData || cart.length === 0) {
         window.location.href = 'index.html';
         return;
     }
 
     // Calcular Total
-    let total = 0;
-    cart.forEach(i => total += i.precio * i.cantidad);
+    let total = checkoutData.precioTotal || 0;
     document.getElementById('resumen-total').textContent = total.toLocaleString('es-ES') + '€';
 
     // Rellenar labels iniciales
-    document.getElementById('lbl-nombre').textContent = userInfo.nombre;
-    document.getElementById('lbl-dni').textContent = customDni;
-    document.getElementById('lbl-tarjeta').textContent = userInfo.tarjetaCredito ? "**** **** **** " + userInfo.tarjetaCredito.slice(-4) : "No registrada";
+    document.getElementById('lbl-nombre').textContent = checkoutData.nombreReceptor || '';
+    document.getElementById('lbl-dni').textContent = checkoutData.dni || '';
+    document.getElementById('lbl-tarjeta').textContent = checkoutData.tarjetaCredito ? "**** **** **** " + checkoutData.tarjetaCredito.slice(-4) : "";
     
-    let dir = userInfo.direcciones && userInfo.direcciones.length > 0 ? userInfo.direcciones[0] : null;
-    if (dir) {
-        document.getElementById('lbl-dir-calle').textContent = dir.calle;
-        document.getElementById('lbl-dir-city').textContent = dir.ciudad;
-        document.getElementById('lbl-dir-cp').textContent = dir.codigoPostal;
-        
-        // Ponerlos en los inputs para edición rápida
-        document.getElementById('inp-calle').value = dir.calle || '';
-        document.getElementById('inp-ciudad').value = dir.ciudad || '';
-        document.getElementById('inp-cp').value = dir.codigoPostal || '';
-        document.getElementById('inp-pais').value = dir.pais || 'España';
+    document.getElementById('lbl-dir-calle').textContent = checkoutData.direccionCompleta || '';
+    document.getElementById('lbl-dir-city').textContent = checkoutData.ciudadEnvio || '';
+    document.getElementById('lbl-dir-cp').textContent = checkoutData.codigoPostalEnvio || '';
+
+    // Manejar Edición de Tarjeta
+    const btnSavePago = document.getElementById('btn-save-pago');
+    if (btnSavePago) {
+        btnSavePago.addEventListener('click', async () => {
+            const nuevaTarjeta = document.getElementById('input-tarjeta').value;
+            const guardarFuturo = document.getElementById('chk-guardar-tarjeta').checked;
+            
+            if (!nuevaTarjeta || nuevaTarjeta.trim() === '') {
+                alert('Introduce una tarjeta válida.');
+                return;
+            }
+            
+            checkoutData.tarjetaCredito = nuevaTarjeta.replace(/\s+/g, '');
+            sessionStorage.setItem('vapermcf_checkout_data', JSON.stringify(checkoutData));
+            
+            document.getElementById('lbl-tarjeta').textContent = "**** **** **** " + checkoutData.tarjetaCredito.slice(-4);
+            document.getElementById('pago-edit').style.display = 'none';
+            document.getElementById('pago-display').style.display = 'flex';
+            
+            if (guardarFuturo) {
+                try {
+                    await fetchWithAuth(`${API_BASE}/usuarios/${checkoutData.idUsuario}`, {
+                        method: 'PUT',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ tarjetaCredito: checkoutData.tarjetaCredito })
+                    });
+                } catch(e) { console.error('Error guardando tarjeta:', e); }
+            }
+        });
     }
 
-    // Funciones globales para botones (usando bind al window si es necesario o manejadores)
-    window.guardarDni = () => {
-        const d = document.getElementById('inp-dni').value.trim();
-        if (d.length > 0) {
-            customDni = d;
-            sessionStorage.setItem('vapermcf_resumen_dni', d);
-            document.getElementById('lbl-dni').textContent = d;
-            alert('DNI guardado temporalmente.');
-        }
-    };
-
-    window.guardarPago = () => {
-        const t = document.getElementById('inp-tarjeta').value.trim().replace(/\s+/g,'');
-        if (t.length >= 13) {
-            userInfo.tarjetaCredito = t;
-            sessionStorage.setItem('vapermcf_resumen_user', JSON.stringify(userInfo));
-            document.getElementById('lbl-tarjeta').textContent = "**** **** **** " + t.slice(-4);
-            alert('Método de pago actualizado localmente para esta compra.');
-        } else {
-            alert('Tarjeta inválida.');
-        }
-    };
-
-    window.guardarDireccion = () => {
-        const c = document.getElementById('inp-calle').value.trim();
-        const ci = document.getElementById('inp-ciudad').value.trim();
-        const cp = document.getElementById('inp-cp').value.trim();
-        const p = document.getElementById('inp-pais').value.trim();
-        if (c && ci && cp) {
-            if (!userInfo.direcciones) userInfo.direcciones = [];
-            if (userInfo.direcciones.length === 0) userInfo.direcciones.push({});
-            userInfo.direcciones[0].calle = c;
-            userInfo.direcciones[0].ciudad = ci;
-            userInfo.direcciones[0].codigoPostal = cp;
-            userInfo.direcciones[0].pais = p;
-            sessionStorage.setItem('vapermcf_resumen_user', JSON.stringify(userInfo));
-            
-            document.getElementById('lbl-dir-calle').textContent = c;
-            document.getElementById('lbl-dir-city').textContent = ci;
-            document.getElementById('lbl-dir-cp').textContent = cp;
-            alert('Dirección actualizada localmente para esta compra.');
-        } else {
-            alert('Rellena todos los campos de la dirección.');
-        }
-    };
+    // Si existen inputs para editar, los ignoramos o los rellenamos (desactivamos su logica temporal aquí para resumir flow)
+    // El objetivo principal es efectuar el pedido.
 
     // Tramitar Pedido (Llamar a API)
     document.getElementById('btn-finalizar-compra').addEventListener('click', async () => {
         const errorEl = document.getElementById('resumen-error');
-        errorEl.style.display = 'none';
-
-        if (!userInfo.tarjetaCredito) {
-            errorEl.textContent = 'Falta rellenar la tarjeta de crédito.';
-            errorEl.style.display = 'block';
-            return;
-        }
-
-        const dirE = userInfo.direcciones[0];
-        if (!dirE || !dirE.calle) {
-            errorEl.textContent = 'Faltan datos de dirección.';
-            errorEl.style.display = 'block';
-            return;
-        }
+        if (errorEl) errorEl.style.display = 'none';
 
         const pedReq = {
-            idUsuario: userInfo.idUsuario,
-            idDireccion: dirE.idDireccion || 0, // 0 = Backend should create new
-            nombreReceptor: userInfo.nombre,
-            direccionCompleta: dirE.calle,
-            ciudadEnvio: dirE.ciudad,
-            codigoPostalEnvio: dirE.codigoPostal,
-            paisEnvio: dirE.pais || 'España',
-            dni: customDni, // Validadores might check
-            tarjetaCredito: userInfo.tarjetaCredito,
-            precioTotal: total
+            idUsuario: checkoutData.idUsuario,
+            idDireccion: 0, 
+            nombreReceptor: checkoutData.nombreReceptor,
+            direccionCompleta: checkoutData.direccionCompleta,
+            ciudadEnvio: checkoutData.ciudadEnvio,
+            codigoPostalEnvio: checkoutData.codigoPostalEnvio,
+            paisEnvio: checkoutData.paisEnvio,
+            dni: checkoutData.dni,
+            telefonoContacto: checkoutData.telefonoContacto,
+            tarjetaCredito: checkoutData.tarjetaCredito,
+            precioTotal: total,
+            
+            // Los campos de facturación se envian al backend
+            mismaDireccionFacturacion: checkoutData.mismaDireccionFacturacion,
+            direccionCompletaFacturacion: checkoutData.direccionCompletaFacturacion,
+            ciudadFacturacion: checkoutData.ciudadFacturacion,
+            codigoPostalFacturacion: checkoutData.codigoPostalFacturacion,
+            paisFacturacion: checkoutData.paisFacturacion
         };
 
         try {
-            const resp = await fetch(`${API_BASE}/pedidos`, {
+            // UI Feedback
+            const btn = document.getElementById('btn-finalizar-compra');
+            const txtOriginal = btn.textContent;
+            btn.textContent = 'Procesando...';
+            btn.disabled = true;
+
+            const resp = await fetchWithAuth(`${API_BASE}/pedidos`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(pedReq)
@@ -124,7 +126,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 // Detalles
                 for (let item of cart) {
                     try {
-                        await fetch(`${API_BASE}/detalles-pedido`, {
+                        await fetchWithAuth(`${API_BASE}/detalles-pedido`, {
                             method: 'POST',
                             headers: { 'Content-Type': 'application/json' },
                             body: JSON.stringify({
@@ -142,17 +144,24 @@ document.addEventListener('DOMContentLoaded', () => {
                 // Limpiar carrito
                 cart.length = 0;
                 guardarCarrito();
-                sessionStorage.removeItem('vapermcf_resumen_user');
+                sessionStorage.removeItem('vapermcf_checkout_data');
                 sessionStorage.setItem("last_pedido_id", pedidoFinal.idPedido);
                 window.location.href = 'pago-completado.html';
             } else {
                 const e = await resp.json();
-                errorEl.textContent = e.mensaje || 'Error del servidor.';
-                errorEl.style.display = 'block';
+                if (errorEl) {
+                    errorEl.textContent = e.mensaje || 'Error del servidor.';
+                    errorEl.style.display = 'block';
+                }
+                btn.textContent = txtOriginal;
+                btn.disabled = false;
             }
         } catch (error) {
-            errorEl.textContent = 'Error de conexión.';
-            errorEl.style.display = 'block';
+            console.error(error);
+            if (errorEl) {
+                errorEl.textContent = 'Error de conexión.';
+                errorEl.style.display = 'block';
+            }
         }
     });
 

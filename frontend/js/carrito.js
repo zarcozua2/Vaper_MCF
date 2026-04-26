@@ -1,5 +1,5 @@
 import { cart, guardarCarrito, actualizarCarritoUI } from './cart.js';
-import { getUsuarioActual, initAuth } from './auth.js';
+import { getUsuarioActual, initAuth, fetchWithAuth } from './auth.js';
 import { API_BASE } from './config.js';
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -101,18 +101,17 @@ document.addEventListener('DOMContentLoaded', () => {
             // Llamar a backend para ver si el usuario tiene datos completos
             try {
                 // Recuperar la info más fresca del backend
-                const res = await fetch(`${API_BASE}/usuarios/${currentUser.idUsuario}`, {
+                const res = await fetchWithAuth(`${API_BASE}/usuarios/${currentUser.idUsuario}`, {
                     headers: { 'Content-Type': 'application/json' }
                 });
 
                 if (res.ok) {
                     const datosUsuario = await res.json();
 
-                    // Comprobar si tiene tarjeta y alguna direccion
-                    const tieneTarjeta = datosUsuario.tarjetaCredito && datosUsuario.tarjetaCredito.trim() !== '';
+                    // Comprobar si tiene alguna direccion
                     const tieneDireccion = datosUsuario.direcciones && datosUsuario.direcciones.length > 0;
 
-                    if (tieneTarjeta && tieneDireccion) {
+                    if (tieneDireccion) {
                         // Guardar datos temporalmente en sessionStorage para el resumen rápido
                         sessionStorage.setItem('vapermcf_resumen_user', JSON.stringify(datosUsuario));
                         window.location.href = 'resumen-compra.html';

@@ -70,11 +70,15 @@
                             <span id="close-profile" style="cursor:pointer">✖</span>
                         </div>
                         <div style="padding: 10px; display:flex; flex-direction:column; gap:8px;">
-                            <a href="perfil.html" style="text-decoration:none; color:#333;">Mis Datos</a>
-                            <a href="pedidos.html" style="text-decoration:none; color:#333;">Mis Pedidos</a>
+                            <a href="perfil.html?tab=perfil" style="text-decoration:none; color:#333;">Mi Cuenta/General</a>
+                            <a href="perfil.html?tab=direcciones" style="text-decoration:none; color:#333;">Mis Direcciones</a>
+                            <a href="perfil.html?tab=pago" style="text-decoration:none; color:#333;">Opciones de Pago</a>
+                            <a href="perfil.html?tab=seguridad" style="text-decoration:none; color:#333;">Seguridad</a>
                             <hr style="border:0; border-top:1px solid #ddd; margin:5px 0;">
-                            <a href="#" id="btn-header-logout"
-                                style="text-decoration:none; color:#c0392b; font-weight:bold;">Cerrar Sesión</a>
+                            <a href="pedidos.html" style="text-decoration:none; color:#333;">Mis Pedidos</a>
+                            <a href="#" id="wishlist-trigger-menu" style="text-decoration:none; color:#333;" onclick="document.getElementById('wishlist-trigger').click(); document.getElementById('close-profile').click(); return false;">Lista de Deseados</a>
+                            <hr style="border:0; border-top:1px solid #ddd; margin:5px 0;">
+                            <a href="#" id="btn-header-logout" style="text-decoration:none; color:#c0392b; font-weight:bold;">Cerrar Sesión</a>
                         </div>
                     </div>
                 </div>

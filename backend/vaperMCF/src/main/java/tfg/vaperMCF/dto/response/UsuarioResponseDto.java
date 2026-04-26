@@ -13,7 +13,9 @@ public class UsuarioResponseDto {
     private String email;
     private String nombre;
     private String tarjetaCredito;
+    private String telefono;
     private LocalDateTime fechaCreacion;
+    private String token; // JWT token
     
     // Relaciones 1 a 1
     private CarritoDto carrito;

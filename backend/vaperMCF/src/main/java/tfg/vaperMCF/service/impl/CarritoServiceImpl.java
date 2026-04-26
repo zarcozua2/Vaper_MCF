@@ -12,7 +12,10 @@ import tfg.vaperMCF.service.CarritoService;
 import java.util.List;
 import java.util.stream.Collectors;
 
+import org.springframework.transaction.annotation.Transactional;
+
 @Service
+@Transactional
 public class CarritoServiceImpl implements CarritoService {
 
     @Autowired

@@ -1,6 +1,7 @@
 import { addToCart } from './cart.js';
 import { toggleWishlist, wishlist } from './wishlist.js';
-import { getUsuarioActual } from './auth.js';
+import { getUsuarioActual, fetchWithAuth } from './auth.js';
+import { API_BASE } from './config.js';
 
 function initPaginaProducto() {
     const productoGuardado = JSON.parse(localStorage.getItem('vapermcf_producto_actual'));
@@ -62,16 +63,15 @@ function initPaginaProducto() {
     }
     
     if (btnWishlist) {
-        btnWishlist.dataset.id = productoGuardado.idProducto;
-        btnWishlist.textContent = wishlist.some(i => i.idProducto === productoGuardado.idProducto) ? '❤️' : '🤍';
-        btnWishlist.onclick = () => {
-            if (!getUsuarioActual()) {
-                const modalLogin = document.getElementById('modal-login');
-                if (modalLogin) modalLogin.classList.add('active');
-                return;
-            }
-            toggleWishlist(productoGuardado);
-        };
+        if (!getUsuarioActual()) {
+             btnWishlist.style.display = 'none';
+        } else {
+            btnWishlist.dataset.id = productoGuardado.idProducto;
+            btnWishlist.textContent = wishlist.some(i => i.idProducto === productoGuardado.idProducto) ? '❤️' : '🤍';
+            btnWishlist.onclick = () => {
+                toggleWishlist(productoGuardado);
+            };
+        }
     }
 }
 
@@ -105,7 +105,7 @@ if (formResena) {
             anonimo: anonimo
         };
 
-        fetch('http://localhost:8080/api/resenas', {
+        fetchWithAuth(`${API_BASE}/resenas`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(resenaReq)

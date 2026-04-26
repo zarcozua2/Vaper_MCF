@@ -114,14 +114,7 @@
                 <div class="accordion-body active" id="acc-datos">
                     <div class="resumen-data">
                         <strong>Nombre:</strong> <span id="lbl-nombre"></span><br>
-                        <strong>DNI/NIE:</strong> <span id="lbl-dni">12345678Z (Predeterminado)</span>
-                    </div>
-                    <div class="edit-form">
-                        <div class="form-group">
-                            <label>Editar DNI/NIE</label>
-                            <input type="text" id="inp-dni" placeholder="Ej: 12345678Z">
-                        </div>
-                        <button class="btn-update" onclick="guardarDni()">Guardar DNI</button>
+                        <strong>DNI/NIE:</strong> <span id="lbl-dni"></span>
                     </div>
                 </div>
             </div>
@@ -131,15 +124,20 @@
                     Método de Pago <span>▼</span>
                 </div>
                 <div class="accordion-body" id="acc-pago">
-                    <div class="resumen-data">
-                        <strong>Tarjeta:</strong> <span id="lbl-tarjeta"></span>
+                    <div class="resumen-data" id="pago-display" style="display:flex; justify-content:space-between; align-items:center;">
+                        <div><strong>Tarjeta:</strong> <span id="lbl-tarjeta"></span></div>
+                        <button onclick="document.getElementById('pago-edit').style.display='block'; document.getElementById('pago-display').style.display='none'" class="btn-update" style="padding: 4px 8px; font-size: 0.9em;">Editar</button>
                     </div>
-                    <div class="edit-form">
+                    <div id="pago-edit" class="edit-form" style="display: none;">
                         <div class="form-group">
-                            <label>Nueva Tarjeta de Crédito</label>
-                            <input type="text" id="inp-tarjeta" placeholder="0000 0000 0000 0000">
+                            <label for="input-tarjeta">Número de Tarjeta</label>
+                            <input type="text" id="input-tarjeta" placeholder="1234 5678 1234 5678">
                         </div>
-                        <button class="btn-update" onclick="guardarPago()">Actualizar Tarjeta</button>
+                        <div class="form-group" style="display: flex; align-items: center; gap: 8px;">
+                            <input type="checkbox" id="chk-guardar-tarjeta" style="width: auto;">
+                            <label for="chk-guardar-tarjeta" style="margin: 0; font-weight: normal;">Guardar tarjeta para futuras compras</label>
+                        </div>
+                        <button type="button" class="btn-update" id="btn-save-pago">Confirmar Tarjeta</button>
                     </div>
                 </div>
             </div>
@@ -151,13 +149,8 @@
                 <div class="accordion-body" id="acc-dir">
                     <div class="resumen-data">
                         <strong>Dirección:</strong> <span id="lbl-dir-calle"></span>, <span id="lbl-dir-city"></span> (<span id="lbl-dir-cp"></span>)
-                    </div>
-                    <div class="edit-form">
-                        <div class="form-group"><label>Calle</label><input type="text" id="inp-calle"></div>
-                        <div class="form-group"><label>Ciudad</label><input type="text" id="inp-ciudad"></div>
-                        <div class="form-group"><label>Código Postal</label><input type="text" id="inp-cp"></div>
-                        <div class="form-group"><label>País</label><input type="text" id="inp-pais" value="España"></div>
-                        <button class="btn-update" onclick="guardarDireccion()">Actualizar Dirección</button>
+                        <br><br>
+                        <button onclick="window.location.href='checkout.html'" class="btn-update" style="padding: 4px 8px; font-size: 0.9em; border:1px solid #3498db; background:#fff; color:#3498db;">Modificar Dirección</button>
                     </div>
                 </div>
             </div>

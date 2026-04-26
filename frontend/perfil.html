@@ -25,8 +25,13 @@
         <aside class="account-sidebar">
             <h3 class="sidebar-title">Mi Cuenta</h3>
             <nav class="account-nav">
-                <a href="perfil.html" class="nav-link active">👤 Ajustes de Perfil</a>
+                <a href="perfil.html?tab=perfil" class="nav-link active" data-target="section-perfil" data-title="Mi Perfil">👤 Perfil</a>
+                <a href="perfil.html?tab=seguridad" class="nav-link" data-target="section-seguridad" data-title="Seguridad">🔒 Seguridad</a>
+                <a href="perfil.html?tab=pago" class="nav-link" data-target="section-pago" data-title="Datos de pago">💳 Datos de pago</a>
+                <a href="perfil.html?tab=direcciones" class="nav-link" data-target="section-direcciones" data-title="Direcciones">🏠 Direcciones</a>
+                <a href="perfil.html?tab=cuenta" class="nav-link" data-target="section-cuenta" data-title="Opciones de cuenta">⚙️ Opciones de cuenta</a>
                 <a href="pedidos.html" class="nav-link">📦 Mis Pedidos</a>
+                <a href="lista-deseados.html" class="nav-link">❤️ Lista de Deseos</a>
                 <a href="#" id="btn-sidebar-logout" class="nav-link logout-link" style="color:red; margin-top:20px;">🚪 Cerrar Sesión</a>
             </nav>
         </aside>
@@ -35,52 +40,102 @@
         <section class="account-content">
             <div class="profile-card">
                 <div class="profile-header">
-                    <!-- Avatar: se puede cambiar con el botón de subir foto -->
                     <div class="avatar" id="avatar-preview"></div>
-                    <h2>Mis Datos Personales</h2>
+                    <h2 id="section-title">Mi Perfil</h2>
                 </div>
 
                 <form class="profile-form" id="user-profile-form">
 
-                    <!-- Subir foto (se muestra solo en modo edición) -->
-                    <div id="photo-edit-container" style="display: none; text-align: center; margin-bottom: 15px;">
-                        <label for="file-upload" class="custom-file-upload">📷 Subir nueva foto</label>
-                        <input id="file-upload" type="file" accept="image/*">
+                    <!-- SECCIÓN: PERFIL (solo nombre y foto) -->
+                    <div id="section-perfil" class="profile-section active">
+                        <label for="user-nombre">Nombre de Usuario</label>
+                        <input type="text" id="user-nombre" value="" readonly>
+
+                        <label for="user-fecha-creacion">Miembro desde</label>
+                        <input type="text" id="user-fecha-creacion" class="readonly-field" value="—" readonly>
+
+                        <div id="photo-edit-container" style="display: none; text-align: center; margin-bottom: 15px; margin-top: 15px;">
+                            <label for="file-upload" class="custom-file-upload">📷 Subir nueva foto</label>
+                            <input id="file-upload" type="file" accept="image/*">
+                        </div>
+                        
+                        <div style="margin-top: 20px;">
+                            <button type="button" id="btn-edit-perfil" class="btn-primary">Editar Nombre</button>
+                        </div>
                     </div>
 
-                    <!-- Usuario.nombre -->
-                    <label for="user-nombre">Nombre de Usuario</label>
-                    <input type="text" id="user-nombre" value="Alumno DAM 2" readonly>
+                    <!-- SECCIÓN: SEGURIDAD (email, teléfono, contraseña) -->
+                    <div id="section-seguridad" class="profile-section" style="display: none;">
+                        <label for="sec-email">Correo Electrónico</label>
+                        <input type="email" id="sec-email" value="" readonly>
 
-                    <!-- Usuario.email -->
-                    <label for="user-email">Correo Electrónico</label>
-                    <input type="email" id="user-email" value="alumno@dam.es" readonly>
+                        <label for="sec-telefono">Teléfono</label>
+                        <div style="display:flex; gap:8px;">
+                            <span style="padding: 10px 14px; background:#eee; border:1px solid #ccc; border-radius:5px; font-size:0.95em;">+34</span>
+                            <input type="tel" id="sec-telefono" placeholder="612345678" style="flex:1;" readonly>
+                        </div>
 
-                    <!-- Usuario.contrasenia -->
-                    <label for="user-contrasenia">Contraseña</label>
-                    <input type="password" id="user-contrasenia" value="secreta123" readonly>
+                        <hr style="margin:20px 0;">
+                        <h4 style="margin-bottom:10px;">Cambiar Contraseña</h4>
+                        
+                        <label for="sec-pass-nueva">Nueva Contraseña</label>
+                        <input type="password" id="sec-pass-nueva" placeholder="Nueva contraseña" readonly>
 
-                    <hr style="margin:20px 0;">
-                    <h3 style="margin-bottom:15px;">Datos de Pago y Envío</h3>
+                        <label for="sec-pass-confirmar">Confirmar Nueva Contraseña</label>
+                        <input type="password" id="sec-pass-confirmar" placeholder="Confirma tu contraseña" readonly>
 
-                    <label for="user-tarjeta">Tarjeta de Crédito</label>
-                    <input type="text" id="user-tarjeta" placeholder="0000 0000 0000 0000" readonly>
+                        <div style="margin-top: 20px;">
+                            <button type="button" id="btn-edit-seguridad" class="btn-primary">Editar Seguridad</button>
+                        </div>
+                        <p id="seguridad-msg" style="display:none; margin-top:10px; color:green;"></p>
+                    </div>
 
-                    <label for="user-calle">Calle de Envío</label>
-                    <input type="text" id="user-calle" placeholder="Calle Ejemplo 123" readonly>
+                    <!-- SECCIÓN: PAGO (tarjeta enmascarada) -->
+                    <div id="section-pago" class="profile-section" style="display: none;">
+                        <label for="pago-tarjeta">Tarjeta de Crédito</label>
+                        <input type="text" id="pago-tarjeta" placeholder="•••• •••• •••• ••••" readonly>
+                        <p style="font-size:0.85em; color:#888; margin-top:4px;">Los números se muestran enmascarados por seguridad.</p>
 
-                    <label for="user-ciudad">Ciudad de Envío</label>
-                    <input type="text" id="user-ciudad" placeholder="Ciudad" readonly>
+                        <div style="margin-top: 20px;">
+                            <button type="button" id="btn-edit-pago" class="btn-primary">Editar Pago</button>
+                        </div>
+                    </div>
 
-                    <label for="user-cp">Código Postal</label>
-                    <input type="text" id="user-cp" placeholder="28080" readonly>
-                    <hr style="margin:20px 0;">
+                    <!-- SECCIÓN: DIRECCIONES -->
+                    <div id="section-direcciones" class="profile-section" style="display: none;">
+                        <h4 style="margin-bottom: 10px;">Dirección de Envío</h4>
+                        <label for="dir-envio-calle">Calle</label>
+                        <input type="text" id="dir-envio-calle" placeholder="Calle Ejemplo 123" readonly>
+                        <label for="dir-envio-ciudad">Ciudad</label>
+                        <input type="text" id="dir-envio-ciudad" placeholder="Ciudad" readonly>
+                        <label for="dir-envio-cp">Código Postal</label>
+                        <input type="text" id="dir-envio-cp" placeholder="28080" readonly>
 
-                    <!-- Usuario.fechaCreacion (siempre de solo lectura) -->
-                    <label for="user-fecha-creacion">Miembro desde</label>
-                    <input type="text" id="user-fecha-creacion" class="readonly-field" value="—" readonly>
+                        <hr style="margin:20px 0;">
+                        <h4 style="margin-bottom:10px;">Dirección de Facturación</h4>
+                        <label for="dir-fact-calle">Calle</label>
+                        <input type="text" id="dir-fact-calle" placeholder="Calle Facturación 456" readonly>
+                        <label for="dir-fact-ciudad">Ciudad</label>
+                        <input type="text" id="dir-fact-ciudad" placeholder="Ciudad" readonly>
+                        <label for="dir-fact-cp">Código Postal</label>
+                        <input type="text" id="dir-fact-cp" placeholder="28080" readonly>
 
-                    <button type="button" id="btn-edit-profile" class="btn-primary">Editar Perfil</button>
+                        <div style="margin-top: 20px;">
+                            <button type="button" id="btn-edit-direcciones" class="btn-primary">Editar Direcciones</button>
+                        </div>
+                    </div>
+
+                    <!-- SECCIÓN: OPCIONES DE CUENTA -->
+                    <div id="section-cuenta" class="profile-section" style="display: none;">
+                        <p style="color:#888; margin-bottom:20px;">
+                            Esta acción eliminará permanentemente tu cuenta y todos los datos asociados.
+                            <strong>Esta acción no se puede deshacer.</strong>
+                        </p>
+                        <button type="button" id="btn-delete-account" 
+                            style="background-color:#c0392b; color:white; border:none; padding:12px 24px; border-radius:5px; cursor:pointer; font-size:1em;">
+                            🗑️ Eliminar mi cuenta
+                        </button>
+                    </div>
 
                 </form>
             </div>

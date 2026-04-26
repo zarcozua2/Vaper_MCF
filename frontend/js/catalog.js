@@ -82,6 +82,9 @@ function renderCatalogo() {
         const heartIcon = esFavorito ? '❤️' : '🤍';
         const stockTexto = producto.stock > 0 ? `${producto.stock} en stock` : 'Agotado';
         const stockClase = producto.stock > 0 ? '' : 'agotado';
+        
+        const tieneSesion = getUsuarioActual() !== null;
+        const botonFavoritoHtml = tieneSesion ? `<button class="btn-wishlist-js" data-id="${producto.idProducto}">${heartIcon}</button>` : '';
 
         const card = document.createElement('div');
         card.className = 'product-card';
@@ -99,7 +102,7 @@ function renderCatalogo() {
                 </div>
             </a>
             <div class="product-actions-wrapper">
-                <button class="btn-wishlist-js" data-id="${producto.idProducto}">${heartIcon}</button>
+                ${botonFavoritoHtml}
                 <button class="btn-buy-js" data-id="${producto.idProducto}"
                     ${producto.stock === 0 ? 'disabled' : ''}>
                     ${producto.stock > 0 ? 'Al Carrito' : 'Agotado'}

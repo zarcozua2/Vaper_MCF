@@ -1,16 +1,12 @@
-import { getUsuarioActual } from './auth.js';
+import { API_BASE } from './config.js';
+import { getUsuarioActual, refrescarUsuario, fetchWithAuth } from './auth.js';
 
 export let wishlist = [];
 
-function getWishlistKey() {
-    const u = getUsuarioActual();
-    return u ? `vapermcf_wishlist_${u.idUsuario}` : null;
-}
-
 export function cargarWishlist() {
-    const key = getWishlistKey();
-    if (key) {
-        wishlist = JSON.parse(localStorage.getItem(key)) || [];
+    const u = getUsuarioActual();
+    if (u && u.listaDeseados && u.listaDeseados.detalles) {
+        wishlist = u.listaDeseados.detalles.map(d => d.producto) || [];
     } else {
         wishlist = [];
     }
@@ -22,31 +18,47 @@ export function cargarWishlist() {
 cargarWishlist();
 
 export function guardarWishlist() {
-    const key = getWishlistKey();
-    if (key) {
-        localStorage.setItem(key, JSON.stringify(wishlist));
-    }
+    // Ya no se usa localStorage, el backend guarda el estado
 }
 
 export function limpiarWishlist() {
-    wishlist.length = 0; // Empty memory array so hearts aren't red, but DON'T delete from localStorage backend
+    wishlist.length = 0; 
     actualizarWishlistUI();
     document.dispatchEvent(new CustomEvent('wishlistUpdated', { 
         detail: { idProducto: -1 } 
     }));
 }
 
-export function toggleWishlist(producto) {
+export async function toggleWishlist(producto) {
+    const u = getUsuarioActual();
+    if(!u) return;
+
     const index = wishlist.findIndex(item => item.idProducto === producto.idProducto);
     if (index > -1) {
         wishlist.splice(index, 1);
+        if (u.listaDeseados) {
+            try {
+                const res = await fetchWithAuth(`${API_BASE}/listas-deseados/${u.listaDeseados.idListaDeseados}/productos/${producto.idProducto}`, { method: 'DELETE' });
+                if (res.ok) {
+                    await refrescarUsuario();
+                }
+            } catch(e) { console.error(e); }
+        }
     } else {
-        if (producto) wishlist.push(producto);
+        if (producto) {
+            wishlist.push(producto);
+            if (u.listaDeseados) {
+                try {
+                     const res = await fetchWithAuth(`${API_BASE}/listas-deseados/${u.listaDeseados.idListaDeseados}/productos/${producto.idProducto}`, { method: 'POST' });
+                     if (res.ok) {
+                        await refrescarUsuario();
+                     }
+                } catch(e) { console.error(e); }
+            }
+        }
     }
-    guardarWishlist();
     actualizarWishlistUI();
 
-    // Notificar a otras vistas que la wishlist cambió (para actualizar iconos ❤️/🤍)
     document.dispatchEvent(new CustomEvent('wishlistUpdated', { 
         detail: { idProducto: producto.idProducto } 
     }));

@@ -1,5 +1,6 @@
 package tfg.vaperMCF.controller;
 
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -20,12 +21,12 @@ public class UsuarioController {
     // ==================== AUTENTICACIÓN ====================
 
     @PostMapping("/login")
-    public ResponseEntity<UsuarioResponseDto> login(@RequestBody UsuarioRequestDto request) {
+    public ResponseEntity<UsuarioResponseDto> login(@Valid @RequestBody UsuarioRequestDto request) {
         return ResponseEntity.ok(usuarioService.login(request));
     }
 
     @PostMapping("/registro")
-    public ResponseEntity<UsuarioResponseDto> registro(@RequestBody UsuarioRequestDto request) {
+    public ResponseEntity<UsuarioResponseDto> registro(@Valid @RequestBody UsuarioRequestDto request) {
         return new ResponseEntity<>(usuarioService.registro(request), HttpStatus.CREATED);
     }
 

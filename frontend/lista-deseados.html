@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lista de Deseos | VaperMCF</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="bg-alt">
+
+    <header>
+        <div class="header-top">
+            <a href="index.html" class="logo-link">
+                <img src="img/logo.png" alt="Logo VaperMCF" class="logo">
+                <span class="logo-text">VaperMCF</span>
+            </a>
+        </div>
+    </header>
+
+    <main class="container account-layout">
+        
+        <!-- Sidebar de cuenta -->
+        <aside class="account-sidebar">
+            <h3 class="sidebar-title">Mi Cuenta</h3>
+            <nav class="account-nav">
+                <a href="perfil.html?tab=perfil" class="nav-link">👤 Perfil</a>
+                <a href="perfil.html?tab=seguridad" class="nav-link">🔒 Seguridad</a>
+                <a href="perfil.html?tab=pago" class="nav-link">💳 Datos de pago</a>
+                <a href="perfil.html?tab=direcciones" class="nav-link">🏠 Direcciones</a>
+                <a href="perfil.html?tab=cuenta" class="nav-link">⚙️ Opciones de cuenta</a>
+                <a href="pedidos.html" class="nav-link">📦 Mis Pedidos</a>
+                <a href="lista-deseados.html" class="nav-link active">❤️ Lista de Deseos</a>
+                <a href="#" id="btn-sidebar-logout" class="nav-link logout-link" style="color:red; margin-top:20px;">🚪 Cerrar Sesión</a>
+            </nav>
+        </aside>
+
+        <!-- Contenido principal -->
+        <section class="account-content">
+            <div class="profile-card">
+                <h2>Mis Favoritos</h2>
+                <div class="product-grid" id="wishlist-grid" style="margin-top: 20px;">
+                    <p>Cargando tu lista de deseos...</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="container">
+            <div class="footer-links">
+                <a href="#">Contáctanos</a> |
+                <a href="#">Términos y Condiciones</a> |
+                <a href="#">Política de Privacidad</a>
+            </div>
+            <p>&copy; 2026 VaperMCF. Todos los derechos reservados.</p>
+        </div>
+    </footer>
+
+    <script type="module" src="js/main.js"></script>
+    <script type="module" src="js/lista-deseados.js"></script>
+</body>
+</html>

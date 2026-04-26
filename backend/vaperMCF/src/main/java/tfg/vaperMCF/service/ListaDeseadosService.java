@@ -11,4 +11,6 @@ public interface ListaDeseadosService {
     ListaDeseadosDto createListaDeseados(ListaDeseadosDto request);
     ListaDeseadosDto updateListaDeseados(Long id, ListaDeseadosDto request);
     void deleteListaDeseados(Long id);
+    void addProducto(Long idLista, Long idProducto);
+    void removeProducto(Long idLista, Long idProducto);
 }

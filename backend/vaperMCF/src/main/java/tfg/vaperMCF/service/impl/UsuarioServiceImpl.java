@@ -1,20 +1,30 @@
 package tfg.vaperMCF.service.impl;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import tfg.vaperMCF.dto.response.UsuarioResponseDto;
 import tfg.vaperMCF.dto.request.UsuarioRequestDto;
 import tfg.vaperMCF.exception.AppExceptions;
 import tfg.vaperMCF.mapper.UsuarioMapper;
+import tfg.vaperMCF.model.Carrito;
+import tfg.vaperMCF.model.ListaDeseados;
 import tfg.vaperMCF.model.Usuario;
 import tfg.vaperMCF.repository.UsuarioRepository;
+import tfg.vaperMCF.security.CustomUserDetails;
+import tfg.vaperMCF.security.JwtService;
 import tfg.vaperMCF.service.UsuarioService;
 
+import org.springframework.transaction.annotation.Transactional;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
 @Service
+@Transactional
 public class UsuarioServiceImpl implements UsuarioService {
 
     @Autowired
@@ -22,6 +32,15 @@ public class UsuarioServiceImpl implements UsuarioService {
     
     @Autowired
     private UsuarioMapper usuarioMapper;
+
+    @Autowired
+    private PasswordEncoder passwordEncoder;
+
+    @Autowired
+    private JwtService jwtService;
+
+    @Autowired
+    private AuthenticationManager authenticationManager;
 
     @Override
     public UsuarioResponseDto getUsuarioById(Long id) {
@@ -42,8 +61,22 @@ public class UsuarioServiceImpl implements UsuarioService {
     public UsuarioResponseDto updateUsuario(Long id, UsuarioRequestDto request) {
         Usuario existing = usuarioRepository.findById(id)
                 .orElseThrow(() -> new AppExceptions.ResourceNotFoundException("Usuario no encontrado"));
-        // TODO: Actualizacion manual requerida
-        return usuarioMapper.toResponse(existing);
+        if (request.getNombre() != null && !request.getNombre().isBlank()) {
+            existing.setNombre(request.getNombre());
+        }
+        if (request.getEmail() != null && !request.getEmail().isBlank()) {
+            existing.setEmail(request.getEmail());
+        }
+        if (request.getContrasenia() != null && !request.getContrasenia().isBlank()) {
+            existing.setContrasenia(request.getContrasenia());
+        }
+        if (request.getTarjetaCredito() != null) {
+            existing.setTarjetaCredito(request.getTarjetaCredito());
+        }
+        if (request.getTelefono() != null) {
+            existing.setTelefono(request.getTelefono());
+        }
+        return usuarioMapper.toResponse(usuarioRepository.save(existing));
     }
 
     @Override
@@ -56,22 +89,30 @@ public class UsuarioServiceImpl implements UsuarioService {
 
     @Override
     public UsuarioResponseDto login(UsuarioRequestDto request) {
-        // Buscar usuario por email
-        Usuario usuario = usuarioRepository.findByEmail(request.getEmail())
-                .orElseThrow(() -> new AppExceptions.ResourceNotFoundException(
-                        "No existe una cuenta con ese correo electrónico"));
-
-        // Verificar contraseña (sin encriptar por ahora)
-        if (!usuario.getContrasenia().equals(request.getContrasenia())) {
-            throw new AppExceptions.UnauthorizedException("La contraseña es incorrecta");
+        // Autenticar la petición usando AuthenticationManager y BCrypt
+        try {
+            authenticationManager.authenticate(
+                new UsernamePasswordAuthenticationToken(request.getEmail(), request.getContrasenia())
+            );
+        } catch (Exception e) {
+            throw new AppExceptions.UnauthorizedException("La contraseña es incorrecta o la cuenta no existe");
         }
 
-        return usuarioMapper.toResponse(usuario);
+        Usuario usuario = usuarioRepository.findByEmail(request.getEmail())
+                .orElseThrow(() -> new AppExceptions.ResourceNotFoundException("No existe una cuenta con ese correo electrónico"));
+
+        // Generar Token JWT
+        CustomUserDetails userDetails = new CustomUserDetails(usuario);
+        String jwtToken = jwtService.generateToken(userDetails);
+
+        UsuarioResponseDto resp = usuarioMapper.toResponse(usuario);
+        resp.setToken(jwtToken);
+        return resp;
     }
 
     @Override
     public UsuarioResponseDto registro(UsuarioRequestDto request) {
-        // Validar que el nombre no esté vacío (en login no se envía, pero en registro sí es obligatorio)
+        // Validar que el nombre no esté vacío
         if (request.getNombre() == null || request.getNombre().isBlank()) {
             throw new AppExceptions.BadRequestException("El nombre es obligatorio");
         }
@@ -82,9 +123,29 @@ public class UsuarioServiceImpl implements UsuarioService {
             throw new AppExceptions.BadRequestException("Ya existe una cuenta con ese correo electrónico");
         }
 
-        // Crear nuevo usuario
-        Usuario nuevo = new Usuario(request.getEmail(), request.getNombre(), request.getContrasenia());
+        // Crear nuevo usuario encriptando la contraseña con BCrypt
+        Usuario nuevo = new Usuario(request.getEmail(), request.getNombre(), passwordEncoder.encode(request.getContrasenia()));
+        
+        // Inicializar Lista de Deseos
+        ListaDeseados lista = new ListaDeseados();
+        lista.setFechaCreacion(LocalDateTime.now());
+        lista.setUsuario(nuevo);
+        nuevo.setListaDeseados(lista);
+
+        // Inicializar Carrito
+        Carrito carrito = new Carrito();
+        carrito.setFechaActualizacion(LocalDateTime.now());
+        carrito.setUsuario(nuevo);
+        nuevo.setCarrito(carrito);
+        
         nuevo = usuarioRepository.save(nuevo);
-        return usuarioMapper.toResponse(nuevo);
+
+        // Generar Token JWT para el nuevo usuario
+        CustomUserDetails userDetails = new CustomUserDetails(nuevo);
+        String jwtToken = jwtService.generateToken(userDetails);
+
+        UsuarioResponseDto resp = usuarioMapper.toResponse(nuevo);
+        resp.setToken(jwtToken);
+        return resp;
     }
 }

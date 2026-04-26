@@ -99,6 +99,13 @@
                         <label>Correo Electrónico</label>
                         <input type="email" id="correo" placeholder="ejemplo@correo.com" required>
                     </div>
+                    <div>
+                        <label>Teléfono de Contacto</label>
+                        <div style="display: flex; gap: 10px;">
+                            <input type="text" id="prefijo-telefono" value="+34" readonly style="width: 60px; background-color: #f1f2f6; text-align: center; color: #7f8c8d; border: 1px solid #ccc; border-radius: 5px;" tabindex="-1">
+                            <input type="tel" id="telefono" placeholder="600000000" pattern="[0-9]{9}" title="Debe contener 9 dígitos" required style="flex-grow: 1;">
+                        </div>
+                    </div>
 
                     <h3 class="full-width" style="margin-top: 15px; margin-bottom: 0; color: #2c3e50;">Dirección de
                         Envío</h3>
@@ -118,6 +125,29 @@
                     <div>
                         <label>Ciudad</label>
                         <input type="text" id="ciudad" required>
+                    </div>
+
+                    <div class="full-width" style="margin-top: 15px;">
+                        <input type="checkbox" id="misma-facturacion" checked>
+                        <label for="misma-facturacion" style="display:inline; font-weight:normal; cursor:pointer;">Mi dirección de facturación es la misma que la de envío</label>
+                    </div>
+
+                    <div id="facturacion-section" style="display:none;" class="full-width">
+                        <h3 style="margin-bottom: 0; color: #2c3e50;">Dirección de Facturación</h3>
+                        <div class="checkout-form" style="margin-top: 10px;">
+                            <div class="full-width">
+                                <label>Dirección Facturación</label>
+                                <input type="text" id="direccion-fact" placeholder="Ej. Calle de la Factura, 12">
+                            </div>
+                            <div>
+                                <label>CP Facturación</label>
+                                <input type="text" id="cp-fact" maxlength="5">
+                            </div>
+                            <div>
+                                <label>Ciudad Facturación</label>
+                                <input type="text" id="ciudad-fact">
+                            </div>
+                        </div>
                     </div>
 
                     <h3 class="full-width" style="margin-top: 20px; margin-bottom: 0; color: #2c3e50;">Pago y Descuentos

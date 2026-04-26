@@ -23,6 +23,69 @@ export function cerrarSesion() {
 }
 
 /**
+ * Función wrapper para fetch que añade automáticamente el token JWT
+ * y maneja el error 401 (Unauthorized) cerrando sesión.
+ */
+export async function fetchWithAuth(url, options = {}) {
+    const u = getUsuarioActual();
+    const token = u?.token;
+
+    const headers = options.headers ? new Headers(options.headers) : new Headers();
+    if (token) {
+        headers.set('Authorization', `Bearer ${token}`);
+    }
+
+    const config = {
+        ...options,
+        headers
+    };
+
+    try {
+        const response = await fetch(url, config);
+        
+        // Si el token es inválido o expiró
+        if (response.status === 401) {
+            console.warn('[VaperMCF] Sesión caducada o no autorizada (401). Cerrando sesión...');
+            cerrarSesion();
+            // Redirigir al usuario si no está ya en el index
+            if (!window.location.pathname.endsWith('index.html')) {
+                window.location.href = 'index.html?action=login';
+            }
+        }
+        
+        return response;
+    } catch (error) {
+        console.error('[VaperMCF] Error en fetchWithAuth:', error);
+        throw error;
+    }
+}
+
+/**
+ * Refresca los datos del usuario desde el servidor y los guarda en sessionStorage.
+ * @returns {Promise<Object|null>} El objeto usuario actualizado o null si falla.
+ */
+export async function refrescarUsuario() {
+    const u = getUsuarioActual();
+    if (!u) return null;
+
+    try {
+        const res = await fetchWithAuth(`${API_BASE}/usuarios/${u.idUsuario}`);
+        if (res.ok) {
+            const nuevoUsuario = await res.json();
+            // Evitar sobreescribir el token con datos que puedan no traerlo
+            if (!nuevoUsuario.token && u.token) {
+                nuevoUsuario.token = u.token;
+            }
+            guardarUsuario(nuevoUsuario);
+            return nuevoUsuario;
+        }
+    } catch (e) {
+        console.error('[VaperMCF] Error al refrescar usuario:', e);
+    }
+    return null;
+}
+
+/**
  * Muestra un mensaje de error debajo del formulario correspondiente.
  * @param {string} elementId - ID del <p> de error ('login-error' o 'registro-error')
  * @param {string} mensaje - Texto del error a mostrar
@@ -116,7 +179,13 @@ export function initAuth() {
                 return;
             }
 
+            // UI Feedback
+            const textoOriginal = btnLoginSubmit.textContent;
+            btnLoginSubmit.textContent = 'Iniciando...';
+            btnLoginSubmit.disabled = true;
+
             try {
+                // El login NO usa fetchWithAuth porque no hay token aún
                 const res = await fetch(`${API_BASE}/usuarios/login`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
@@ -124,7 +193,7 @@ export function initAuth() {
                 });
 
                 if (res.ok) {
-                    // El backend devuelve un UsuarioResponseDto
+                    // El backend devuelve un UsuarioResponseDto con token
                     const usuario = await res.json();
                     guardarUsuario(usuario);
                     if (modalLogin) modalLogin.classList.remove('active');
@@ -137,6 +206,9 @@ export function initAuth() {
             } catch (e) {
                 mostrarError('login-error', 'No se puede conectar con el servidor.');
                 console.error('[VaperMCF] Error en login:', e);
+            } finally {
+                btnLoginSubmit.textContent = textoOriginal;
+                btnLoginSubmit.disabled = false;
             }
         });
     }
@@ -156,7 +228,13 @@ export function initAuth() {
                 return;
             }
 
+            // UI Feedback
+            const textoOriginal = btnRegistroSubmit.textContent;
+            btnRegistroSubmit.textContent = 'Registrando...';
+            btnRegistroSubmit.disabled = true;
+
             try {
+                // El registro NO usa fetchWithAuth
                 const res = await fetch(`${API_BASE}/usuarios/registro`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
@@ -164,7 +242,7 @@ export function initAuth() {
                 });
 
                 if (res.status === 201) {
-                    // Registro correcto → iniciamos sesión directamente
+                    // Registro correcto → iniciamos sesión directamente recibiendo el token
                     const usuario = await res.json();
                     guardarUsuario(usuario);
                     if (modalLogin) modalLogin.classList.remove('active');
@@ -177,6 +255,9 @@ export function initAuth() {
             } catch (e) {
                 mostrarError('registro-error', 'No se puede conectar con el servidor.');
                 console.error('[VaperMCF] Error en registro:', e);
+            } finally {
+                btnRegistroSubmit.textContent = textoOriginal;
+                btnRegistroSubmit.disabled = false;
             }
         });
     }
