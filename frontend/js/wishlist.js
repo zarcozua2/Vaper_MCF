@@ -3,7 +3,14 @@ import { getUsuarioActual, refrescarUsuario, fetchWithAuth } from './auth.js';
 
 export let wishlist = [];
 
-export function cargarWishlist() {
+export async function cargarWishlist() {
+    // Refrescar el usuario desde el backend antes de leer la lista de deseos
+    // para evitar leer datos desactualizados del sessionStorage.
+    try {
+        await refrescarUsuario();
+    } catch (e) {
+        console.warn('No se pudo refrescar el usuario al cargar la wishlist:', e);
+    }
     const u = getUsuarioActual();
     if (u && u.listaDeseados && u.listaDeseados.detalles) {
         wishlist = u.listaDeseados.detalles.map(d => d.producto) || [];
@@ -14,8 +21,9 @@ export function cargarWishlist() {
     document.dispatchEvent(new CustomEvent('wishlistUpdated', { detail: { idProducto: -1 } }));
 }
 
-// Call initially
-cargarWishlist();
+// Call initially (async, no-wait at module level)
+cargarWishlist().catch(e => console.warn('wishlist init error', e));
+
 
 export function guardarWishlist() {
     // Ya no se usa localStorage, el backend guarda el estado

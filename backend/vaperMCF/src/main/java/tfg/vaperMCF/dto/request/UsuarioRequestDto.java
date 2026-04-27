@@ -12,6 +12,10 @@ public class UsuarioRequestDto {
 
     private String nombre;
 
+    private String apellidos;
+
+    private String dni;
+
     @NotBlank(message = "El email no puede estar vacío")
     @Email(message = "Debe ser un formato de email válido")
     private String email;
