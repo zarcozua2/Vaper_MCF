@@ -20,6 +20,12 @@ public class Usuario {
     @Column(name = "nombre", nullable = false)
     private String nombre;
 
+    @Column(name = "apellidos")
+    private String apellidos;
+
+    @Column(name = "dni")
+    private String dni;
+
     @Column(name = "contrasenia", nullable = false)
     private String contrasenia;
 
@@ -135,6 +141,20 @@ public class Usuario {
     public void setPedidos(List<Pedido> pedidos) { 
     	this.pedidos = pedidos; 
     	}
+
+    public String getApellidos() {
+        return apellidos;
+    }
+    public void setApellidos(String apellidos) {
+        this.apellidos = apellidos;
+    }
+
+    public String getDni() {
+        return dni;
+    }
+    public void setDni(String dni) {
+        this.dni = dni;
+    }
 
     public List<Resena> getResenas() { 
     	return resenas; 

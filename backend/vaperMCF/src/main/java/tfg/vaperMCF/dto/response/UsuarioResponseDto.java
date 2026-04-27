@@ -12,6 +12,8 @@ public class UsuarioResponseDto {
 	private Long idUsuario;
     private String email;
     private String nombre;
+    private String apellidos;
+    private String dni;
     private String tarjetaCredito;
     private String telefono;
     private LocalDateTime fechaCreacion;

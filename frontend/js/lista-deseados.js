@@ -1,5 +1,5 @@
 import { wishlist, toggleWishlist } from './wishlist.js';
-import { agregarAlCarrito } from './cart.js';
+import { addToCart } from './cart.js';
 
 function renderWishlistGrid() {
     const grid = document.getElementById('wishlist-grid');
@@ -21,10 +21,10 @@ function renderWishlistGrid() {
             <button class="btn-primary btn-add-cart">Añadir al carrito</button>
             <button class="btn-secondary btn-remove-wishlist" style="margin-top: 5px; width: 100%; border:1px solid #ccc; background:#fff;">❌ Quitar de Favoritos</button>
         `;
-        
-        card.querySelector('.btn-add-cart').addEventListener('click', () => agregarAlCarrito(p));
+
+        card.querySelector('.btn-add-cart').addEventListener('click', () => addToCart(p));
         card.querySelector('.btn-remove-wishlist').addEventListener('click', () => toggleWishlist(p));
-        
+
         grid.appendChild(card);
     });
 }

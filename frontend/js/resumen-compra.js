@@ -10,7 +10,9 @@ if (!checkoutData && userSummaryData) {
     const dir = userSummaryData.direcciones && userSummaryData.direcciones.length > 0 ? userSummaryData.direcciones[0] : null; 
     checkoutData = {
         idUsuario: userSummaryData.idUsuario,
-        nombreReceptor: userSummaryData.nombre,
+        nombreReceptor: userSummaryData.apellidos
+            ? `${userSummaryData.nombre} ${userSummaryData.apellidos}`.trim()
+            : userSummaryData.nombre,
         direccionCompleta: dir ? dir.calle : "",
         ciudadEnvio: dir ? dir.ciudad : "",
         codigoPostalEnvio: dir ? dir.codigoPostal : "",

@@ -64,6 +64,12 @@ public class UsuarioServiceImpl implements UsuarioService {
         if (request.getNombre() != null && !request.getNombre().isBlank()) {
             existing.setNombre(request.getNombre());
         }
+        if (request.getApellidos() != null) {
+            existing.setApellidos(request.getApellidos());
+        }
+        if (request.getDni() != null) {
+            existing.setDni(request.getDni());
+        }
         if (request.getEmail() != null && !request.getEmail().isBlank()) {
             existing.setEmail(request.getEmail());
         }

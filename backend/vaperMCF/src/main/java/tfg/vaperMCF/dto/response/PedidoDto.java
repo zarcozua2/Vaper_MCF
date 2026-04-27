@@ -10,7 +10,7 @@ import java.util.List;
 @Data
 @NoArgsConstructor
 public class PedidoDto {
-	private Long idPedido;
+    private Long idPedido;
     private String nombreReceptor;
     private String direccionCompleta;
     private String telefonoContacto;
@@ -18,5 +18,7 @@ public class PedidoDto {
     private LocalDateTime fechaPedido;
     private String estadoPago;
     private String estadoEnvio;
+    private DireccionDto direccion;
+    private DireccionDto direccionFacturacion;
     private List<DetallePedidoDto> detalles;
 }

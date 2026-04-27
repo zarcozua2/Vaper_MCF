@@ -62,6 +62,8 @@ async function cargarDatosUsuario() {
         // Seguridad
         const secEmail = document.getElementById('sec-email');
         const secTelefono = document.getElementById('sec-telefono');
+        const secApellidos = document.getElementById('sec-apellidos');
+        const secDni = document.getElementById('sec-dni');
         if (secEmail) secEmail.value = u.email || '';
         if (secTelefono) {
             let t = u.telefono || '';
@@ -69,6 +71,8 @@ async function cargarDatosUsuario() {
             else if (t.startsWith('+34')) t = t.substring(3);
             secTelefono.value = t;
         }
+        if (secApellidos) secApellidos.value = u.apellidos || '';
+        if (secDni) secDni.value = u.dni || '';
 
         // Pago - mostrar tarjeta enmascarada
         const pagoTarjeta = document.getElementById('pago-tarjeta');
@@ -171,7 +175,7 @@ if (btnEditPerfil) {
 const btnEditSeguridad = document.getElementById('btn-edit-seguridad');
 if (btnEditSeguridad) {
     let modoSeguridadEdicion = false;
-    const inputsSeguridad = ['sec-email', 'sec-telefono', 'sec-pass-nueva', 'sec-pass-confirmar']
+    const inputsSeguridad = ['sec-email', 'sec-apellidos', 'sec-dni', 'sec-telefono', 'sec-pass-nueva', 'sec-pass-confirmar']
         .map(id => document.getElementById(id)).filter(Boolean);
 
     btnEditSeguridad.addEventListener('click', async () => {
@@ -190,6 +194,10 @@ if (btnEditSeguridad) {
             if (email) dto.email = email;
             if (telRaw) dto.telefono = '+34 ' + telRaw;
             if (passNueva) dto.contrasenia = passNueva;
+            const apellidos = document.getElementById('sec-apellidos')?.value?.trim();
+            const dni = document.getElementById('sec-dni')?.value?.trim();
+            if (apellidos !== undefined) dto.apellidos = apellidos;
+            if (dni !== undefined) dto.dni = dni;
 
             if (Object.keys(dto).length === 0) {
                 modoSeguridadEdicion = false;
