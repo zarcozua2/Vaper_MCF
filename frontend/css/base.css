@@ -1,0 +1,200 @@
+/* =========================================================
+   BASE — Estilos globales compartidos
+   ========================================================= */
+
+/* ---- Body & Layout ---- */
+body {
+    font-family: 'Segoe UI', sans-serif;
+    margin: 0;
+    background: #f4f4f4;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+.container {
+    width: 100%;
+    max-width: auto;
+    margin: 0 auto;
+    padding: 20px;
+    box-sizing: border-box;
+}
+
+/* Fondo alternativo para páginas de perfil */
+.bg-alt {
+    background: #e9ecef;
+}
+
+/* ---- Badge ---- */
+.badge {
+    background: #e74c3c;
+    border-radius: 50%;
+    padding: 2px 6px;
+    font-size: 11px;
+    vertical-align: top;
+}
+
+/* ---- Overlay (cierre de dropdowns) ---- */
+.overlay {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: transparent;
+    z-index: 1000;
+}
+
+.overlay.active {
+    display: block;
+}
+
+/* ---- Animaciones ---- */
+.jump {
+    animation: jump-anim 0.3s ease;
+}
+
+@keyframes jump-anim {
+    0%, 100% { transform: translateY(0); }
+    50%       { transform: translateY(-12px); }
+}
+
+/* ---- Botones generales ---- */
+button {
+    background: #27ae60;
+    color: white;
+    border: none;
+    padding: 10px 15px;
+    border-radius: 5px;
+    cursor: pointer;
+    font-weight: bold;
+    transition: background 0.3s;
+    font-size: 0.95rem;
+}
+
+button:hover {
+    background: #219653;
+}
+
+.btn-wishlist-js {
+    background: #f8f9fa;
+    border: 1px solid #ddd;
+    color: #333;
+    padding: 8px 12px;
+    font-size: 1.1rem;
+    transition: transform 0.2s;
+    border-radius: 5px;
+}
+
+.btn-wishlist-js:hover {
+    transform: scale(1.1);
+    background: #fff;
+}
+
+.btn-delete-js {
+    color: #e74c3c;
+    cursor: pointer;
+    font-size: 18px;
+    transition: transform 0.2s;
+}
+
+.btn-delete-js:hover {
+    transform: scale(1.2);
+}
+
+.btn-primary {
+    width: 100%;
+    background: #3498db;
+    transition: background 0.3s;
+    padding: 12px;
+    font-size: 1.1rem;
+    margin-bottom: 10px;
+}
+
+.btn-primary:hover {
+    opacity: 0.9;
+}
+
+.btn-logout {
+    width: 100%;
+    background: #e74c3c;
+    color: white;
+    border: none;
+    padding: 12px;
+    font-size: 1.1rem;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: background 0.3s;
+    font-weight: bold;
+}
+
+.btn-logout:hover {
+    background: #c0392b;
+}
+
+/* ---- Subida de foto ---- */
+input[type="file"] {
+    display: none;
+}
+
+.custom-file-upload {
+    border: 1px solid #ccc;
+    display: inline-block;
+    padding: 8px 15px;
+    cursor: pointer;
+    border-radius: 5px;
+    background: #eee;
+    font-size: 14px;
+    font-weight: bold;
+}
+
+.custom-file-upload:hover {
+    background: #ddd;
+}
+
+/* ---- Footer ---- */
+footer {
+    background: #2c3e50;
+    color: #aaa;
+    text-align: center;
+    padding: 30px 0 20px 0;
+    margin-top: auto;
+}
+
+.footer-links {
+    margin-bottom: 15px;
+}
+
+.footer-links a {
+    color: #ecf0f1;
+    text-decoration: none;
+    margin: 0 10px;
+    transition: color 0.3s;
+}
+
+.footer-links a:hover {
+    color: #3498db;
+}
+
+/* ---- Responsive ---- */
+@media (max-width: 600px) {
+    .search-container {
+        flex-direction: column;
+        width: 100%;
+    }
+
+    .search-container input,
+    .search-container select {
+        width: 100%;
+        max-width: none;
+    }
+
+    .header-top {
+        justify-content: center;
+    }
+
+    .logo-text {
+        display: none;
+    }
+}

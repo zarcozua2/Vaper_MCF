@@ -1,0 +1,20 @@
+/* =========================================================
+   STATIC — Páginas de contenido estático
+   Usado por: privacidad.html, terminos.html, quienes-somos.html
+   ========================================================= */
+@import url('base.css');
+@import url('header.css');
+@import url('modal.css');
+
+/* ---- Back link (compartido con producto.html pero sin nav) ---- */
+.back-catalog-link {
+    display: inline-block;
+    color: #3498db;
+    text-decoration: none;
+    font-weight: bold;
+    margin-bottom: 15px;
+}
+
+.back-catalog-link:hover {
+    text-decoration: underline;
+}

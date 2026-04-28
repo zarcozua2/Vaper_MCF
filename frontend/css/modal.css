@@ -1,0 +1,148 @@
+/* =========================================================
+   MODAL — Login y Registro
+   ========================================================= */
+
+.modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.6);
+    z-index: 2000;
+    justify-content: center;
+    align-items: center;
+}
+
+.modal-overlay.active {
+    display: flex;
+}
+
+.modal-box {
+    background: white;
+    border-radius: 12px;
+    padding: 35px;
+    width: 100%;
+    max-width: 420px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+    position: relative;
+}
+
+.modal-box h2 {
+    margin: 0 0 5px 0;
+    color: #2c3e50;
+    font-size: 1.6rem;
+}
+
+.modal-box p.modal-subtitle {
+    margin: 0 0 25px 0;
+    color: #888;
+    font-size: 0.95rem;
+}
+
+/* ---- Tabs ---- */
+.modal-tabs {
+    display: flex;
+    gap: 0;
+    margin-bottom: 25px;
+    border-bottom: 2px solid #ecf0f1;
+}
+
+.modal-tab {
+    flex: 1;
+    padding: 10px;
+    text-align: center;
+    cursor: pointer;
+    font-weight: bold;
+    color: #888;
+    border-bottom: 3px solid transparent;
+    margin-bottom: -2px;
+    transition: color 0.2s, border-color 0.2s;
+    background: none;
+    border-radius: 0;
+    font-size: 1rem;
+}
+
+.modal-tab:hover {
+    background: none;
+    color: #2c3e50;
+}
+
+.modal-tab.active {
+    color: #27ae60;
+    border-bottom-color: #27ae60;
+}
+
+/* ---- Formulario ---- */
+.modal-form {
+    display: none;
+}
+
+.modal-form.active {
+    display: block;
+}
+
+.modal-form label {
+    display: block;
+    font-weight: bold;
+    margin-bottom: 5px;
+    color: #555;
+    font-size: 0.9rem;
+}
+
+.modal-form input {
+    width: 100%;
+    padding: 12px;
+    margin-bottom: 18px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    box-sizing: border-box;
+    font-size: 1rem;
+    transition: border-color 0.3s;
+}
+
+.modal-form input:focus {
+    outline: none;
+    border-color: #27ae60;
+}
+
+.btn-modal-submit {
+    width: 100%;
+    background: #27ae60;
+    padding: 13px;
+    font-size: 1.1rem;
+    margin-bottom: 0;
+    border-radius: 8px;
+}
+
+.btn-modal-submit:hover {
+    background: #219653;
+}
+
+/* ---- Mensaje de error ---- */
+.form-error {
+    display: none;
+    color: #e74c3c;
+    font-size: 0.85rem;
+    margin: 0 0 12px 0;
+    padding: 8px 12px;
+    background: #fdecea;
+    border-radius: 5px;
+    border-left: 3px solid #e74c3c;
+}
+
+.btn-modal-close {
+    position: absolute;
+    top: 15px;
+    right: 20px;
+    background: none;
+    color: #aaa;
+    font-size: 1.5rem;
+    padding: 0;
+    border: none;
+    cursor: pointer;
+    line-height: 1;
+}
+
+.btn-modal-close:hover {
+    background: none;
+    color: #e74c3c;
+}

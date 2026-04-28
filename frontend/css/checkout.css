@@ -1,0 +1,9 @@
+/* =========================================================
+   CHECKOUT — Proceso de compra y resumen
+   Usado por: checkout.html, resumen-compra.html
+   ========================================================= */
+@import url('base.css');
+@import url('header.css');
+@import url('modal.css');
+
+/* Estilos específicos del checkout */
