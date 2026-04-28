@@ -1,0 +1,76 @@
+/* =========================================================
+   PERFIL — Profile card, avatar y formulario
+   Usado por: perfil.html
+   ========================================================= */
+@import url('base.css');
+@import url('header.css');
+@import url('modal.css');
+@import url('account.css');
+
+.profile-card {
+    background: white;
+    max-width: 500px;
+    margin: 30px auto;
+    padding: 30px;
+    border-radius: 10px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+}
+
+.profile-header {
+    text-align: center;
+    border-bottom: 2px solid #f4f4f4;
+    padding-bottom: 20px;
+    margin-bottom: 20px;
+}
+
+.avatar {
+    width: 100px;
+    height: 100px;
+    border-radius: 50%;
+    margin: 0 auto 15px auto;
+    background-size: cover;
+    background-position: center;
+    font-size: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: #ddd;
+}
+
+.back-link {
+    display: inline-block;
+    margin-top: 10px;
+    color: #3498db;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+.profile-form label {
+    display: block;
+    font-weight: bold;
+    margin-bottom: 5px;
+    color: #555;
+}
+
+.profile-form input {
+    width: 100%;
+    padding: 12px;
+    margin-bottom: 20px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    box-sizing: border-box;
+    background: #f9f9f9;
+    transition: all 0.3s;
+}
+
+.profile-form input:focus {
+    outline: none;
+    border-color: #3498db;
+}
+
+/* Campo de solo lectura */
+.profile-form input.readonly-field {
+    background: #ecf0f1;
+    color: #888;
+    cursor: not-allowed;
+}

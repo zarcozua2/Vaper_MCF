@@ -1,0 +1,261 @@
+/* =========================================================
+   PRODUCTO — Detalle de producto, valoraciones, qty
+   Usado por: producto.html
+   ========================================================= */
+@import url('base.css');
+@import url('header.css');
+@import url('nav.css');
+@import url('modal.css');
+
+/* ---- Back link ---- */
+.back-catalog-link {
+    display: inline-block;
+    color: #3498db;
+    text-decoration: none;
+    font-weight: bold;
+    margin-bottom: 15px;
+}
+
+.back-catalog-link:hover {
+    text-decoration: underline;
+}
+
+/* ---- Detalle del producto ---- */
+.product-detail {
+    display: flex;
+    gap: 40px;
+    background: white;
+    padding: 30px;
+    border-radius: 10px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+    flex-wrap: wrap;
+}
+
+.detail-img {
+    flex: 1;
+    min-width: 300px;
+    text-align: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.detail-img img {
+    width: 100%;
+    max-width: 450px;
+    border-radius: 10px;
+    object-fit: contain;
+}
+
+.detail-info {
+    flex: 1;
+    min-width: 300px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.header-inline {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+}
+
+.header-inline h1 {
+    margin: 0;
+    font-size: 2.2rem;
+    color: #2c3e50;
+}
+
+.detail-category {
+    display: inline-block;
+    font-size: 0.85rem;
+    background: #ecf0f1;
+    color: #555;
+    border-radius: 10px;
+    padding: 3px 12px;
+    margin-bottom: 12px;
+}
+
+.detail-stock {
+    font-size: 0.9rem;
+    color: #27ae60;
+    margin-bottom: 15px;
+}
+
+.detail-stock.agotado {
+    color: #e74c3c;
+}
+
+.rating-summary-top {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+}
+
+.stars {
+    color: #f39c12;
+    letter-spacing: 2px;
+    font-size: 1.1rem;
+}
+
+.review-count {
+    font-size: 0.9rem;
+    color: #7f8c8d;
+}
+
+.big-price {
+    font-size: 2.5rem;
+    color: #27ae60;
+    font-weight: bold;
+    margin: 10px 0;
+}
+
+.desc {
+    font-size: 1.1rem;
+    color: #555;
+    line-height: 1.6;
+    margin-bottom: 30px;
+}
+
+.btn-jump.large {
+    width: 100%;
+    font-size: 1.2rem;
+    padding: 15px;
+    border-radius: 8px;
+}
+
+/* ---- Quantity selector ---- */
+.prod-qty {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 20px;
+    font-size: 1.2rem;
+    font-weight: bold;
+}
+
+.btn-qty {
+    background: #ecf0f1;
+    color: #333;
+    border: 1px solid #bdc3c7;
+    width: 35px;
+    height: 35px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+    cursor: pointer;
+    border-radius: 5px;
+    transition: background 0.2s;
+}
+
+.btn-qty:hover  { background: #bdc3c7; }
+.btn-qty:active { background: #95a5a6; }
+
+#qty-val {
+    min-width: 25px;
+    text-align: center;
+}
+
+/* ---- Sección de valoraciones y reseñas ---- */
+.reviews-section {
+    background: white;
+    padding: 30px;
+    border-radius: 10px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+    margin-top: 30px;
+    margin-bottom: 30px;
+}
+
+.reviews-section h3 {
+    margin-top: 0;
+    margin-bottom: 20px;
+    font-size: 1.5rem;
+    color: #2c3e50;
+    border-bottom: 2px solid #ecf0f1;
+    padding-bottom: 10px;
+}
+
+.comments-list {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    margin-bottom: 30px;
+}
+
+.comment-card {
+    background: #fdfdfd;
+    padding: 15px 20px;
+    border-radius: 8px;
+    border: 1px solid #e1e8ed;
+}
+
+.comment-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+}
+
+.comment-header strong {
+    font-size: 1.1rem;
+    color: #333;
+}
+
+.comment-card p {
+    margin: 0 0 10px 0;
+    color: #555;
+    line-height: 1.5;
+}
+
+.comment-date {
+    font-size: 0.85rem;
+    color: #95a5a6;
+}
+
+.add-comment-box {
+    background: #f8f9fa;
+    padding: 20px;
+    border-radius: 8px;
+    border: 1px solid #e1e8ed;
+}
+
+.add-comment-box h4 {
+    margin-top: 0;
+    margin-bottom: 15px;
+    font-size: 1.2rem;
+    color: #2c3e50;
+}
+
+.rating-select {
+    margin-bottom: 15px;
+}
+
+.rating-select label {
+    font-weight: bold;
+    margin-right: 10px;
+    color: #444;
+}
+
+.rating-select select {
+    padding: 8px;
+    border-radius: 5px;
+    border: 1px solid #ccc;
+    font-size: 1rem;
+}
+
+.add-comment-box textarea {
+    width: 100%;
+    height: 100px;
+    padding: 12px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    resize: vertical;
+    box-sizing: border-box;
+    margin-bottom: 15px;
+    font-family: inherit;
+    font-size: 1rem;
+}

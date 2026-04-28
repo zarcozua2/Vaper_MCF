@@ -1,0 +1,70 @@
+/* =========================================================
+   ACCOUNT — Sidebar y layout de cuenta de usuario
+   Compartido por: perfil.html, pedidos.html,
+                   detalle-pedidos.html, lista-deseados.html
+   ========================================================= */
+
+.account-layout {
+    display: flex;
+    gap: 30px;
+    align-items: flex-start;
+    margin-top: 30px;
+}
+
+.account-sidebar {
+    background: white;
+    border-radius: 10px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+    width: 250px;
+    flex-shrink: 0;
+    padding: 20px;
+}
+
+.sidebar-title {
+    margin-top: 0;
+    font-size: 1.2rem;
+    color: #2c3e50;
+    border-bottom: 2px solid #ecf0f1;
+    padding-bottom: 10px;
+    margin-bottom: 15px;
+}
+
+.account-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.account-nav .nav-link {
+    text-decoration: none;
+    color: #555;
+    padding: 10px;
+    border-radius: 5px;
+    transition: background 0.2s, color 0.2s;
+    font-weight: 500;
+}
+
+.account-nav .nav-link:hover {
+    background: #f4f4f4;
+    color: #3498db;
+}
+
+.account-nav .nav-link.active {
+    background: #3498db;
+    color: white;
+}
+
+.account-nav .logout-link {
+    color: #e74c3c;
+    font-weight: bold;
+}
+
+.account-nav .logout-link:hover {
+    background: #fdecea;
+    color: #c0392b;
+}
+
+.account-content {
+    flex-grow: 1;
+    width: 100%;
+}

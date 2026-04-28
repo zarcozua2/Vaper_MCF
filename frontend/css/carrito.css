@@ -1,0 +1,10 @@
+/* =========================================================
+   CARRITO — Página del carrito de compra
+   Usado por: carrito.html
+   ========================================================= */
+@import url('base.css');
+@import url('header.css');
+@import url('nav.css');
+@import url('modal.css');
+
+/* Estilos específicos del carrito si los hay en el HTML */

@@ -1,0 +1,188 @@
+/* =========================================================
+   HEADER — Logo, búsqueda, acciones, dropdowns
+   ========================================================= */
+
+header {
+    background: #2c3e50;
+    color: white;
+    padding: 15px;
+    position: relative;
+}
+
+.header-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    max-width: 1200px;
+    margin: auto;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+/* ---- Logo ---- */
+.logo-link {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+}
+
+.logo {
+    height: 70px;
+    border-radius: 5px;
+}
+
+.logo-text {
+    color: white;
+    font-size: 1.6rem;
+    font-weight: bold;
+    letter-spacing: 1px;
+}
+
+/* ---- Búsqueda ---- */
+.search-container {
+    display: flex;
+    gap: 10px;
+    flex-grow: 1;
+    justify-content: center;
+    padding: 0 20px;
+}
+
+.search-container input {
+    width: 100%;
+    max-width: 450px;
+    padding: 10px 15px;
+    border-radius: 20px;
+    border: none;
+    outline: none;
+}
+
+/* ---- Acciones del header ---- */
+.header-actions {
+    display: flex;
+    gap: 20px;
+    align-items: center;
+    z-index: 1001;
+}
+
+.action-item {
+    position: relative;
+}
+
+.action-link {
+    display: inline-block;
+    color: white;
+    text-decoration: none;
+    font-weight: bold;
+    cursor: pointer;
+    transition: transform 0.2s;
+}
+
+.btn-header-login {
+    background: #27ae60;
+    color: white;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 20px;
+    font-weight: bold;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: background 0.3s;
+}
+
+.btn-header-login:hover {
+    background: #219653;
+}
+
+.profile-icon {
+    color: white;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+/* ---- Dropdown Wishlist / Carrito ---- */
+.wishlist-dropdown {
+    display: none;
+    position: absolute;
+    top: 40px;
+    right: 0;
+    background: white;
+    width: 300px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+    border-radius: 8px;
+    padding: 15px;
+    color: #333;
+    z-index: 1002;
+}
+
+.wishlist-dropdown.active {
+    display: block;
+}
+
+.wishlist-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #eee;
+    margin-bottom: 10px;
+}
+
+.wishlist-header h4 {
+    margin: 0;
+}
+
+.wishlist-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 0;
+    border-bottom: 1px solid #f9f9f9;
+}
+
+.wishlist-item img {
+    width: 50px;
+    height: 50px;
+    border-radius: 4px;
+    object-fit: cover;
+    border: 1px solid #eee;
+}
+
+.item-info {
+    flex-grow: 1;
+}
+
+.item-name {
+    display: block;
+    font-weight: bold;
+    font-size: 14px;
+}
+
+.item-price {
+    color: #27ae60;
+    font-size: 13px;
+}
+
+.cart-total {
+    margin-top: 15px;
+    padding-top: 10px;
+    border-top: 2px solid #eee;
+    text-align: right;
+    font-weight: bold;
+}
+
+.item-quantity {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 5px;
+}
+
+.item-quantity button {
+    padding: 2px 8px;
+    background: #34495e;
+    color: white;
+    border: none;
+    border-radius: 3px;
+    font-size: 12px;
+    cursor: pointer;
+}
