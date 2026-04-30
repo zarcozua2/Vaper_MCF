@@ -13,7 +13,10 @@ export async function cargarWishlist() {
     }
     const u = getUsuarioActual();
     if (u && u.listaDeseados && u.listaDeseados.detalles) {
-        wishlist = u.listaDeseados.detalles.map(d => d.producto) || [];
+        wishlist = u.listaDeseados.detalles.map(d => ({
+            ...d.producto,
+            _fechaAgregadoTs: d.fechaAgregado ? new Date(d.fechaAgregado).getTime() : 0 
+        })) || [];
     } else {
         wishlist = [];
     }

@@ -23,7 +23,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     try {
         container.innerHTML = '<p>Cargando detalles del pedido...</p>';
         const resp = await fetchWithAuth(`${API_BASE}/pedidos/${idPedido}`);
-        
+
         if (!resp.ok) {
             if (resp.status === 404) {
                 throw new Error("Pedido no encontrado.");
@@ -35,17 +35,17 @@ document.addEventListener('DOMContentLoaded', async () => {
 
         // Validar que el pedido pertenezca al usuario (opcional: backend should validate)
         if (pedido.usuario && pedido.usuario.idUsuario !== usuario.idUsuario) {
-             throw new Error("No tienes permisos para ver este pedido.");
+            throw new Error("No tienes permisos para ver este pedido.");
         }
 
         // Renderizar Detalle
         const fechaStr = pedido.fechaPedido ? new Date(pedido.fechaPedido).toLocaleString('es-ES') : 'N/A';
         const totalStr = pedido.precioTotal ? pedido.precioTotal.toLocaleString('es-ES') : '0,00';
-        
+
         // Direcciones
         const dirEnvio = pedido.direccion || {};
         let strEnvio = dirEnvio.calle ? `${dirEnvio.calle}, ${dirEnvio.ciudad} (${dirEnvio.codigoPostal})` : 'No especificada';
-        
+
         const dirFactura = pedido.direccionFacturacion || dirEnvio;
         let strFactura = dirFactura.calle ? `${dirFactura.calle}, ${dirFactura.ciudad} (${dirFactura.codigoPostal})` : 'Misma que el envío';
 

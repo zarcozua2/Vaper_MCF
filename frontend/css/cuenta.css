@@ -7,3 +7,27 @@
 @import url('header.css');
 @import url('modal.css');
 @import url('account.css');
+
+.btn-buscar {
+   background-color: #3080db;
+   color: white;
+   border: none;
+   border-radius: 5px;
+   padding: 5px 10px;
+}
+
+.btn-buscar:hover {
+   background-color: #4ba518;
+}
+
+.btn-reset {
+   background-color: #e74c3c;
+   color: white;
+   border: none;
+   border-radius: 5px;
+   padding: 5px 10px;
+}
+
+.btn-reset:hover {
+   background-color: #c0392b;
+}

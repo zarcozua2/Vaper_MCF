@@ -9,7 +9,7 @@ navLinks.forEach(link => {
         e.preventDefault();
         navLinks.forEach(l => l.classList.remove('active'));
         link.classList.add('active');
-        
+
         const targetId = link.getAttribute('data-target');
         document.querySelectorAll('.profile-section').forEach(sec => {
             sec.style.display = 'none';
@@ -112,12 +112,39 @@ cargarDatosUsuario();
 // SECCIÓN: PERFIL (solo nombre)
 // ========================
 const btnEditPerfil = document.getElementById('btn-edit-perfil');
+const btnCancelPerfil = document.getElementById('btn-cancel-perfil');
 if (btnEditPerfil) {
     let modoPerfilEdicion = false;
     const inputsPeril = document.querySelectorAll('#section-perfil input:not([type="file"]):not(.readonly-field)');
     const photoContainer = document.getElementById('photo-edit-container');
     const fileUpload = document.getElementById('file-upload');
     const avatarPreview = document.getElementById('avatar-preview');
+
+    function toggleEditPerfil(modo) {
+        modoPerfilEdicion = modo;
+        inputsPeril.forEach(input => {
+            if (modo) {
+                input.removeAttribute('readonly');
+                input.style.backgroundColor = '#fff';
+                input.style.border = '1px solid #3498db';
+            } else {
+                input.setAttribute('readonly', true);
+                input.style.backgroundColor = '';
+                input.style.border = '';
+            }
+        });
+        if (photoContainer) photoContainer.style.display = modo ? 'block' : 'none';
+        btnEditPerfil.textContent = modo ? 'Guardar Nombre' : 'Editar Nombre';
+        btnEditPerfil.style.backgroundColor = modo ? '#27ae60' : '';
+        if (btnCancelPerfil) btnCancelPerfil.style.display = modo ? 'inline-block' : 'none';
+    }
+
+    if (btnCancelPerfil) {
+        btnCancelPerfil.addEventListener('click', () => {
+            toggleEditPerfil(false);
+            cargarDatosUsuario();
+        });
+    }
 
     btnEditPerfil.addEventListener('click', async () => {
         if (modoPerfilEdicion) {
@@ -134,24 +161,10 @@ if (btnEditPerfil) {
                 } else {
                     alert('Error al actualizar el nombre.');
                 }
-            } catch(e) { console.error(e); }
+            } catch (e) { console.error(e); }
         }
 
-        modoPerfilEdicion = !modoPerfilEdicion;
-        inputsPeril.forEach(input => {
-            if (modoPerfilEdicion) {
-                input.removeAttribute('readonly');
-                input.style.backgroundColor = '#fff';
-                input.style.border = '1px solid #3498db';
-            } else {
-                input.setAttribute('readonly', true);
-                input.style.backgroundColor = '';
-                input.style.border = '';
-            }
-        });
-        if (photoContainer) photoContainer.style.display = modoPerfilEdicion ? 'block' : 'none';
-        btnEditPerfil.textContent = modoPerfilEdicion ? 'Guardar Nombre' : 'Editar Nombre';
-        btnEditPerfil.style.backgroundColor = modoPerfilEdicion ? '#27ae60' : '';
+        toggleEditPerfil(!modoPerfilEdicion);
     });
 
     if (fileUpload && avatarPreview) {
@@ -173,10 +186,40 @@ if (btnEditPerfil) {
 // SECCIÓN: SEGURIDAD (email, teléfono, contraseña)
 // ========================
 const btnEditSeguridad = document.getElementById('btn-edit-seguridad');
+const btnCancelSeguridad = document.getElementById('btn-cancel-seguridad');
 if (btnEditSeguridad) {
     let modoSeguridadEdicion = false;
     const inputsSeguridad = ['sec-email', 'sec-apellidos', 'sec-dni', 'sec-telefono', 'sec-pass-nueva', 'sec-pass-confirmar']
         .map(id => document.getElementById(id)).filter(Boolean);
+
+    function toggleEditSeguridad(modo) {
+        modoSeguridadEdicion = modo;
+        inputsSeguridad.forEach(input => {
+            if (modo) {
+                input.removeAttribute('readonly');
+                input.style.backgroundColor = '#fff';
+                input.style.border = '1px solid #3498db';
+            } else {
+                input.setAttribute('readonly', true);
+                input.style.backgroundColor = '';
+                input.style.border = '';
+            }
+        });
+        btnEditSeguridad.textContent = modo ? 'Guardar Seguridad' : 'Editar Seguridad';
+        btnEditSeguridad.style.backgroundColor = modo ? '#27ae60' : '';
+        if (btnCancelSeguridad) btnCancelSeguridad.style.display = modo ? 'inline-block' : 'none';
+        const msg = document.getElementById('seguridad-msg');
+        if (msg && modo) msg.style.display = 'none'; // ocultar mensaje al editar
+    }
+
+    if (btnCancelSeguridad) {
+        btnCancelSeguridad.addEventListener('click', () => {
+            toggleEditSeguridad(false);
+            cargarDatosUsuario();
+            document.getElementById('sec-pass-nueva').value = '';
+            document.getElementById('sec-pass-confirmar').value = '';
+        });
+    }
 
     btnEditSeguridad.addEventListener('click', async () => {
         if (modoSeguridadEdicion) {
@@ -200,8 +243,7 @@ if (btnEditSeguridad) {
             if (dni !== undefined) dto.dni = dni;
 
             if (Object.keys(dto).length === 0) {
-                modoSeguridadEdicion = false;
-                btnEditSeguridad.textContent = 'Editar Seguridad';
+                toggleEditSeguridad(false);
                 return;
             }
 
@@ -217,23 +259,10 @@ if (btnEditSeguridad) {
                 } else {
                     if (msg) { msg.textContent = '❌ Error al guardar.'; msg.style.display = 'block'; msg.style.color = 'red'; }
                 }
-            } catch(e) { console.error(e); }
+            } catch (e) { console.error(e); }
         }
 
-        modoSeguridadEdicion = !modoSeguridadEdicion;
-        inputsSeguridad.forEach(input => {
-            if (modoSeguridadEdicion) {
-                input.removeAttribute('readonly');
-                input.style.backgroundColor = '#fff';
-                input.style.border = '1px solid #3498db';
-            } else {
-                input.setAttribute('readonly', true);
-                input.style.backgroundColor = '';
-                input.style.border = '';
-            }
-        });
-        btnEditSeguridad.textContent = modoSeguridadEdicion ? 'Guardar Seguridad' : 'Editar Seguridad';
-        btnEditSeguridad.style.backgroundColor = modoSeguridadEdicion ? '#27ae60' : '';
+        toggleEditSeguridad(!modoSeguridadEdicion);
     });
 }
 
@@ -241,9 +270,39 @@ if (btnEditSeguridad) {
 // SECCIÓN: PAGO (tarjeta)
 // ========================
 const btnEditPago = document.getElementById('btn-edit-pago');
+const btnCancelPago = document.getElementById('btn-cancel-pago');
 if (btnEditPago) {
     let modoPagoEdicion = false;
     const pagoTarjetaInput = document.getElementById('pago-tarjeta');
+
+    function toggleEditPago(modo) {
+        modoPagoEdicion = modo;
+        if (pagoTarjetaInput) {
+            if (modo) {
+                pagoTarjetaInput.value = pagoTarjetaInput.dataset.real || '';
+                pagoTarjetaInput.removeAttribute('readonly');
+                pagoTarjetaInput.style.backgroundColor = '#fff';
+                pagoTarjetaInput.style.border = '1px solid #3498db';
+            } else {
+                const real = (pagoTarjetaInput.value || '').replace(/\s+/g, '');
+                pagoTarjetaInput.value = real.length >= 4 ? '**** **** **** ' + real.slice(-4) : real;
+                pagoTarjetaInput.setAttribute('readonly', true);
+                pagoTarjetaInput.style.backgroundColor = '';
+                pagoTarjetaInput.style.border = '';
+            }
+        }
+        btnEditPago.textContent = modo ? 'Guardar Pago' : 'Editar Pago';
+        btnEditPago.style.backgroundColor = modo ? '#27ae60' : '';
+        if (btnCancelPago) btnCancelPago.style.display = modo ? 'inline-block' : 'none';
+    }
+
+    if (btnCancelPago) {
+        btnCancelPago.addEventListener('click', () => {
+            if (pagoTarjetaInput) pagoTarjetaInput.value = pagoTarjetaInput.dataset.real || '';
+            toggleEditPago(false);
+            cargarDatosUsuario();
+        });
+    }
 
     btnEditPago.addEventListener('click', async () => {
         if (modoPagoEdicion) {
@@ -257,34 +316,16 @@ if (btnEditPago) {
                 });
                 if (resp.ok) {
                     alert('Tarjeta actualizada.');
-                    // Re-enmascarar
                     if (pagoTarjetaInput && tarjeta.length >= 4) {
                         pagoTarjetaInput.dataset.real = tarjeta;
                     }
                 } else {
                     alert('Error al actualizar la tarjeta.');
                 }
-            } catch(e) { console.error(e); }
+            } catch (e) { console.error(e); }
         }
 
-        modoPagoEdicion = !modoPagoEdicion;
-        if (pagoTarjetaInput) {
-            if (modoPagoEdicion) {
-                // Show real number for editing
-                pagoTarjetaInput.value = pagoTarjetaInput.dataset.real || '';
-                pagoTarjetaInput.removeAttribute('readonly');
-                pagoTarjetaInput.style.backgroundColor = '#fff';
-                pagoTarjetaInput.style.border = '1px solid #3498db';
-            } else {
-                const real = pagoTarjetaInput.value.replace(/\s+/g, '');
-                pagoTarjetaInput.value = real.length >= 4 ? '**** **** **** ' + real.slice(-4) : real;
-                pagoTarjetaInput.setAttribute('readonly', true);
-                pagoTarjetaInput.style.backgroundColor = '';
-                pagoTarjetaInput.style.border = '';
-            }
-        }
-        btnEditPago.textContent = modoPagoEdicion ? 'Guardar Pago' : 'Editar Pago';
-        btnEditPago.style.backgroundColor = modoPagoEdicion ? '#27ae60' : '';
+        toggleEditPago(!modoPagoEdicion);
     });
 }
 
@@ -292,21 +333,16 @@ if (btnEditPago) {
 // SECCIÓN: DIRECCIONES
 // ========================
 const btnEditDirecciones = document.getElementById('btn-edit-direcciones');
+const btnCancelDirecciones = document.getElementById('btn-cancel-direcciones');
 if (btnEditDirecciones) {
     let modoDirEdicion = false;
-    const inputsDir = ['dir-envio-calle','dir-envio-ciudad','dir-envio-cp','dir-fact-calle','dir-fact-ciudad','dir-fact-cp']
+    const inputsDir = ['dir-envio-calle', 'dir-envio-ciudad', 'dir-envio-cp', 'dir-fact-calle', 'dir-fact-ciudad', 'dir-fact-cp']
         .map(id => document.getElementById(id)).filter(Boolean);
 
-    btnEditDirecciones.addEventListener('click', async () => {
-        if (modoDirEdicion) {
-            // For now, alert that the user should contact support to change addresses
-            // A full implementation would call PUT /api/direcciones/{id}
-            alert('Las direcciones requieren un endpoint de actualización independiente. Funcionalidad en desarrollo.');
-        }
-
-        modoDirEdicion = !modoDirEdicion;
+    function toggleEditDir(modo) {
+        modoDirEdicion = modo;
         inputsDir.forEach(input => {
-            if (modoDirEdicion) {
+            if (modo) {
                 input.removeAttribute('readonly');
                 input.style.backgroundColor = '#fff';
                 input.style.border = '1px solid #3498db';
@@ -316,8 +352,24 @@ if (btnEditDirecciones) {
                 input.style.border = '';
             }
         });
-        btnEditDirecciones.textContent = modoDirEdicion ? 'Guardar Direcciones' : 'Editar Direcciones';
-        btnEditDirecciones.style.backgroundColor = modoDirEdicion ? '#27ae60' : '';
+        btnEditDirecciones.textContent = modo ? 'Guardar Direcciones' : 'Editar Direcciones';
+        btnEditDirecciones.style.backgroundColor = modo ? '#27ae60' : '';
+        if (btnCancelDirecciones) btnCancelDirecciones.style.display = modo ? 'inline-block' : 'none';
+    }
+
+    if (btnCancelDirecciones) {
+        btnCancelDirecciones.addEventListener('click', () => {
+            toggleEditDir(false);
+            cargarDatosUsuario();
+        });
+    }
+
+    btnEditDirecciones.addEventListener('click', async () => {
+        if (modoDirEdicion) {
+            alert('Las direcciones requieren un endpoint de actualización independiente. Funcionalidad en desarrollo.');
+        }
+
+        toggleEditDir(!modoDirEdicion);
     });
 }
 
@@ -339,7 +391,7 @@ if (btnDeleteAccount) {
                 const err = await resp.text();
                 alert('Error al borrar la cuenta: ' + err);
             }
-        } catch(e) { console.error(e); }
+        } catch (e) { console.error(e); }
     });
 }
 

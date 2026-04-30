@@ -93,7 +93,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
             const currentUser = getUsuarioActual();
             if (!currentUser) {
-                alert('Debes iniciar sesión para realizar la compra.');
                 window.location.href = 'index.html?action=login';
                 return;
             }

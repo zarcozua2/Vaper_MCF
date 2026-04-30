@@ -18,6 +18,7 @@ public class PedidoDto {
     private LocalDateTime fechaPedido;
     private String estadoPago;
     private String estadoEnvio;
+    private String dni;
     private DireccionDto direccion;
     private DireccionDto direccionFacturacion;
     private List<DetallePedidoDto> detalles;
