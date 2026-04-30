@@ -59,6 +59,60 @@ function cargarCategorias() {
     console.log("Categorias de productos inicializadas");
 }
 
+// ── Paginación ─────────────────────────────────────────────────────────────
+const ITEMS_POR_PAGINA = 21;
+let filtradosActuales = [];
+let productosMostrados = 0;
+
+function crearTarjeta(producto) {
+    const esFavorito = wishlist.some(item => item.idProducto === producto.idProducto);
+    const heartIcon = esFavorito ? '❤️' : '🤍';
+    const stockTexto = producto.stock > 0 ? `${producto.stock} en stock` : 'Agotado';
+    const stockClase = producto.stock > 0 ? '' : 'agotado';
+
+    const tieneSesion = getUsuarioActual() !== null;
+    const botonFavoritoHtml = tieneSesion ? `<button class="btn-wishlist-js" data-id="${producto.idProducto}">${heartIcon}</button>` : '';
+
+    const card = document.createElement('div');
+    card.className = 'product-card';
+    card.innerHTML = `
+        <a href="producto.html" class="product-link-wrapper"
+           onclick="event.preventDefault(); window.guardarProductoActual(${producto.idProducto}); window.location.href='producto.html';">
+            <div class="img-wrapper">
+                <img src="${producto.imageUrl}" alt="${producto.nombre}">
+            </div>
+            <div class="product-info-wrapper">
+                <span class="product-category-tag">${producto.categoria}</span>
+                <h3 class="product-title">${producto.nombre}</h3>
+                <p class="price">${producto.precio.toLocaleString('es-ES')}€</p>
+                <p class="stock-badge ${stockClase}">${stockTexto}</p>
+            </div>
+        </a>
+        <div class="product-actions-wrapper">
+            ${botonFavoritoHtml}
+            <button class="btn-buy-js" data-id="${producto.idProducto}"
+                ${producto.stock === 0 ? 'disabled' : ''}>
+                ${producto.stock > 0 ? 'Al Carrito' : 'Agotado'}
+            </button>
+        </div>
+    `;
+    return card;
+}
+
+function renderBtnCargarMas() {
+    const btnExistente = document.getElementById('btn-cargar-mas');
+    if (btnExistente) btnExistente.remove();
+
+    if (productosMostrados >= filtradosActuales.length) return;
+
+    const btn = document.createElement('div');
+    btn.id = 'btn-cargar-mas';
+    btn.style.cssText = 'text-align:center; margin: 24px 0; grid-column: 1 / -1;';
+    btn.innerHTML = `<button style="padding: 12px 36px; font-size: 1rem; border-radius: 8px; background: #3498db; color: #fff; border: none; cursor: pointer; font-weight: 600; transition: background 0.2s;">Cargar más</button>`;
+    btn.querySelector('button').addEventListener('click', cargarMas);
+    catalogContainer.appendChild(btn);
+}
+
 function renderCatalogo() {
     if (!catalogContainer) return;
 
@@ -66,54 +120,36 @@ function renderCatalogo() {
 
     const query = searchInput ? searchInput.value.toLowerCase() : '';
 
-    const filtrados = productos.filter(p => {
+    filtradosActuales = productos.filter(p => {
         const matchCat = catSeleccionada === 'todas' || p.categoria === catSeleccionada;
         const matchQuery = p.nombre.toLowerCase().includes(query);
         return matchCat && matchQuery;
     });
 
-    if (filtrados.length === 0) {
+    productosMostrados = 0;
+
+    if (filtradosActuales.length === 0) {
         catalogContainer.innerHTML = '<p style="text-align:center; color:#888;">No se encontraron productos.</p>';
         return;
     }
 
-    filtrados.forEach(producto => {
-        const esFavorito = wishlist.some(item => item.idProducto === producto.idProducto);
-        const heartIcon = esFavorito ? '❤️' : '🤍';
-        const stockTexto = producto.stock > 0 ? `${producto.stock} en stock` : 'Agotado';
-        const stockClase = producto.stock > 0 ? '' : 'agotado';
-        
-        const tieneSesion = getUsuarioActual() !== null;
-        const botonFavoritoHtml = tieneSesion ? `<button class="btn-wishlist-js" data-id="${producto.idProducto}">${heartIcon}</button>` : '';
+    const lote = filtradosActuales.slice(0, ITEMS_POR_PAGINA);
+    lote.forEach(p => catalogContainer.appendChild(crearTarjeta(p)));
+    productosMostrados = lote.length;
 
-        const card = document.createElement('div');
-        card.className = 'product-card';
-        card.innerHTML = `
-            <a href="producto.html" class="product-link-wrapper"
-               onclick="event.preventDefault(); window.guardarProductoActual(${producto.idProducto}); window.location.href='producto.html';">
-                <div class="img-wrapper">
-                    <img src="${producto.imageUrl}" alt="${producto.nombre}">
-                </div>
-                <div class="product-info-wrapper">
-                    <span class="product-category-tag">${producto.categoria}</span>
-                    <h3 class="product-title">${producto.nombre}</h3>
-                    <p class="price">${producto.precio.toLocaleString('es-ES')}€</p>
-                    <p class="stock-badge ${stockClase}">${stockTexto}</p>
-                </div>
-            </a>
-            <div class="product-actions-wrapper">
-                ${botonFavoritoHtml}
-                <button class="btn-buy-js" data-id="${producto.idProducto}"
-                    ${producto.stock === 0 ? 'disabled' : ''}>
-                    ${producto.stock > 0 ? 'Al Carrito' : 'Agotado'}
-                </button>
-            </div>
-        `;
-        catalogContainer.appendChild(card);
-    });
-
+    renderBtnCargarMas();
     asignarEventosBotones();
 }
+
+function cargarMas() {
+    const lote = filtradosActuales.slice(productosMostrados, productosMostrados + ITEMS_POR_PAGINA);
+    lote.forEach(p => catalogContainer.appendChild(crearTarjeta(p)));
+    productosMostrados += lote.length;
+
+    renderBtnCargarMas();
+    asignarEventosBotones();
+}
+// ───────────────────────────────────────────────────────────────────────────
 
 window.guardarProductoActual = function (idProducto) {
     const producto = productos.find(p => p.idProducto === idProducto);
@@ -126,7 +162,7 @@ document.querySelectorAll('.nav-categories a, .hamburger-list a').forEach(el => 
     el.addEventListener('click', (e) => {
         e.preventDefault();
         const cat = e.target.dataset.cat;
-        
+
         catSeleccionada = cat;
 
         // Active class styling for hamburger list
@@ -143,7 +179,7 @@ document.querySelectorAll('.nav-categories a, .hamburger-list a').forEach(el => 
         }
 
         // Reset search and trigger render
-        if(searchInput) searchInput.value = '';
+        if (searchInput) searchInput.value = '';
         renderCatalogo();
     });
 });

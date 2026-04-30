@@ -186,3 +186,9 @@ header {
     font-size: 12px;
     cursor: pointer;
 }
+
+#cart-items-list, #wishlist-items-list {
+    max-height: 284px; /* Aprox 4 items * 71px */
+    overflow-y: auto;
+    padding-right: 5px; /* Para el scrollbar */
+}

@@ -1,11 +1,13 @@
 <!DOCTYPE html>
 <html lang="es">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Mis Pedidos | VaperMCF</title>
     <link rel="stylesheet" href="css/cuenta.css">
 </head>
+
 <body class="bg-alt">
 
     <header>
@@ -18,7 +20,7 @@
     </header>
 
     <main class="container account-layout">
-        
+
         <!-- Sidebar de cuenta -->
         <aside class="account-sidebar">
             <h3 class="sidebar-title">Mi Cuenta</h3>
@@ -30,7 +32,8 @@
                 <a href="perfil.html?tab=cuenta" class="nav-link">⚙️ Opciones de cuenta</a>
                 <a href="pedidos.html" class="nav-link active">📦 Mis Pedidos</a>
                 <a href="lista-deseados.html" class="nav-link">❤️ Lista de Deseos</a>
-                <a href="#" id="btn-sidebar-logout" class="nav-link logout-link" style="color:red; margin-top:20px;">🚪 Cerrar Sesión</a>
+                <a href="#" id="btn-sidebar-logout" class="nav-link logout-link" style="color:red; margin-top:20px;">🚪
+                    Cerrar Sesión</a>
             </nav>
         </aside>
 
@@ -38,6 +41,24 @@
         <section class="account-content">
             <div class="profile-card">
                 <h2>Historial de Pedidos</h2>
+
+                <!-- Buscador por fechas -->
+                <div class="date-filter"
+                    style="margin-bottom: 20px; display: flex; gap: 10px; flex-wrap: wrap; align-items: center; padding: 15px; border-radius: 8px; border: 1px;">
+                    <div style="display: flex; align-items: center; gap: 5px;">
+                        <label for="fecha-inicio">Desde:</label>
+                        <input type="date" id="fecha-inicio"
+                            style="padding: 5px; border-radius: 4px; border: 1px solid #ccc;">
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 5px;">
+                        <label for="fecha-fin">Hasta:</label>
+                        <input type="date" id="fecha-fin"
+                            style="padding: 5px; border-radius: 4px; border: 1px solid #ccc;">
+                    </div>
+                    <button id="btn-buscar-fechas" class="btn-buscar">Buscar</button>
+                    <button id="btn-reset-fechas" class="btn-reset">Limpiar</button>
+                </div>
+
                 <div id="pedidos-list">
                     <p>Cargando tus pedidos...</p>
                 </div>
@@ -59,4 +80,5 @@
     <script type="module" src="js/main.js"></script>
     <script type="module" src="js/pedidos.js"></script>
 </body>
+
 </html>

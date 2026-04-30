@@ -49,6 +49,9 @@ public class Pedido {
     @Column(name = "telefono_contacto")
     private String telefonoContacto; 
     
+    @Column(name = "dni", length = 20)
+    private String dni;
+    
     @Column(name = "precio_total", nullable = false)
     private BigDecimal precioTotal;
 
@@ -162,6 +165,14 @@ public class Pedido {
 
 	public void setTelefonoContacto(String telefonoContacto) {
 		this.telefonoContacto = telefonoContacto;
+	}
+
+	public String getDni() {
+		return dni;
+	}
+
+	public void setDni(String dni) {
+		this.dni = dni;
 	}
 
 	public BigDecimal getPrecioTotal() {
