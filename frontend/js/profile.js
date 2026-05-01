@@ -61,10 +61,12 @@ async function cargarDatosUsuario() {
 
         // Seguridad
         const secEmail = document.getElementById('sec-email');
+        const secNombreReal = document.getElementById('sec-nombre-real');
         const secTelefono = document.getElementById('sec-telefono');
         const secApellidos = document.getElementById('sec-apellidos');
         const secDni = document.getElementById('sec-dni');
         if (secEmail) secEmail.value = u.email || '';
+        if (secNombreReal) secNombreReal.value = u.nombreReal || '';
         if (secTelefono) {
             let t = u.telefono || '';
             if (t.startsWith('+34 ')) t = t.substring(4);
@@ -189,7 +191,7 @@ const btnEditSeguridad = document.getElementById('btn-edit-seguridad');
 const btnCancelSeguridad = document.getElementById('btn-cancel-seguridad');
 if (btnEditSeguridad) {
     let modoSeguridadEdicion = false;
-    const inputsSeguridad = ['sec-email', 'sec-apellidos', 'sec-dni', 'sec-telefono', 'sec-pass-nueva', 'sec-pass-confirmar']
+    const inputsSeguridad = ['sec-email', 'sec-nombre-real', 'sec-apellidos', 'sec-dni', 'sec-telefono', 'sec-pass-nueva', 'sec-pass-confirmar']
         .map(id => document.getElementById(id)).filter(Boolean);
 
     function toggleEditSeguridad(modo) {
@@ -237,8 +239,10 @@ if (btnEditSeguridad) {
             if (email) dto.email = email;
             if (telRaw) dto.telefono = '+34 ' + telRaw;
             if (passNueva) dto.contrasenia = passNueva;
+            const nombreReal = document.getElementById('sec-nombre-real')?.value?.trim();
             const apellidos = document.getElementById('sec-apellidos')?.value?.trim();
             const dni = document.getElementById('sec-dni')?.value?.trim();
+            if (nombreReal !== undefined) dto.nombreReal = nombreReal;
             if (apellidos !== undefined) dto.apellidos = apellidos;
             if (dni !== undefined) dto.dni = dni;
 

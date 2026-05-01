@@ -12,6 +12,8 @@ public class UsuarioRequestDto {
 
     private String nombre;
 
+    private String nombreReal;
+
     private String apellidos;
 
     private String dni;

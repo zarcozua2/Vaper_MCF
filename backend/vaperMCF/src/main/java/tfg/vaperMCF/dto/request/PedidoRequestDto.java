@@ -43,4 +43,8 @@ public class PedidoRequestDto {
     
     @NotNull(message = "El precio total es obligatorio")
     private BigDecimal precioTotal;
+
+    private Boolean guardarTarjeta;
+    
+    private Boolean guardarDireccion;
 }

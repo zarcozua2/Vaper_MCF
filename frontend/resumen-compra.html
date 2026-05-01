@@ -63,13 +63,34 @@
             border: 1px solid #ccc;
             border-radius: 4px;
         }
-        .btn-update {
+                        .btn-update {
             padding: 8px 15px;
             background: #3498db;
             color: #fff;
             border: none;
             border-radius: 4px;
             cursor: pointer;
+        }
+        
+        /* Estilos para el Cupón */
+        .coupon-section {
+            background: #f1f2f6;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            border: 1px dashed #3498db;
+        }
+
+        .coupon-input-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        #coupon-message {
+            font-size: 0.9rem;
+            margin-top: 5px;
+            font-weight: bold;
         }
         
         .buy-action {
@@ -112,9 +133,36 @@
                     Datos Personales <span>▼</span>
                 </div>
                 <div class="accordion-body active" id="acc-datos">
-                    <div class="resumen-data">
-                        <strong>Nombre:</strong> <span id="lbl-nombre"></span><br>
-                        <strong>DNI/NIE:</strong> <span id="lbl-dni"></span>
+                    <div class="resumen-data" id="datos-display" style="display:flex; justify-content:space-between; align-items:center;">
+                        <div>
+                            <strong>Nombre:</strong> <span id="lbl-nombre"></span><br>
+                            <strong>DNI/NIE:</strong> <span id="lbl-dni"></span><br>
+                            <strong>Teléfono:</strong> <span id="lbl-telefono"></span>
+                        </div>
+                        <button onclick="document.getElementById('datos-edit').style.display='block'; document.getElementById('datos-display').style.display='none'" class="btn-update" style="padding: 4px 8px; font-size: 0.9em;">Editar</button>
+                    </div>
+                    <div id="datos-edit" class="edit-form" style="display: none;">
+                        <div class="form-group">
+                            <label for="input-nombre-completo">Nombre y Apellidos</label>
+                            <input type="text" id="input-nombre-completo">
+                        </div>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 15px;">
+                            <div>
+                                <label for="input-dni-nuevo">DNI / NIE</label>
+                                <input type="text" id="input-dni-nuevo">
+                            </div>
+                            <div>
+                                <label for="input-telefono-nuevo">Teléfono</label>
+                                <div style="display: flex; gap: 10px;">
+                                    <input type="text" id="prefijo-telefono" value="+34" readonly style="width: 60px; background-color: #f1f2f6; text-align: center; color: #7f8c8d; border: 1px solid #ccc; border-radius: 5px;" tabindex="-1">
+                                    <input type="tel" id="input-telefono-nuevo" style="flex-grow: 1;">
+                                </div>
+                            </div>
+                        </div>
+                        <div style="display: flex; gap: 10px;">
+                            <button type="button" class="btn-update" id="btn-save-datos">Confirmar Datos</button>
+                            <button type="button" class="btn-update" id="btn-cancel-datos" style="background: #e74c3c;">Cancelar</button>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -131,13 +179,25 @@
                     <div id="pago-edit" class="edit-form" style="display: none;">
                         <div class="form-group">
                             <label for="input-tarjeta">Número de Tarjeta</label>
-                            <input type="text" id="input-tarjeta" placeholder="1234 5678 1234 5678">
+                            <input type="text" id="input-tarjeta" placeholder="1234 5678 1234 5678" maxlength="19">
+                        </div>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 15px;">
+                            <div>
+                                <label for="input-caducidad">Caducidad</label>
+                                <input type="text" id="input-caducidad" placeholder="MM/AA" maxlength="5">
+                            </div>
+                            <div>
+                                <label for="input-cvv">CVV</label>
+                                <input type="text" id="input-cvv" placeholder="123" maxlength="3">
+                            </div>
                         </div>
                         <div class="form-group" style="display: flex; align-items: center; gap: 8px;">
                             <input type="checkbox" id="chk-guardar-tarjeta" style="width: auto;">
                             <label for="chk-guardar-tarjeta" style="margin: 0; font-weight: normal;">Guardar tarjeta para futuras compras</label>
+                        <div style="display: flex; gap: 10px; margin-top: 15px;">
+                            <button type="button" class="btn-update" id="btn-save-pago">Confirmar Tarjeta</button>
+                            <button type="button" class="btn-update" id="btn-cancel-pago" style="background: #e74c3c;">Cancelar</button>
                         </div>
-                        <button type="button" class="btn-update" id="btn-save-pago">Confirmar Tarjeta</button>
                     </div>
                 </div>
             </div>
@@ -147,12 +207,100 @@
                     Dirección de Envío <span>▼</span>
                 </div>
                 <div class="accordion-body" id="acc-dir">
-                    <div class="resumen-data">
-                        <strong>Dirección:</strong> <span id="lbl-dir-calle"></span>, <span id="lbl-dir-city"></span> (<span id="lbl-dir-cp"></span>)
-                        <br><br>
-                        <button onclick="window.location.href='checkout.html'" class="btn-update" style="padding: 4px 8px; font-size: 0.9em; border:1px solid #3498db; background:#fff; color:#3498db;">Modificar Dirección</button>
+                    <div class="resumen-data" id="dir-display" style="display:flex; justify-content:space-between; align-items:center;">
+                        <div>
+                            <strong>Dirección:</strong> <span id="lbl-dir-calle"></span>, <span id="lbl-dir-city"></span> (<span id="lbl-dir-cp"></span>)
+                        </div>
+                        <button onclick="document.getElementById('dir-edit').style.display='block'; document.getElementById('dir-display').style.display='none'" class="btn-update" style="padding: 4px 8px; font-size: 0.9em; border:1px solid #3498db; background:#fff; color:#3498db;">Editar</button>
+                    </div>
+                    
+                    <div id="dir-edit" class="edit-form" style="display: none;">
+                        <div class="form-group">
+                            <label for="input-dir-calle">Dirección (Calle, Avenida, Plaza...)</label>
+                            <input type="text" id="input-dir-calle">
+                        </div>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 15px; margin-bottom: 15px;">
+                            <div>
+                                <label for="input-dir-portal">Portal</label>
+                                <input type="text" id="input-dir-portal">
+                            </div>
+                            <div>
+                                <label for="input-dir-piso">Piso</label>
+                                <input type="text" id="input-dir-piso">
+                            </div>
+                            <div>
+                                <label for="input-dir-puerta">Puerta</label>
+                                <input type="text" id="input-dir-puerta">
+                            </div>
+                        </div>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 15px;">
+                            <div>
+                                <label for="input-dir-cp">CP</label>
+                                <input type="text" id="input-dir-cp" maxlength="5">
+                            </div>
+                            <div>
+                                <label for="input-dir-ciudad">Ciudad</label>
+                                <input type="text" id="input-dir-ciudad">
+                            </div>
+                        </div>
+                        <div class="form-group" style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                            <div style="display:flex; width: 100%; align-items: center; gap:8px;">
+                                <input type="checkbox" id="chk-guardar-direccion" style="width: auto;">
+                                <label for="chk-guardar-direccion" style="margin: 0; font-weight: normal;">Guardar dirección para futuras compras</label>
+                            </div>
+                            <div style="display:flex; width: 100%; align-items: center; gap:8px; margin-top: 10px;">
+                                <input type="checkbox" id="chk-misma-facturacion" style="width: auto;" checked>
+                                <label for="chk-misma-facturacion" style="margin: 0; font-weight: normal;">Mi dirección de facturación es la misma que la de envío</label>
+                            </div>
+                        </div>
+                        
+                        <div id="sect-facturacion-edit" style="display:none; margin-top:15px; border-top:1px solid #eee; padding-top:15px;">
+                            <h4 style="margin-top:0;">Dirección de Facturación</h4>
+                            <div class="form-group">
+                                <label for="input-fact-calle">Dirección Facturación</label>
+                                <input type="text" id="input-fact-calle">
+                            </div>
+                            <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 15px; margin-bottom: 15px;">
+                                <div>
+                                    <label for="input-fact-portal">Portal</label>
+                                    <input type="text" id="input-fact-portal">
+                                </div>
+                                <div>
+                                    <label for="input-fact-piso">Piso</label>
+                                    <input type="text" id="input-fact-piso">
+                                </div>
+                                <div>
+                                    <label for="input-fact-puerta">Puerta</label>
+                                    <input type="text" id="input-fact-puerta">
+                                </div>
+                            </div>
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 15px;">
+                                <div>
+                                    <label for="input-fact-cp">CP Facturación</label>
+                                    <input type="text" id="input-fact-cp" maxlength="5">
+                                </div>
+                                <div>
+                                    <label for="input-fact-ciudad">Ciudad Facturación</label>
+                                    <input type="text" id="input-fact-ciudad">
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div style="display: flex; gap: 10px; margin-top: 15px;">
+                            <button type="button" class="btn-update" id="btn-save-dir">Confirmar Dirección</button>
+                            <button type="button" class="btn-update" id="btn-cancel-dir" style="background: #e74c3c;">Cancelar</button>
+                        </div>
                     </div>
                 </div>
+            </div>
+
+            <div class="coupon-section">
+                <label style="font-weight: bold; margin-bottom: 5px; display: block;">¿Tienes un código de descuento?</label>
+                <div class="coupon-input-group">
+                    <input type="text" id="coupon-code" placeholder="Introduce tu código" style="flex-grow: 1; padding: 10px; border: 1px solid #ccc; border-radius: 4px;">
+                    <button type="button" id="apply-coupon" class="btn-update" style="background: #34495e;">Aplicar</button>
+                </div>
+                <div id="coupon-message"></div>
             </div>
 
             <div class="buy-action">

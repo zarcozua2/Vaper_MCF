@@ -20,6 +20,9 @@ public class Usuario {
     @Column(name = "nombre", nullable = false)
     private String nombre;
 
+    @Column(name = "nombre_real")
+    private String nombreReal;
+
     @Column(name = "apellidos")
     private String apellidos;
 
@@ -85,6 +88,13 @@ public class Usuario {
     public void setNombre(String nombre) { 
     	this.nombre = nombre; 
     	}
+
+    public String getNombreReal() {
+        return nombreReal;
+    }
+    public void setNombreReal(String nombreReal) {
+        this.nombreReal = nombreReal;
+    }
 
     public String getContrasenia() { 
     	return contrasenia; 
@@ -169,6 +179,7 @@ public class Usuario {
                 "id=" + idUsuario +
                 ", email='" + email + '\'' +
                 ", nombre='" + nombre + '\'' +
+                ", nombreReal='" + nombreReal + '\'' +
                 '}';
     }
 }

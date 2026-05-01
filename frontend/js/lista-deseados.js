@@ -13,7 +13,7 @@ function crearCardWish(p) {
         <h3>${p.nombre}</h3>
         <p>${p.precio.toLocaleString('es-ES')}€</p>
         <button class="btn-primary btn-add-cart">Añadir al carrito</button>
-        <button class="btn-secondary btn-remove-wishlist" style="margin-top: 5px; width: 100%; border:1px solid #ccc; background:#fff;">❌ Quitar de Favoritos</button>
+        <button class="btn-secondary btn-remove-wishlist" style="margin-top: 5px; width: 100%; border:1px solid #f33838ff; background:#f33838ff; color: #fff;">Quitar</button>
     `;
     card.querySelector('.btn-add-cart').addEventListener('click', () => addToCart(p));
     card.querySelector('.btn-remove-wishlist').addEventListener('click', () => toggleWishlist(p));
