@@ -58,6 +58,64 @@ public class PedidoServiceImpl implements PedidoService {
         
         Usuario user = usuarioRepository.findById(request.getIdUsuario())
                 .orElseThrow(() -> new AppExceptions.ResourceNotFoundException("Usuario no encontrado"));
+        
+        // Guardar o actualizar la info del usuario si viene en el pedido
+        boolean updatedUser = false;
+        if (request.getDni() != null && !request.getDni().trim().isEmpty()) {
+            user.setDni(request.getDni().trim());
+            updatedUser = true;
+        }
+        if (request.getTelefonoContacto() != null && !request.getTelefonoContacto().trim().isEmpty()) {
+            user.setTelefono(request.getTelefonoContacto().trim());
+            updatedUser = true;
+        }
+        if (request.getGuardarTarjeta() != null && request.getGuardarTarjeta() && request.getTarjetaCredito() != null && !request.getTarjetaCredito().trim().isEmpty()) {
+            user.setTarjetaCredito(request.getTarjetaCredito().trim());
+            updatedUser = true;
+        }
+        if (request.getNombreReceptor() != null && !request.getNombreReceptor().trim().isEmpty()) {
+            String fullName = request.getNombreReceptor().trim();
+            int firstSpace = fullName.indexOf(' ');
+            if (firstSpace > 0) {
+                user.setNombreReal(fullName.substring(0, firstSpace));
+                user.setApellidos(fullName.substring(firstSpace + 1).trim());
+            } else {
+                user.setNombreReal(fullName);
+                user.setApellidos("");
+            }
+            updatedUser = true;
+        }
+
+        if (request.getGuardarDireccion() != null && request.getGuardarDireccion() && request.getDireccionCompleta() != null && !request.getDireccionCompleta().trim().isEmpty()) {
+            tfg.vaperMCF.model.Direccion nuevaDir = new tfg.vaperMCF.model.Direccion();
+            nuevaDir.setUsuario(user);
+            nuevaDir.setCalle(request.getDireccionCompleta().trim());
+            nuevaDir.setCiudad(request.getCiudadEnvio() != null ? request.getCiudadEnvio() : "");
+            nuevaDir.setPais(request.getPaisEnvio() != null ? request.getPaisEnvio() : "España");
+            nuevaDir.setTipo("Envio");
+            try {
+                if(request.getCodigoPostalEnvio() != null && !request.getCodigoPostalEnvio().isEmpty()) {
+                    nuevaDir.setCodigoPostal(Integer.parseInt(request.getCodigoPostalEnvio().trim()));
+                } else {
+                    nuevaDir.setCodigoPostal(0);
+                }
+            } catch(NumberFormatException e) {
+                nuevaDir.setCodigoPostal(0);
+            }
+            
+            // Reemplazar la lista o añadirla: Lo hacemos sencillo añadiendo si no existe
+            boolean existe = user.getDirecciones().stream().anyMatch(d -> d.getCalle().equals(nuevaDir.getCalle()));
+            if (!existe) {
+                user.getDirecciones().add(nuevaDir);
+                // Direccion Repository should cascade because Usuario has CascadeType.ALL on direcciones
+                updatedUser = true;
+            }
+        }
+
+        if (updatedUser) {
+            usuarioRepository.save(user);
+        }
+
         entity.setUsuario(user);
 
         Direccion dir = null;

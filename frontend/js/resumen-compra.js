@@ -10,21 +10,19 @@ if (!checkoutData && userSummaryData) {
     const dir = userSummaryData.direcciones && userSummaryData.direcciones.length > 0 ? userSummaryData.direcciones[0] : null; 
     checkoutData = {
         idUsuario: userSummaryData.idUsuario,
-        nombreReceptor: userSummaryData.apellidos
-            ? `${userSummaryData.nombre} ${userSummaryData.apellidos}`.trim()
-            : userSummaryData.nombre,
+        nombreReceptor: ((userSummaryData.nombreReal || '') + (userSummaryData.nombreReal && userSummaryData.apellidos ? ' ' : '') + (userSummaryData.apellidos || '')).trim(),
         direccionCompleta: dir ? dir.calle : "",
         ciudadEnvio: dir ? dir.ciudad : "",
         codigoPostalEnvio: dir ? dir.codigoPostal : "",
         paisEnvio: "España", 
-        dni: "No especificado", 
+        dni: userSummaryData.dni || "No especificado", 
         telefonoContacto: userSummaryData.telefono || "",
         tarjetaCredito: userSummaryData.tarjetaCredito || "",
         mismaDireccionFacturacion: true,
         direccionCompletaFacturacion: dir ? dir.calle : "",
         ciudadFacturacion: dir ? dir.ciudad : "",
-        codigoPostalFacturacion: dir ? dir.codigoPostal : "",
-        paisFacturacion: "España"
+        paisFacturacion: "España",
+        precioTotal: cart.reduce((sum, item) => sum + (item.precio * item.cantidad), 0)
     };
     sessionStorage.setItem('vapermcf_checkout_data', JSON.stringify(checkoutData));
 }
@@ -43,39 +41,176 @@ document.addEventListener('DOMContentLoaded', () => {
     // Rellenar labels iniciales
     document.getElementById('lbl-nombre').textContent = checkoutData.nombreReceptor || '';
     document.getElementById('lbl-dni').textContent = checkoutData.dni || '';
+    const lblTelefono = document.getElementById('lbl-telefono');
+    if (lblTelefono) lblTelefono.textContent = checkoutData.telefonoContacto || '';
     document.getElementById('lbl-tarjeta').textContent = checkoutData.tarjetaCredito ? "**** **** **** " + checkoutData.tarjetaCredito.slice(-4) : "";
     
     document.getElementById('lbl-dir-calle').textContent = checkoutData.direccionCompleta || '';
     document.getElementById('lbl-dir-city').textContent = checkoutData.ciudadEnvio || '';
     document.getElementById('lbl-dir-cp').textContent = checkoutData.codigoPostalEnvio || '';
 
+    // Pre-fill inputs
+    document.getElementById('input-nombre-completo').value = checkoutData.nombreReceptor || '';
+    document.getElementById('input-dni-nuevo').value = checkoutData.dni || '';
+    document.getElementById('input-telefono-nuevo').value = checkoutData.telefonoContacto || '';
+    
+    document.getElementById('input-dir-calle').value = checkoutData.direccionCompleta || '';
+    document.getElementById('input-dir-cp').value = checkoutData.codigoPostalEnvio || '';
+    document.getElementById('input-dir-ciudad').value = checkoutData.ciudadEnvio || '';
+    document.getElementById('input-tarjeta').value = checkoutData.tarjetaCredito || '';
+
     // Manejar Edición de Tarjeta
     const btnSavePago = document.getElementById('btn-save-pago');
     if (btnSavePago) {
         btnSavePago.addEventListener('click', async () => {
             const nuevaTarjeta = document.getElementById('input-tarjeta').value;
+            const caducidad = document.getElementById('input-caducidad').value;
+            const cvv = document.getElementById('input-cvv').value;
             const guardarFuturo = document.getElementById('chk-guardar-tarjeta').checked;
             
-            if (!nuevaTarjeta || nuevaTarjeta.trim() === '') {
-                alert('Introduce una tarjeta válida.');
+            if (!nuevaTarjeta || nuevaTarjeta.trim() === '' || !caducidad || !cvv) {
+                alert('Introduce correctamente todos los datos de la tarjeta.');
                 return;
             }
             
             checkoutData.tarjetaCredito = nuevaTarjeta.replace(/\s+/g, '');
+            checkoutData.guardarTarjeta = guardarFuturo;
             sessionStorage.setItem('vapermcf_checkout_data', JSON.stringify(checkoutData));
             
             document.getElementById('lbl-tarjeta').textContent = "**** **** **** " + checkoutData.tarjetaCredito.slice(-4);
             document.getElementById('pago-edit').style.display = 'none';
             document.getElementById('pago-display').style.display = 'flex';
+        });
+    }
+    
+    document.getElementById('btn-cancel-pago')?.addEventListener('click', () => {
+        document.getElementById('pago-edit').style.display = 'none';
+        document.getElementById('pago-display').style.display = 'flex';
+    });
+
+    // Manejar Edición de Datos Personales
+    const btnSaveDatos = document.getElementById('btn-save-datos');
+    if (btnSaveDatos) {
+        btnSaveDatos.addEventListener('click', () => {
+            const nuevoNombre = document.getElementById('input-nombre-completo').value;
+            const nuevoDni = document.getElementById('input-dni-nuevo').value;
+            const nuevoTel = document.getElementById('input-telefono-nuevo').value;
             
-            if (guardarFuturo) {
-                try {
-                    await fetchWithAuth(`${API_BASE}/usuarios/${checkoutData.idUsuario}`, {
-                        method: 'PUT',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({ tarjetaCredito: checkoutData.tarjetaCredito })
-                    });
-                } catch(e) { console.error('Error guardando tarjeta:', e); }
+            if (!nuevoNombre || !nuevoDni || !nuevoTel) {
+                alert('Por favor, rellena todos los datos personales.');
+                return;
+            }
+            
+            checkoutData.nombreReceptor = nuevoNombre;
+            checkoutData.dni = nuevoDni;
+            checkoutData.telefonoContacto = nuevoTel;
+            sessionStorage.setItem('vapermcf_checkout_data', JSON.stringify(checkoutData));
+            
+            document.getElementById('lbl-nombre').textContent = checkoutData.nombreReceptor;
+            document.getElementById('lbl-dni').textContent = checkoutData.dni;
+            const lblTel = document.getElementById('lbl-telefono');
+            if (lblTel) lblTel.textContent = checkoutData.telefonoContacto;
+            
+            document.getElementById('datos-edit').style.display = 'none';
+            document.getElementById('datos-display').style.display = 'flex';
+        });
+    }
+    
+    document.getElementById('btn-cancel-datos')?.addEventListener('click', () => {
+        document.getElementById('datos-edit').style.display = 'none';
+        document.getElementById('datos-display').style.display = 'flex';
+    });
+
+    // Manejar Edición de Dirección
+    const chkMismaFact = document.getElementById('chk-misma-facturacion');
+    const sectFact = document.getElementById('sect-facturacion-edit');
+    if (chkMismaFact && sectFact) {
+        chkMismaFact.addEventListener('change', () => {
+            sectFact.style.display = chkMismaFact.checked ? 'none' : 'block';
+        });
+    }
+
+    const btnSaveDir = document.getElementById('btn-save-dir');
+    if (btnSaveDir) {
+        btnSaveDir.addEventListener('click', () => {
+            let dirCalle = document.getElementById('input-dir-calle').value;
+            const portal = document.getElementById('input-dir-portal').value;
+            const piso = document.getElementById('input-dir-piso').value;
+            const puerta = document.getElementById('input-dir-puerta').value;
+            if (portal) dirCalle += `, Portal ${portal}`;
+            if (piso) dirCalle += `, Piso ${piso}`;
+            if (puerta) dirCalle += `, Puerta ${puerta}`;
+            
+            const dirCp = document.getElementById('input-dir-cp').value;
+            const dirCity = document.getElementById('input-dir-ciudad').value;
+            const guardarDireccionFuturo = document.getElementById('chk-guardar-direccion').checked;
+            const isMismaFact = document.getElementById('chk-misma-facturacion').checked;
+            
+            if (!dirCalle || !dirCp || !dirCity) {
+                alert('Introduce todos los campos de la dirección de envío.');
+                return;
+            }
+            
+            checkoutData.direccionCompleta = dirCalle;
+            checkoutData.codigoPostalEnvio = dirCp;
+            checkoutData.ciudadEnvio = dirCity;
+            checkoutData.guardarDireccion = guardarDireccionFuturo;
+            checkoutData.mismaDireccionFacturacion = isMismaFact;
+            
+            if (!isMismaFact) {
+                let factCalle = document.getElementById('input-fact-calle').value;
+                const fPortal = document.getElementById('input-fact-portal').value;
+                const fPiso = document.getElementById('input-fact-piso').value;
+                const fPuerta = document.getElementById('input-fact-puerta').value;
+                if (fPortal) factCalle += `, Portal ${fPortal}`;
+                if (fPiso) factCalle += `, Piso ${fPiso}`;
+                if (fPuerta) factCalle += `, Puerta ${fPuerta}`;
+                
+                const factCp = document.getElementById('input-fact-cp').value;
+                const factCity = document.getElementById('input-fact-ciudad').value;
+                if (!factCalle || !factCp || !factCity) {
+                    alert('Introduce la dirección de facturación.');
+                    return;
+                }
+                checkoutData.direccionCompletaFacturacion = factCalle;
+                checkoutData.codigoPostalFacturacion = factCp;
+                checkoutData.ciudadFacturacion = factCity;
+            } else {
+                checkoutData.direccionCompletaFacturacion = dirCalle;
+                checkoutData.codigoPostalFacturacion = dirCp;
+                checkoutData.ciudadFacturacion = dirCity;
+            }
+            
+            sessionStorage.setItem('vapermcf_checkout_data', JSON.stringify(checkoutData));
+            
+            document.getElementById('lbl-dir-calle').textContent = checkoutData.direccionCompleta;
+            document.getElementById('lbl-dir-city').textContent = checkoutData.ciudadEnvio;
+            document.getElementById('lbl-dir-cp').textContent = checkoutData.codigoPostalEnvio;
+            
+            document.getElementById('dir-edit').style.display = 'none';
+            document.getElementById('dir-display').style.display = 'flex';
+        });
+    }
+    
+    document.getElementById('btn-cancel-dir')?.addEventListener('click', () => {
+        document.getElementById('dir-edit').style.display = 'none';
+        document.getElementById('dir-display').style.display = 'flex';
+    });
+    
+    const btnApplyCoupon = document.getElementById('apply-coupon');
+    if (btnApplyCoupon) {
+        btnApplyCoupon.addEventListener('click', () => {
+            const code = document.getElementById('coupon-code')?.value.trim();
+            const msgEl = document.getElementById('coupon-message');
+            if (!code) {
+                msgEl.textContent = 'Por favor, introduce un código.';
+                msgEl.style.color = '#e74c3c';
+            } else if (code.toUpperCase() === 'VAPER10') {
+                msgEl.textContent = 'Cupón simulado correctamente (10% Dto).';
+                msgEl.style.color = '#27ae60';
+            } else {
+                msgEl.textContent = 'Cupón no válido.';
+                msgEl.style.color = '#e74c3c';
             }
         });
     }
@@ -106,7 +241,9 @@ document.addEventListener('DOMContentLoaded', () => {
             direccionCompletaFacturacion: checkoutData.direccionCompletaFacturacion,
             ciudadFacturacion: checkoutData.ciudadFacturacion,
             codigoPostalFacturacion: checkoutData.codigoPostalFacturacion,
-            paisFacturacion: checkoutData.paisFacturacion
+            paisFacturacion: checkoutData.paisFacturacion,
+            guardarTarjeta: checkoutData.guardarTarjeta || false,
+            guardarDireccion: checkoutData.guardarDireccion || false
         };
 
         try {

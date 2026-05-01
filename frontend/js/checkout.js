@@ -1,5 +1,5 @@
 import { API_BASE } from './config.js';
-import { getUsuarioActual, fetchWithAuth } from './auth.js';
+import { getUsuarioActual, fetchWithAuth, refrescarUsuario } from './auth.js';
 import { cart, guardarCarrito, actualizarCarritoUI } from './cart.js';
 
 function mostrarErrorCheckout(msg) {
@@ -12,19 +12,23 @@ function mostrarErrorCheckout(msg) {
     }
 }
 
-document.addEventListener('DOMContentLoaded', () => {
+document.addEventListener('DOMContentLoaded', async () => {
     // Si no hay nada en el carrito, mandar a inicio
     if (cart.length === 0) {
         window.location.href = 'index.html';
         return;
     }
 
-    const usuario = getUsuarioActual();
+    let usuario = getUsuarioActual();
     if (!usuario) {
         alert("Debes iniciar sesión para finalizar el pedido.");
         window.location.href = 'index.html';
         return;
     }
+
+    // Refrescar usuario para tener los datos más recientes (como el nombreReal o DNI guardado)
+    const uRefresh = await refrescarUsuario();
+    if (uRefresh) usuario = uRefresh;
 
     const correoInput = document.getElementById('correo');
     if (correoInput && usuario.email) {
@@ -38,6 +42,18 @@ document.addEventListener('DOMContentLoaded', () => {
         if (t.startsWith('+34 ')) t = t.substring(4);
         else if (t.startsWith('+34')) t = t.substring(3);
         telefonoInput.value = t;
+    }
+
+    const dniInput = document.getElementById('dni');
+    if (dniInput && usuario.dni) {
+        dniInput.value = usuario.dni;
+    }
+
+    const nombreInput = document.getElementById('nombre');
+    if (nombreInput) {
+        const nr = usuario.nombreReal || '';
+        const ap = usuario.apellidos || '';
+        nombreInput.value = (nr + (nr && ap ? ' ' : '') + ap).trim();
     }
 
     // Calcular el resumen del pedido
@@ -57,7 +73,7 @@ document.addEventListener('DOMContentLoaded', () => {
         totalDiv.innerHTML = `<span>TOTAL:</span> <span>${total.toLocaleString('es-ES')}€</span>`;
         summaryContainer.appendChild(totalDiv);
     }
-    
+
     // Toggle Billing Address
     const chkFacturacion = document.getElementById('misma-facturacion');
     const seccionFacturacion = document.getElementById('facturacion-section');
@@ -100,7 +116,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const portal = getVal('portal');
             const piso = getVal('piso');
             const puerta = getVal('puerta');
-            
+
             // Usar 'chk-calle' o 'direccion'
             let direccion = getVal('chk-calle') || getVal('direccion');
             if (portal) direccion += `, Portal ${portal}`;
@@ -109,7 +125,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
             const cp = getVal('chk-cp') || getVal('cp');
             const ciudad = getVal('chk-ciudad') || getVal('ciudad');
-            const pais = getVal('chk-pais') || 'España'; 
+            const pais = getVal('chk-pais') || 'España';
+            const nombreForm = getVal('nombre');
 
             // Leer tarjeta correctamente
             const tarjetaCredito = getVal('tarjeta-numero').replace(/\s+/g, '');
@@ -136,11 +153,11 @@ document.addEventListener('DOMContentLoaded', () => {
             const prefijoTelefono = getVal('prefijo-telefono') || '+34';
             const telefonoContacto = telInput ? (prefijoTelefono + " " + telInput) : null;
 
-            if(!dni || !direccion || !cp || !ciudad || !telInput) {
+            if (!dni || !direccion || !cp || !ciudad || !telInput) {
                 mostrarErrorCheckout('Rellena todos los campos obligatorios, incluyendo direcciones, DNI y teléfono.');
                 return;
             }
-            if(!tarjetaCredito || !tarjetaCaducidad || !cvv) {
+            if (!tarjetaCredito || !tarjetaCaducidad || !cvv) {
                 mostrarErrorCheckout('Rellena los datos de la tarjeta.');
                 return;
             }
@@ -148,7 +165,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const dto = {
                 idUsuario: usuario.idUsuario,
                 idDireccion: 0, // Se usara 0 como señal temporal
-                nombreReceptor: usuario.nombre, // O el input si lo cambian
+                nombreReceptor: nombreForm || (usuario.nombreReal ? usuario.nombreReal + (usuario.apellidos ? ' ' + usuario.apellidos : '') : ''), // Sin fallback a username
                 direccionCompleta: direccion,
                 ciudadEnvio: ciudad,
                 codigoPostalEnvio: cp,
@@ -157,13 +174,15 @@ document.addEventListener('DOMContentLoaded', () => {
                 telefonoContacto: telefonoContacto,
                 tarjetaCredito: tarjetaCredito,
                 precioTotal: total,
-                
+
                 // Campos de facturación inventados para nuestra nueva lógica (se usarán en el DTO/backend)
                 mismaDireccionFacturacion: isMismaFacturacion,
                 direccionCompletaFacturacion: dirFact,
                 ciudadFacturacion: ciudadFact,
                 codigoPostalFacturacion: cpFact,
-                paisFacturacion: 'España'
+                paisFacturacion: 'España',
+                
+                guardarTarjeta: document.getElementById('chk-guardar-tarjeta')?.checked || false
             };
 
             // Guardamos en sesión y vamos a resumen-compra

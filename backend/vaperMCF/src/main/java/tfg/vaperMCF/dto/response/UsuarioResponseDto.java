@@ -12,6 +12,7 @@ public class UsuarioResponseDto {
 	private Long idUsuario;
     private String email;
     private String nombre;
+    private String nombreReal;
     private String apellidos;
     private String dni;
     private String tarjetaCredito;

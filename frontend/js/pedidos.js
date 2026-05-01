@@ -103,7 +103,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         lote.forEach(pedido => {
             tempDiv.innerHTML += crearHtmlPedido(pedido);
         });
-        
+
         while (tempDiv.firstChild) {
             listaPedidos.appendChild(tempDiv.firstChild);
         }
@@ -126,7 +126,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         lote.forEach(pedido => {
             listaPedidos.innerHTML += crearHtmlPedido(pedido);
         });
-        
+
         pedidosMostrados = lote.length;
         asignarEventosFacturas();
         renderBtnCargarMas();
@@ -136,12 +136,12 @@ document.addEventListener('DOMContentLoaded', async () => {
         const res = await fetchWithAuth(`${API_BASE}/usuarios/${usuario.idUsuario}`);
         if (!res.ok) throw new Error('Error recuperando perfil');
         const userDto = await res.json();
-        
+
         // Convert dates to timestamps for sorting/filtering easily
         todosLosPedidos = (userDto.pedidos || []).map(p => {
             p._fechaTs = p.fechaPedido ? new Date(p.fechaPedido).getTime() : 0;
             return p;
-        }).sort((a,b) => b._fechaTs - a._fechaTs); // Orden más reciente primero
+        }).sort((a, b) => b._fechaTs - a._fechaTs); // Orden más reciente primero
 
         pedidosFiltrados = [...todosLosPedidos];
         renderListaPedidos();
@@ -157,8 +157,8 @@ document.addEventListener('DOMContentLoaded', async () => {
 
                 if (!fInicioStr && !fFinStr) return;
 
-                const tInicio = fInicioStr ? new Date(fInicioStr).setHours(0,0,0,0) : 0;
-                const tFin = fFinStr ? new Date(fFinStr).setHours(23,59,59,999) : Infinity;
+                const tInicio = fInicioStr ? new Date(fInicioStr).setHours(0, 0, 0, 0) : 0;
+                const tFin = fFinStr ? new Date(fFinStr).setHours(23, 59, 59, 999) : Infinity;
 
                 pedidosFiltrados = todosLosPedidos.filter(p => {
                     return p._fechaTs >= tInicio && p._fechaTs <= tFin;

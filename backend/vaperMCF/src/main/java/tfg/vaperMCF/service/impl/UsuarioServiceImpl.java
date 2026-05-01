@@ -87,10 +87,9 @@ public class UsuarioServiceImpl implements UsuarioService {
 
     @Override
     public void deleteUsuario(Long id) {
-        if (!usuarioRepository.existsById(id)) {
-            throw new AppExceptions.ResourceNotFoundException("Usuario no encontrado");
-        }
-        usuarioRepository.deleteById(id);
+        Usuario usuario = usuarioRepository.findById(id)
+                .orElseThrow(() -> new AppExceptions.ResourceNotFoundException("Usuario no encontrado"));
+        usuarioRepository.delete(usuario);
     }
 
     @Override
