@@ -11,73 +11,73 @@ import java.util.List;
 public class Pedido {
 
 	@Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
+	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "id_pedido")
-    private Long idPedido;
+	private Long idPedido;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "id_usuario", nullable = false)
-    private Usuario usuario;
-    
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "id_direccion", nullable = false)
-    private Direccion direccion;
-    
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "id_direccion_facturacion", nullable = true)
-    private Direccion direccionFacturacion;
-    
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "id_descuento", nullable = true)
-    private Descuento descuento;
-    
-    @Column(name = "nombre_receptor", nullable = false)
-    private String nombreReceptor;
-    
-    @Column(name = "direccion_completa", nullable = false)
-    private String direccionCompleta;
-    
-    @Column(name = "ciudad_envio")
-    private String ciudadEnvio; 
-    
-    @Column(name = "codigo_postal_envio")
-    private String codigoPostalEnvio; 
-    
-    @Column(name = "pais_envio")
-    private String paisEnvio; 
-    
-    @Column(name = "telefono_contacto")
-    private String telefonoContacto; 
-    
-    @Column(name = "dni", length = 20)
-    private String dni;
-    
-    @Column(name = "precio_total", nullable = false)
-    private BigDecimal precioTotal;
+	@ManyToOne(fetch = FetchType.LAZY)
+	@JoinColumn(name = "id_usuario", nullable = false)
+	private Usuario usuario;
 
-    @Column(name = "fecha_pedido")
-    private LocalDateTime fechaPedido;
-    
-    @OneToMany(mappedBy = "pedido", cascade = CascadeType.ALL, orphanRemoval = true)
-    private List<DetallePedido> detalles = new ArrayList<>();
+	@ManyToOne(fetch = FetchType.LAZY)
+	@JoinColumn(name = "id_direccion", nullable = false)
+	private Direccion direccion;
 
-    @OneToMany(mappedBy = "pedido", cascade = CascadeType.ALL)
-    private List<Pago> pagos = new ArrayList<>();
+	@ManyToOne(fetch = FetchType.LAZY)
+	@JoinColumn(name = "id_direccion_facturacion", nullable = true)
+	private Direccion direccionFacturacion;
 
-    @OneToMany(mappedBy = "pedido", cascade = CascadeType.ALL)
-    private List<Envio> envios = new ArrayList<>();
+	@ManyToOne(fetch = FetchType.LAZY)
+	@JoinColumn(name = "id_descuento", nullable = true)
+	private Descuento descuento;
 
-    @Column(name = "estado_pago")
-    private String estadoPago; 
+	@Column(name = "nombre_receptor", nullable = false)
+	private String nombreReceptor;
 
-    @Column(name = "estado_envio")
-    private String estadoEnvio;
-    
-    public Pedido() {
-        this.fechaPedido = LocalDateTime.now();
-        this.estadoEnvio = "PENDIENTE";
-        this.estadoPago = "ESPERANDO_PAGO";
-    }
+	@Column(name = "direccion_completa", nullable = false)
+	private String direccionCompleta;
+
+	@Column(name = "ciudad_envio")
+	private String ciudadEnvio;
+
+	@Column(name = "codigo_postal_envio")
+	private String codigoPostalEnvio;
+
+	@Column(name = "pais_envio")
+	private String paisEnvio;
+
+	@Column(name = "telefono_contacto")
+	private String telefonoContacto;
+
+	@Column(name = "dni", length = 20)
+	private String dni;
+
+	@Column(name = "precio_total", nullable = false)
+	private BigDecimal precioTotal;
+
+	@Column(name = "fecha_pedido")
+	private LocalDateTime fechaPedido;
+
+	@OneToMany(mappedBy = "pedido", cascade = CascadeType.ALL, orphanRemoval = true)
+	private List<DetallePedido> detalles = new ArrayList<>();
+
+	@OneToMany(mappedBy = "pedido", cascade = CascadeType.ALL)
+	private List<Pago> pagos = new ArrayList<>();
+
+	@OneToMany(mappedBy = "pedido", cascade = CascadeType.ALL)
+	private List<Envio> envios = new ArrayList<>();
+
+	@Column(name = "estado_pago")
+	private String estadoPago;
+
+	@Column(name = "estado_envio")
+	private String estadoEnvio;
+
+	public Pedido() {
+		this.fechaPedido = LocalDateTime.now();
+		this.estadoEnvio = "PENDIENTE";
+		this.estadoPago = "ESPERANDO_PAGO";
+	}
 
 	public Long getIdPedido() {
 		return idPedido;
@@ -230,5 +230,5 @@ public class Pedido {
 	public void setEstadoEnvio(String estadoEnvio) {
 		this.estadoEnvio = estadoEnvio;
 	}
-    
+
 }
