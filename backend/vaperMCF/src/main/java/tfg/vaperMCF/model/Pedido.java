@@ -20,7 +20,7 @@ public class Pedido {
 	private Usuario usuario;
 
 	@ManyToOne(fetch = FetchType.LAZY)
-	@JoinColumn(name = "id_direccion", nullable = false)
+	@JoinColumn(name = "id_direccion", nullable = true)
 	private Direccion direccion;
 
 	@ManyToOne(fetch = FetchType.LAZY)

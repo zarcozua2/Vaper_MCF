@@ -9,6 +9,8 @@ public interface UsuarioService {
     List<UsuarioResponseDto> getAllUsuarios();
     UsuarioResponseDto updateUsuario(Long id, UsuarioRequestDto request);
     void deleteUsuario(Long id);
+    void solicitarBorrado(Long id);
+    void confirmarBorrado(Long id, String codigo);
     // Autenticación
     UsuarioResponseDto login(UsuarioRequestDto request);
     UsuarioResponseDto registro(UsuarioRequestDto request);
