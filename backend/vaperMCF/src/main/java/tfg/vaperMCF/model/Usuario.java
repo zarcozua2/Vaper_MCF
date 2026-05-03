@@ -40,11 +40,14 @@ public class Usuario {
 
     @Column(name = "fecha_creacion")
     private LocalDateTime fechaCreacion;
-    
-    @OneToOne(mappedBy = "usuario", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+
+    @Column(name = "codigo_borrado")
+    private String codigoBorrado;
+
+    @OneToOne(mappedBy = "usuario", cascade = CascadeType.ALL, fetch = FetchType.LAZY, orphanRemoval = true)
     private Carrito carrito;
 
-    @OneToOne(mappedBy = "usuario", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    @OneToOne(mappedBy = "usuario", cascade = CascadeType.ALL, fetch = FetchType.LAZY, orphanRemoval = true)
     private ListaDeseados listaDeseados;
 
     @OneToMany(mappedBy = "usuario", cascade = CascadeType.ALL, orphanRemoval = true)
@@ -55,7 +58,6 @@ public class Usuario {
 
     @OneToMany(mappedBy = "usuario", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Resena> resenas = new ArrayList<>();
-
 
     public Usuario() {
         this.fechaCreacion = LocalDateTime.now();
@@ -68,44 +70,50 @@ public class Usuario {
         this.contrasenia = contrasenia;
     }
 
-    public Long getIdUsuario() { 
-    	return idUsuario; 
-    	}
-    public void setIdUsuario(Long idUsuario) { 
-    	this.idUsuario = idUsuario; 
-    	}
+    public Long getIdUsuario() {
+        return idUsuario;
+    }
 
-    public String getEmail() { 
-    	return email; 
-    	}
-    public void setEmail(String email) { 
-    	this.email = email; 
-    	}
+    public void setIdUsuario(Long idUsuario) {
+        this.idUsuario = idUsuario;
+    }
 
-    public String getNombre() { 
-    	return nombre; 
-    	}
-    public void setNombre(String nombre) { 
-    	this.nombre = nombre; 
-    	}
+    public String getEmail() {
+        return email;
+    }
+
+    public void setEmail(String email) {
+        this.email = email;
+    }
+
+    public String getNombre() {
+        return nombre;
+    }
+
+    public void setNombre(String nombre) {
+        this.nombre = nombre;
+    }
 
     public String getNombreReal() {
         return nombreReal;
     }
+
     public void setNombreReal(String nombreReal) {
         this.nombreReal = nombreReal;
     }
 
-    public String getContrasenia() { 
-    	return contrasenia; 
-    	}
-    public void setContrasenia(String contrasenia) { 
-    	this.contrasenia = contrasenia; 
-    	}
+    public String getContrasenia() {
+        return contrasenia;
+    }
+
+    public void setContrasenia(String contrasenia) {
+        this.contrasenia = contrasenia;
+    }
 
     public String getTarjetaCredito() {
         return tarjetaCredito;
     }
+
     public void setTarjetaCredito(String tarjetaCredito) {
         this.tarjetaCredito = tarjetaCredito;
     }
@@ -113,48 +121,63 @@ public class Usuario {
     public String getTelefono() {
         return telefono;
     }
+
     public void setTelefono(String telefono) {
         this.telefono = telefono;
     }
 
-    public LocalDateTime getFechaCreacion() { 
-    	return fechaCreacion; 
-    	}
-    public void setFechaCreacion(LocalDateTime fechaCreacion) { 
-    	this.fechaCreacion = fechaCreacion; 
-    	}
+    public LocalDateTime getFechaCreacion() {
+        return fechaCreacion;
+    }
 
-    public Carrito getCarrito() { 
-    	return carrito; 
-    	}
-    public void setCarrito(Carrito carrito) { 
-    	this.carrito = carrito; 
-    	}
+    public void setFechaCreacion(LocalDateTime fechaCreacion) {
+        this.fechaCreacion = fechaCreacion;
+    }
 
-    public ListaDeseados getListaDeseados() { 
-    	return listaDeseados; 
-    	}
-    public void setListaDeseados(ListaDeseados listaDeseados) { 
-    	this.listaDeseados = listaDeseados; 
-    	}
+    public String getCodigoBorrado() {
+        return codigoBorrado;
+    }
 
-    public List<Direccion> getDirecciones() { 
-    	return direcciones; 
-    	}
-    public void setDirecciones(List<Direccion> direcciones) { 
-    	this.direcciones = direcciones; 
-    	}
+    public void setCodigoBorrado(String codigoBorrado) {
+        this.codigoBorrado = codigoBorrado;
+    }
 
-    public List<Pedido> getPedidos() { 
-    	return pedidos; 
-    	}
-    public void setPedidos(List<Pedido> pedidos) { 
-    	this.pedidos = pedidos; 
-    	}
+    public Carrito getCarrito() {
+        return carrito;
+    }
+
+    public void setCarrito(Carrito carrito) {
+        this.carrito = carrito;
+    }
+
+    public ListaDeseados getListaDeseados() {
+        return listaDeseados;
+    }
+
+    public void setListaDeseados(ListaDeseados listaDeseados) {
+        this.listaDeseados = listaDeseados;
+    }
+
+    public List<Direccion> getDirecciones() {
+        return direcciones;
+    }
+
+    public void setDirecciones(List<Direccion> direcciones) {
+        this.direcciones = direcciones;
+    }
+
+    public List<Pedido> getPedidos() {
+        return pedidos;
+    }
+
+    public void setPedidos(List<Pedido> pedidos) {
+        this.pedidos = pedidos;
+    }
 
     public String getApellidos() {
         return apellidos;
     }
+
     public void setApellidos(String apellidos) {
         this.apellidos = apellidos;
     }
@@ -162,16 +185,18 @@ public class Usuario {
     public String getDni() {
         return dni;
     }
+
     public void setDni(String dni) {
         this.dni = dni;
     }
 
-    public List<Resena> getResenas() { 
-    	return resenas; 
-    	}
-    public void setResenas(List<Resena> resenas) { 
-    	this.resenas = resenas; 
-    	}
+    public List<Resena> getResenas() {
+        return resenas;
+    }
+
+    public void setResenas(List<Resena> resenas) {
+        this.resenas = resenas;
+    }
 
     @Override
     public String toString() {

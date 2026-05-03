@@ -16,6 +16,7 @@ import tfg.vaperMCF.repository.UsuarioRepository;
 import tfg.vaperMCF.security.CustomUserDetails;
 import tfg.vaperMCF.security.JwtService;
 import tfg.vaperMCF.service.UsuarioService;
+import tfg.vaperMCF.service.EmailService;
 
 import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDateTime;
@@ -29,7 +30,7 @@ public class UsuarioServiceImpl implements UsuarioService {
 
     @Autowired
     private UsuarioRepository usuarioRepository;
-    
+
     @Autowired
     private UsuarioMapper usuarioMapper;
 
@@ -41,6 +42,9 @@ public class UsuarioServiceImpl implements UsuarioService {
 
     @Autowired
     private AuthenticationManager authenticationManager;
+
+    @Autowired
+    private EmailService emailService;
 
     @Override
     public UsuarioResponseDto getUsuarioById(Long id) {
@@ -93,18 +97,48 @@ public class UsuarioServiceImpl implements UsuarioService {
     }
 
     @Override
+    public void solicitarBorrado(Long id) {
+        Usuario usuario = usuarioRepository.findById(id)
+                .orElseThrow(() -> new AppExceptions.ResourceNotFoundException("Usuario no encontrado"));
+
+        // Generate random 6-digit code
+        String code = String.format("%06d", new java.util.Random().nextInt(999999));
+        usuario.setCodigoBorrado(code);
+        usuarioRepository.save(usuario);
+
+        // Send email
+        String asunto = "Código de confirmación para eliminar cuenta | VaperMCF";
+        String cuerpo = "Hola " + usuario.getNombre() + ",\n\n" +
+                "Has solicitado eliminar tu cuenta. Tu código de verificación es: " + code + "\n\n" +
+                "Si no fuiste tú, ignora este mensaje y te recomendamos cambiar tu contraseña.\n\nSaludos,\nEl equipo de VaperMCF.";
+        emailService.enviarCorreoSencillo(usuario.getEmail(), asunto, cuerpo);
+    }
+
+    @Override
+    public void confirmarBorrado(Long id, String codigo) {
+        Usuario usuario = usuarioRepository.findById(id)
+                .orElseThrow(() -> new AppExceptions.ResourceNotFoundException("Usuario no encontrado"));
+
+        if (codigo == null || !codigo.equals(usuario.getCodigoBorrado())) {
+            throw new AppExceptions.BadRequestException("Código incorrecto");
+        }
+
+        usuarioRepository.delete(usuario);
+    }
+
+    @Override
     public UsuarioResponseDto login(UsuarioRequestDto request) {
         // Autenticar la petición usando AuthenticationManager y BCrypt
         try {
             authenticationManager.authenticate(
-                new UsernamePasswordAuthenticationToken(request.getEmail(), request.getContrasenia())
-            );
+                    new UsernamePasswordAuthenticationToken(request.getEmail(), request.getContrasenia()));
         } catch (Exception e) {
             throw new AppExceptions.UnauthorizedException("La contraseña es incorrecta o la cuenta no existe");
         }
 
         Usuario usuario = usuarioRepository.findByEmail(request.getEmail())
-                .orElseThrow(() -> new AppExceptions.ResourceNotFoundException("No existe una cuenta con ese correo electrónico"));
+                .orElseThrow(() -> new AppExceptions.ResourceNotFoundException(
+                        "No existe una cuenta con ese correo electrónico"));
 
         // Generar Token JWT
         CustomUserDetails userDetails = new CustomUserDetails(usuario);
@@ -129,8 +163,9 @@ public class UsuarioServiceImpl implements UsuarioService {
         }
 
         // Crear nuevo usuario encriptando la contraseña con BCrypt
-        Usuario nuevo = new Usuario(request.getEmail(), request.getNombre(), passwordEncoder.encode(request.getContrasenia()));
-        
+        Usuario nuevo = new Usuario(request.getEmail(), request.getNombre(),
+                passwordEncoder.encode(request.getContrasenia()));
+
         // Inicializar Lista de Deseos
         ListaDeseados lista = new ListaDeseados();
         lista.setFechaCreacion(LocalDateTime.now());
@@ -142,7 +177,7 @@ public class UsuarioServiceImpl implements UsuarioService {
         carrito.setFechaActualizacion(LocalDateTime.now());
         carrito.setUsuario(nuevo);
         nuevo.setCarrito(carrito);
-        
+
         nuevo = usuarioRepository.save(nuevo);
 
         // Generar Token JWT para el nuevo usuario

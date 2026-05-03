@@ -49,8 +49,18 @@ public class UsuarioController {
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteUsuario(@PathVariable Long id) {
-        usuarioService.deleteUsuario(id);
+    public ResponseEntity<Void> deleteUsuario(@PathVariable Long id, @RequestParam(required = false) String codigo) {
+        if (codigo != null && !codigo.isEmpty()) {
+            usuarioService.confirmarBorrado(id, codigo);
+        } else {
+            usuarioService.deleteUsuario(id);
+        }
         return ResponseEntity.noContent().build();
+    }
+
+    @PostMapping("/{id}/solicitar-borrado")
+    public ResponseEntity<Void> solicitarBorrado(@PathVariable Long id) {
+        usuarioService.solicitarBorrado(id);
+        return ResponseEntity.ok().build();
     }
 }
