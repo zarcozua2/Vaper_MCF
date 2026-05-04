@@ -27,8 +27,8 @@ public class SecurityConfig {
             .csrf(csrf -> csrf.disable())
             .cors(cors -> cors.configure(http))
             .authorizeHttpRequests(authz -> authz
-                // Endpoints públicos: Login y registro
-                .requestMatchers("/api/usuarios/login", "/api/usuarios/registro").permitAll()
+                // Endpoints públicos: Login, registro y recuperación de contraseña
+                .requestMatchers("/api/usuarios/login", "/api/usuarios/registro", "/api/usuarios/recuperar-password/**").permitAll()
                 // Catálogo de productos y categorías es público
                 .requestMatchers(HttpMethod.GET, "/api/productos/**").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/categorias/**").permitAll()

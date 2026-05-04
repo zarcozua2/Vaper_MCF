@@ -16,7 +16,7 @@ export function cerrarSesion() {
     actualizarHeaderSesion();
     
     // Redirigir a inicio si estamos en una zona que requiere usuario
-    const protectedPages = ['perfil.html', 'pedidos.html', 'checkout.html'];
+    const protectedPages = ['perfil.html', 'checkout.html'];
     if (protectedPages.some(page => window.location.pathname.endsWith(page))) {
         window.location.href = 'index.html';
     }
@@ -125,11 +125,23 @@ export function initAuth() {
 
     // Abrir modal
     const btnAbrirLogin = document.getElementById('btn-abrir-login');
+
+    function limpiarModal() {
+        if (!modalLogin) return;
+        modalLogin.querySelectorAll('input').forEach(input => { input.value = ''; });
+        ['login-error','registro-error','olvido-error','olvido-codigo-error','olvido-reset-error'].forEach(id => ocultarError(id));
+        // Volver al tab de login
+        document.querySelectorAll('.modal-form').forEach(f => f.classList.remove('active'));
+        const tabLogin = document.getElementById('tab-login');
+        if (tabLogin) tabLogin.classList.add('active');
+        document.querySelectorAll('.modal-tab').forEach(t => t.classList.remove('active'));
+        const firstTab = document.querySelector('.modal-tab[data-tab="tab-login"]');
+        if (firstTab) firstTab.classList.add('active');
+    }
+
     if (btnAbrirLogin) {
         btnAbrirLogin.addEventListener('click', () => {
-            // Limpiar errores anteriores al abrir el modal
-            ocultarError('login-error');
-            ocultarError('registro-error');
+            limpiarModal();
             if (modalLogin) modalLogin.classList.add('active');
         });
     }
@@ -139,13 +151,17 @@ export function initAuth() {
     if (btnCerrarLogin) {
         btnCerrarLogin.addEventListener('click', () => {
             if (modalLogin) modalLogin.classList.remove('active');
+            limpiarModal();
         });
     }
 
     // Cerrar modal al hacer clic en el overlay oscuro
     if (modalLogin) {
         modalLogin.addEventListener('click', (e) => {
-            if (e.target === modalLogin) modalLogin.classList.remove('active');
+            if (e.target === modalLogin) {
+                modalLogin.classList.remove('active');
+                limpiarModal();
+            }
         });
     }
 
@@ -261,4 +277,175 @@ export function initAuth() {
             }
         });
     }
+
+    // ==========================================
+    // FLUJO OLVIDO DE CONTRASEÑA
+    // ==========================================
+    const linkOlvidoPass = document.getElementById('link-olvido-pass');
+    
+    const formLogin = document.getElementById('tab-login');
+    const formOlvidoEmail = document.getElementById('tab-olvido-email');
+    const formOlvidoCodigo = document.getElementById('tab-olvido-codigo');
+    const formOlvidoReset = document.getElementById('tab-olvido-reset');
+    
+    const btnOlvidoSolicitar = document.getElementById('btn-olvido-solicitar');
+    const btnOlvidoCancelar = document.getElementById('btn-olvido-cancelar');
+    const btnOlvidoVerificar = document.getElementById('btn-olvido-verificar');
+    const btnOlvidoCodigoCancelar = document.getElementById('btn-olvido-codigo-cancelar');
+    const btnOlvidoResetGuardar = document.getElementById('btn-olvido-reset');
+    const btnOlvidoResetCancelar = document.getElementById('btn-olvido-reset-cancelar');
+
+    let resetEmail = '';
+
+    function showForm(formToShow) {
+        document.querySelectorAll('.modal-form').forEach(f => f.classList.remove('active'));
+        if (formToShow) formToShow.classList.add('active');
+        ocultarError('login-error');
+        ocultarError('olvido-error');
+        ocultarError('olvido-codigo-error');
+        ocultarError('olvido-reset-error');
+    }
+
+    if (linkOlvidoPass) {
+        linkOlvidoPass.addEventListener('click', (e) => {
+            e.preventDefault();
+            const emailInput = document.getElementById('login-email')?.value.trim();
+            if (emailInput) document.getElementById('olvido-email').value = emailInput;
+            showForm(formOlvidoEmail);
+        });
+    }
+
+    const cancelOlvido = (e) => {
+        e.preventDefault();
+        showForm(formLogin);
+    };
+
+    if (btnOlvidoCancelar) btnOlvidoCancelar.addEventListener('click', cancelOlvido);
+    if (btnOlvidoCodigoCancelar) btnOlvidoCodigoCancelar.addEventListener('click', cancelOlvido);
+    if (btnOlvidoResetCancelar) btnOlvidoResetCancelar.addEventListener('click', cancelOlvido);
+
+    if (btnOlvidoSolicitar) {
+        btnOlvidoSolicitar.addEventListener('click', async () => {
+            ocultarError('olvido-error');
+            resetEmail = document.getElementById('olvido-email')?.value.trim();
+            if (!resetEmail) {
+                mostrarError('olvido-error', 'Por favor, introduce tu correo electrónico.');
+                return;
+            }
+            
+            const textoOriginal = btnOlvidoSolicitar.textContent;
+            btnOlvidoSolicitar.textContent = 'Enviando...';
+            btnOlvidoSolicitar.disabled = true;
+
+            try {
+                const res = await fetch(`${API_BASE}/usuarios/recuperar-password/solicitar`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email: resetEmail })
+                });
+
+                if (res.ok) {
+                    showForm(formOlvidoCodigo);
+                } else {
+                    mostrarError('olvido-error', 'Error al solicitar la recuperación.');
+                }
+            } catch (e) {
+                mostrarError('olvido-error', 'No se puede conectar con el servidor.');
+            } finally {
+                btnOlvidoSolicitar.textContent = textoOriginal;
+                btnOlvidoSolicitar.disabled = false;
+            }
+        });
+    }
+
+    if (btnOlvidoVerificar) {
+        btnOlvidoVerificar.addEventListener('click', async () => {
+            ocultarError('olvido-codigo-error');
+            const codigo = document.getElementById('olvido-codigo')?.value.trim();
+            if (!codigo) {
+                mostrarError('olvido-codigo-error', 'Introduce el código.');
+                return;
+            }
+            
+            const textoOriginal = btnOlvidoVerificar.textContent;
+            btnOlvidoVerificar.textContent = 'Verificando...';
+            btnOlvidoVerificar.disabled = true;
+
+            try {
+                const res = await fetch(`${API_BASE}/usuarios/recuperar-password/verificar`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email: resetEmail, codigo })
+                });
+
+                if (res.ok) {
+                    const valido = await res.json();
+                    if (valido) {
+                        showForm(formOlvidoReset);
+                    } else {
+                        mostrarError('olvido-codigo-error', 'Código incorrecto o expirado.');
+                    }
+                } else {
+                    mostrarError('olvido-codigo-error', 'Error al verificar el código.');
+                }
+            } catch (e) {
+                mostrarError('olvido-codigo-error', 'No se puede conectar con el servidor.');
+            } finally {
+                btnOlvidoVerificar.textContent = textoOriginal;
+                btnOlvidoVerificar.disabled = false;
+            }
+        });
+    }
+
+    if (btnOlvidoResetGuardar) {
+        btnOlvidoResetGuardar.addEventListener('click', async () => {
+            ocultarError('olvido-reset-error');
+            const passNueva = document.getElementById('olvido-pass-nueva')?.value;
+            const passConfirm = document.getElementById('olvido-pass-confirm')?.value;
+            const codigo = document.getElementById('olvido-codigo')?.value.trim();
+
+            if (!passNueva || !passConfirm) {
+                mostrarError('olvido-reset-error', 'Rellena las contraseñas.');
+                return;
+            }
+            if (passNueva !== passConfirm) {
+                mostrarError('olvido-reset-error', 'Las contraseñas no coinciden.');
+                return;
+            }
+            if (passNueva.length < 6) {
+                mostrarError('olvido-reset-error', 'Mínimo 6 caracteres.');
+                return;
+            }
+            
+            const textoOriginal = btnOlvidoResetGuardar.textContent;
+            btnOlvidoResetGuardar.textContent = 'Guardando...';
+            btnOlvidoResetGuardar.disabled = true;
+
+            try {
+                const res = await fetch(`${API_BASE}/usuarios/recuperar-password/reset`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email: resetEmail, codigo, nuevaContrasenia: passNueva })
+                });
+
+                if (res.ok) {
+                    alert('Contraseña actualizada correctamente. Ya puedes iniciar sesión.');
+                    showForm(formLogin);
+                } else {
+                    let errorMessage = 'Error al restablecer la contraseña.';
+                    try {
+                        const err = await res.json();
+                        errorMessage = err.mensaje || errorMessage;
+                    } catch(e) {}
+                    mostrarError('olvido-reset-error', errorMessage);
+                }
+            } catch (e) {
+                mostrarError('olvido-reset-error', 'No se puede conectar con el servidor.');
+            } finally {
+                btnOlvidoResetGuardar.textContent = textoOriginal;
+                btnOlvidoResetGuardar.disabled = false;
+            }
+        });
+    }
 }
+

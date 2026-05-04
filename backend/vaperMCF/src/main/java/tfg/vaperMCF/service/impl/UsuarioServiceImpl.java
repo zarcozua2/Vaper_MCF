@@ -128,17 +128,50 @@ public class UsuarioServiceImpl implements UsuarioService {
 
     @Override
     public UsuarioResponseDto login(UsuarioRequestDto request) {
-        // Autenticar la petición usando AuthenticationManager y BCrypt
+        Usuario usuario = usuarioRepository.findByEmail(request.getEmail())
+                .orElseThrow(() -> new AppExceptions.ResourceNotFoundException(
+                        "No existe una cuenta con ese correo electrónico"));
+
+        // Comprobar si está bloqueado
+        if (usuario.getTiempoBloqueo() != null) {
+            if (LocalDateTime.now().isBefore(usuario.getTiempoBloqueo())) {
+                throw new AppExceptions.UnauthorizedException("Cuenta bloqueada temporalmente. Inténtalo de nuevo en 30 segundos.");
+            } else {
+                // El tiempo de bloqueo ya expiró, reseteamos
+                usuario.setTiempoBloqueo(null);
+                usuario.setIntentosFallidos(0);
+                usuarioRepository.save(usuario);
+            }
+        }
+
+        // Autenticar la petición
         try {
             authenticationManager.authenticate(
                     new UsernamePasswordAuthenticationToken(request.getEmail(), request.getContrasenia()));
         } catch (Exception e) {
-            throw new AppExceptions.UnauthorizedException("La contraseña es incorrecta o la cuenta no existe");
+            // Incrementar intentos fallidos
+            Integer current = usuario.getIntentosFallidos();
+            int fallos = (current == null ? 0 : current) + 1;
+            usuario.setIntentosFallidos(fallos);
+
+            if (fallos >= 3) {
+                usuario.setTiempoBloqueo(LocalDateTime.now().plusSeconds(30));
+                usuario.setIntentosFallidos(0);
+                usuarioRepository.save(usuario);
+                throw new AppExceptions.UnauthorizedException("Cuenta bloqueada por demasiados intentos. Espera 30 segundos.");
+            }
+
+            usuarioRepository.save(usuario);
+            throw new AppExceptions.UnauthorizedException("La contraseña es incorrecta (" + (3 - fallos) + " intentos restantes).");
         }
 
-        Usuario usuario = usuarioRepository.findByEmail(request.getEmail())
-                .orElseThrow(() -> new AppExceptions.ResourceNotFoundException(
-                        "No existe una cuenta con ese correo electrónico"));
+        // Si login correcto, resetear
+        Integer actuales = usuario.getIntentosFallidos();
+        if ((actuales != null && actuales > 0) || usuario.getTiempoBloqueo() != null) {
+            usuario.setIntentosFallidos(0);
+            usuario.setTiempoBloqueo(null);
+            usuarioRepository.save(usuario);
+        }
 
         // Generar Token JWT
         CustomUserDetails userDetails = new CustomUserDetails(usuario);
@@ -187,5 +220,59 @@ public class UsuarioServiceImpl implements UsuarioService {
         UsuarioResponseDto resp = usuarioMapper.toResponse(nuevo);
         resp.setToken(jwtToken);
         return resp;
+    }
+
+    @Override
+    public void solicitarRecuperacion(String email) {
+        if (email == null || email.isBlank()) {
+            throw new AppExceptions.BadRequestException("El email es obligatorio");
+        }
+        Usuario usuario = usuarioRepository.findByEmail(email).orElse(null);
+        if (usuario == null) {
+            // Silencioso para evitar enumeración de cuentas
+            return;
+        }
+
+        String code = String.format("%06d", new java.util.Random().nextInt(999999));
+        usuario.setCodigoBorrado(code);
+        usuarioRepository.save(usuario);
+
+        String asunto = "Código para recuperar contraseña | VaperMCF";
+        String cuerpo = "Hola " + usuario.getNombre() + ",\n\n" +
+                "Has solicitado recuperar tu contraseña. Tu código de verificación es: " + code + "\n\n" +
+                "Si no fuiste tú, ignora este mensaje.\n\nSaludos,\nEl equipo de VaperMCF.";
+        emailService.enviarCorreoSencillo(usuario.getEmail(), asunto, cuerpo);
+    }
+
+    @Override
+    public boolean verificarCodigoRecuperacion(String email, String codigo) {
+        if (email == null || codigo == null) return false;
+        Usuario usuario = usuarioRepository.findByEmail(email).orElse(null);
+        if (usuario == null) return false;
+        
+        return codigo.equals(usuario.getCodigoBorrado());
+    }
+
+    @Override
+    public void resetPassword(String email, String codigo, String nuevaContrasenia) {
+        if (email == null || codigo == null || nuevaContrasenia == null || nuevaContrasenia.isBlank()) {
+            throw new AppExceptions.BadRequestException("Datos incorrectos");
+        }
+        if (nuevaContrasenia.length() < 6) {
+             throw new AppExceptions.BadRequestException("La contraseña debe tener al menos 6 caracteres");
+        }
+        Usuario usuario = usuarioRepository.findByEmail(email)
+                .orElseThrow(() -> new AppExceptions.BadRequestException("Usuario no encontrado"));
+                
+        if (!codigo.equals(usuario.getCodigoBorrado())) {
+            throw new AppExceptions.BadRequestException("Código incorrecto o expirado");
+        }
+        
+        usuario.setContrasenia(passwordEncoder.encode(nuevaContrasenia));
+        usuario.setCodigoBorrado(null); 
+        usuario.setIntentosFallidos(0);
+        usuario.setTiempoBloqueo(null);
+        
+        usuarioRepository.save(usuario);
     }
 }

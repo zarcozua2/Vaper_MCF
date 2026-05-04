@@ -14,4 +14,7 @@ public interface UsuarioService {
     // Autenticación
     UsuarioResponseDto login(UsuarioRequestDto request);
     UsuarioResponseDto registro(UsuarioRequestDto request);
+    void solicitarRecuperacion(String email);
+    boolean verificarCodigoRecuperacion(String email, String codigo);
+    void resetPassword(String email, String codigo, String nuevaContrasenia);
 }

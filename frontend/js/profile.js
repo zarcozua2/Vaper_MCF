@@ -1,4 +1,5 @@
 import { getUsuarioActual, cerrarSesion, fetchWithAuth } from './auth.js';
+import { toggleWishlist } from './wishlist.js';
 
 // ========================
 // NAVEGACIÓN ENTRE SECCIONES
@@ -104,6 +105,33 @@ async function cargarDatosUsuario() {
                 if (fciu) fciu.value = fact.ciudad || '';
                 if (fcp) fcp.value = fact.codigoPostal || '';
             }
+        }
+        // Pedidos
+        if (u.pedidos) {
+            todosLosPedidos = u.pedidos.map(p => {
+                p._fechaTs = p.fechaPedido ? new Date(p.fechaPedido).getTime() : 0;
+                return p;
+            }).sort((a, b) => b._fechaTs - a._fechaTs);
+            pedidosFiltrados = [...todosLosPedidos];
+            renderListaPedidos();
+        } else {
+            todosLosPedidos = [];
+            pedidosFiltrados = [];
+            renderListaPedidos();
+        }
+
+        // Wishlist
+        if (u.listaDeseados && u.listaDeseados.detalles) {
+            todosLosDeseos = u.listaDeseados.detalles.map(d => ({
+                ...d.producto,
+                _fechaAgregadoTs: d.fechaAgregado ? new Date(d.fechaAgregado).getTime() : 0
+            })).sort((a, b) => b._fechaAgregadoTs - a._fechaAgregadoTs);
+            deseosFiltrados = [...todosLosDeseos];
+            renderWishlistGrid();
+        } else {
+            todosLosDeseos = [];
+            deseosFiltrados = [];
+            renderWishlistGrid();
         }
 
     } catch (e) { console.error('Error cargando datos de usuario:', e); }
@@ -478,5 +506,213 @@ if (btnSidebarLogout) {
         e.preventDefault();
         cerrarSesion();
         window.location.href = 'index.html';
+    });
+}
+
+// ========================
+// SECCIÓN: PEDIDOS
+// ========================
+let todosLosPedidos = [];
+let pedidosFiltrados = [];
+let pedidosMostrados = 0;
+const ITEMS_POR_PAGINA = 4;
+
+function renderBtnCargarMas() {
+    const listaPedidos = document.getElementById('pedidos-list');
+    const btnExistente = document.getElementById('btn-cargar-mas-pedidos');
+    if (btnExistente) btnExistente.remove();
+    if (pedidosMostrados >= pedidosFiltrados.length) return;
+    const btn = document.createElement('div');
+    btn.id = 'btn-cargar-mas-pedidos';
+    btn.style.cssText = 'text-align:center; margin-top: 20px;';
+    btn.innerHTML = `<button class="btn-primary" style="padding: 10px 30px; font-weight: 600;">Cargar más</button>`;
+    btn.querySelector('button').addEventListener('click', cargarMas);
+    listaPedidos.appendChild(btn);
+}
+
+function crearHtmlPedido(pedido) {
+    return `
+        <div style="border:1px solid #ddd; padding:15px; border-radius:8px; margin-bottom:15px; background:#fff; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+            <div>
+                <h3 style="margin-bottom:10px;">Pedido #${pedido.idPedido || '---'}</h3>
+                <p style="margin-bottom:5px;"><strong>Fecha:</strong> ${pedido.fechaPedido ? new Date(pedido.fechaPedido).toLocaleDateString('es-ES') : 'N/A'}</p>
+                <p style="margin-bottom:5px;"><strong>Total:</strong> ${pedido.precioTotal?.toLocaleString('es-ES')}€</p>
+                <p style="margin-bottom:5px;"><strong>Envío:</strong> ${pedido.estadoEnvio || 'PROCESANDO'}</p>
+                <p style="color: ${pedido.estadoPago === 'PAGADO' ? 'green' : 'orange'}; font-weight:bold;">Pago: ${pedido.estadoPago || 'PENDIENTE'}</p>
+            </div>
+            <div style="display: flex; gap: 10px; flex-wrap:wrap;">
+                <a href="detalle-pedidos.html?id=${pedido.idPedido}" class="btn-primary" style="text-decoration:none; background-color: #34495e;">Ver Detalle</a>
+                <button class="btn-primary btn-descargar-factura" data-id="${pedido.idPedido}" style="text-decoration:none;">📄 Descargar Factura PDF</button>
+            </div>
+        </div>
+    `;
+}
+
+function asignarEventosFacturas() {
+    const listaPedidos = document.getElementById('pedidos-list');
+    const botonesFactura = listaPedidos.querySelectorAll('.btn-descargar-factura:not(.listener-added)');
+    botonesFactura.forEach(btn => {
+        btn.classList.add('listener-added');
+        btn.addEventListener('click', async (e) => {
+            e.preventDefault();
+            const id = btn.getAttribute('data-id');
+            const textoOriginal = btn.textContent;
+            btn.textContent = "Generando PDF...";
+            btn.disabled = true;
+            try {
+                const resp = await fetchWithAuth(`${API_BASE_URL}/pedidos/${id}/factura`);
+                if (resp.ok) {
+                    const blob = await resp.blob();
+                    const blobUrl = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = blobUrl;
+                    a.download = `factura_${id}.pdf`;
+                    document.body.appendChild(a);
+                    a.click();
+                    a.remove();
+                    URL.revokeObjectURL(blobUrl);
+                } else {
+                    alert('Error al descargar la factura: ' + (await resp.text()));
+                }
+            } catch (error) {
+                console.error('[Factura] Error descargando factura:', error);
+                alert('No se pudo conectar con el servidor.');
+            } finally {
+                btn.textContent = textoOriginal;
+                btn.disabled = false;
+            }
+        });
+    });
+}
+
+function cargarMas() {
+    const listaPedidos = document.getElementById('pedidos-list');
+    const btnExistente = document.getElementById('btn-cargar-mas-pedidos');
+    if (btnExistente) btnExistente.remove();
+    const lote = pedidosFiltrados.slice(pedidosMostrados, pedidosMostrados + ITEMS_POR_PAGINA);
+    let tempDiv = document.createElement('div');
+    lote.forEach(pedido => {
+        tempDiv.innerHTML += crearHtmlPedido(pedido);
+    });
+    while (tempDiv.firstChild) {
+        listaPedidos.appendChild(tempDiv.firstChild);
+    }
+    pedidosMostrados += lote.length;
+    asignarEventosFacturas();
+    renderBtnCargarMas();
+}
+
+function renderListaPedidos() {
+    const listaPedidos = document.getElementById('pedidos-list');
+    if (!listaPedidos) return;
+    listaPedidos.innerHTML = '';
+    pedidosMostrados = 0;
+    if (pedidosFiltrados.length === 0) {
+        listaPedidos.innerHTML = '<p>No se encontraron pedidos con esos criterios.</p>';
+        return;
+    }
+    const lote = pedidosFiltrados.slice(0, ITEMS_POR_PAGINA);
+    lote.forEach(pedido => {
+        listaPedidos.innerHTML += crearHtmlPedido(pedido);
+    });
+    pedidosMostrados = lote.length;
+    asignarEventosFacturas();
+    renderBtnCargarMas();
+}
+
+// Filtros Pedidos
+const btnBuscarFechas = document.getElementById('btn-buscar-fechas');
+const btnResetFechas = document.getElementById('btn-reset-fechas');
+if (btnBuscarFechas && btnResetFechas) {
+    btnBuscarFechas.addEventListener('click', () => {
+        const fInicioStr = document.getElementById('fecha-inicio').value;
+        const fFinStr = document.getElementById('fecha-fin').value;
+        if (!fInicioStr && !fFinStr) return;
+        const tInicio = fInicioStr ? new Date(fInicioStr).setHours(0, 0, 0, 0) : 0;
+        const tFin = fFinStr ? new Date(fFinStr).setHours(23, 59, 59, 999) : Infinity;
+        pedidosFiltrados = todosLosPedidos.filter(p => p._fechaTs >= tInicio && p._fechaTs <= tFin);
+        renderListaPedidos();
+    });
+    btnResetFechas.addEventListener('click', () => {
+        document.getElementById('fecha-inicio').value = '';
+        document.getElementById('fecha-fin').value = '';
+        pedidosFiltrados = [...todosLosPedidos];
+        renderListaPedidos();
+    });
+}
+
+// ========================
+// SECCIÓN: LISTA DE DESEOS
+// ========================
+let todosLosDeseos = [];
+let deseosFiltrados = [];
+
+
+function renderWishlistGrid() {
+    const container = document.getElementById('wishlist-grid');
+    if (!container) return;
+    container.innerHTML = '';
+    
+    if (deseosFiltrados.length === 0) {
+        container.innerHTML = '<p style="grid-column: 1 / -1; margin-top:20px;">No se encontraron productos en tu lista.</p>';
+        return;
+    }
+    
+    deseosFiltrados.forEach(item => {
+        const el = document.createElement('div');
+        el.className = 'product-card';
+        el.style.cssText = 'border: 1px solid #ddd; border-radius: 8px; padding: 15px; text-align: center; position: relative; background: #fff; display: flex; flex-direction: column; justify-content: space-between; height: 100%;';
+        el.innerHTML = `
+            <span class="btn-delete-wishlist-js" data-id="${item.idProducto}" style="cursor: pointer; position: absolute; top: 10px; right: 10px; font-size: 1.5em; background: rgba(255,255,255,0.8); border-radius: 50%; padding: 5px; line-height: 1;" title="Eliminar de la lista">🗑️</span>
+            <img src="${item.imageUrl || 'https://via.placeholder.com/150'}" alt="${item.nombre}" style="width: 100%; height: 150px; object-fit: cover; border-radius: 4px; margin-bottom: 10px;">
+            <div style="flex-grow: 1; display: flex; flex-direction: column; justify-content: flex-end;">
+                <h4 style="margin: 0 0 10px 0; font-size: 1.1em; color: #333;">${item.nombre}</h4>
+                <p style="font-weight: bold; color: #c0392b; font-size: 1.2em; margin-bottom: 15px;">${item.precio?.toLocaleString('es-ES')}€</p>
+                <div style="display: flex; gap: 5px; flex-direction: column;">
+                    <button class="btn-primary btn-add-cart-js" data-id="${item.idProducto}" style="padding: 10px; font-size: 0.9em; width: 100%;">Añadir al carrito</button>
+                    <a href="producto.html?id=${item.idProducto}" class="btn-primary" style="padding: 10px; font-size: 0.9em; background-color: #34495e; text-decoration: none; width: 100%; box-sizing: border-box; display: inline-block;">Ver Detalle</a>
+                </div>
+            </div>
+        `;
+        
+        el.querySelector('.btn-delete-wishlist-js').addEventListener('click', async () => {
+             await toggleWishlist(item);
+             cargarDatosUsuario();
+        });
+        
+        const btnCart = el.querySelector('.btn-add-cart-js');
+        if(btnCart) {
+             btnCart.addEventListener('click', async () => {
+                 try {
+                     const { addProductoAlCarrito } = await import('./cart.js');
+                     await addProductoAlCarrito(item.idProducto, 1);
+                 } catch(e) {
+                     console.error('Error adding to cart from wishlist:', e);
+                 }
+             });
+        }
+        
+        container.appendChild(el);
+    });
+}
+
+// Filtros Wishlist
+const btnBuscarFechasWish = document.getElementById('btn-buscar-fechas-wish');
+const btnResetFechasWish = document.getElementById('btn-reset-fechas-wish');
+if (btnBuscarFechasWish && btnResetFechasWish) {
+    btnBuscarFechasWish.addEventListener('click', () => {
+        const fInicioStr = document.getElementById('fecha-inicio-wish').value;
+        const fFinStr = document.getElementById('fecha-fin-wish').value;
+        if (!fInicioStr && !fFinStr) return;
+        const tInicio = fInicioStr ? new Date(fInicioStr).setHours(0, 0, 0, 0) : 0;
+        const tFin = fFinStr ? new Date(fFinStr).setHours(23, 59, 59, 999) : Infinity;
+        deseosFiltrados = todosLosDeseos.filter(p => p._fechaAgregadoTs >= tInicio && p._fechaAgregadoTs <= tFin);
+        renderWishlistGrid();
+    });
+    btnResetFechasWish.addEventListener('click', () => {
+        document.getElementById('fecha-inicio-wish').value = '';
+        document.getElementById('fecha-fin-wish').value = '';
+        deseosFiltrados = [...todosLosDeseos];
+        renderWishlistGrid();
     });
 }

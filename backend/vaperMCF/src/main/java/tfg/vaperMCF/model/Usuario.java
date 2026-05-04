@@ -44,6 +44,12 @@ public class Usuario {
     @Column(name = "codigo_borrado")
     private String codigoBorrado;
 
+    @Column(name = "intentos_fallidos", columnDefinition = "integer default 0")
+    private Integer intentosFallidos = 0;
+
+    @Column(name = "tiempo_bloqueo")
+    private LocalDateTime tiempoBloqueo;
+
     @OneToOne(mappedBy = "usuario", cascade = CascadeType.ALL, fetch = FetchType.LAZY, orphanRemoval = true)
     private Carrito carrito;
 
@@ -140,6 +146,22 @@ public class Usuario {
 
     public void setCodigoBorrado(String codigoBorrado) {
         this.codigoBorrado = codigoBorrado;
+    }
+
+    public Integer getIntentosFallidos() {
+        return intentosFallidos;
+    }
+
+    public void setIntentosFallidos(Integer intentosFallidos) {
+        this.intentosFallidos = intentosFallidos;
+    }
+
+    public LocalDateTime getTiempoBloqueo() {
+        return tiempoBloqueo;
+    }
+
+    public void setTiempoBloqueo(LocalDateTime tiempoBloqueo) {
+        this.tiempoBloqueo = tiempoBloqueo;
     }
 
     public Carrito getCarrito() {
