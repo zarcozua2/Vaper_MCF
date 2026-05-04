@@ -78,8 +78,8 @@
                                 Pago</a>
                             <a href="perfil.html?tab=seguridad" style="text-decoration:none; color:#333;">Seguridad</a>
                             <hr style="border:0; border-top:1px solid #ddd; margin:5px 0;">
-                            <a href="pedidos.html" style="text-decoration:none; color:#333;">Mis Pedidos</a>
-                            <a href="lista-deseados.html" id="wishlist-trigger-menu"
+                            <a href="perfil.html?tab=pedidos" style="text-decoration:none; color:#333;">Mis Pedidos</a>
+                            <a href="perfil.html?tab=wishlist" id="wishlist-trigger-menu"
                                 style="text-decoration:none; color:#333;"
                                 onclick="document.getElementById('wishlist-trigger').click(); document.getElementById('close-profile').click(); return false;">Lista
                                 de Deseados</a>
@@ -175,13 +175,55 @@
             <!-- Campos: email + contrasenia (modelo Usuario) -->
             <div class="modal-form active" id="tab-login">
                 <label for="login-email">Correo Electrónico</label>
-                <input type="email" id="login-email" placeholder="alumno@dam.es">
+                <input type="email" id="login-email" placeholder="alumno@dam.es" autocomplete="off">
 
                 <label for="login-pass">Contraseña</label>
-                <input type="password" id="login-pass" placeholder="••••••••">
+                <input type="password" id="login-pass" placeholder="••••••••" autocomplete="new-password">
+
+                <div style="text-align: right; margin-bottom: 15px;">
+                    <a href="#" id="link-olvido-pass" style="font-size: 0.9em; color: #3498db; text-decoration: none;">¿Olvidaste tu contraseña?</a>
+                </div>
 
                 <p class="form-error" id="login-error"></p>
                 <button class="btn-modal-submit" id="btn-login-submit">Entrar</button>
+            </div>
+
+            <!-- Formulario Olvido Contraseña 1: Solicitar Email -->
+            <div class="modal-form" id="tab-olvido-email">
+                <h3 style="margin-bottom: 15px; color: #333;">Recuperar Contraseña</h3>
+                <p style="margin-bottom: 15px; font-size: 0.9em; color: #555;">Introduce tu correo electrónico para enviarte un código de recuperación.</p>
+                <label for="olvido-email">Correo Electrónico</label>
+                <input type="email" id="olvido-email" placeholder="alumno@dam.es" autocomplete="off">
+
+                <p class="form-error" id="olvido-error"></p>
+                <button class="btn-modal-submit" id="btn-olvido-solicitar">Enviar Código</button>
+                <button class="btn-modal-submit" id="btn-olvido-cancelar" style="background:#ccc; margin-top:10px;">Cancelar</button>
+            </div>
+
+            <!-- Formulario Olvido Contraseña 2: Verificar Código -->
+            <div class="modal-form" id="tab-olvido-codigo">
+                <h3 style="margin-bottom: 15px; color: #333;">Introduce el Código</h3>
+                <p style="margin-bottom: 15px; font-size: 0.9em; color: #555;">Te hemos enviado un código de 6 dígitos a tu correo.</p>
+                <label for="olvido-codigo">Código de Verificación</label>
+                <input type="text" id="olvido-codigo" placeholder="Código de 6 dígitos" style="letter-spacing: 2px; text-align: center;" autocomplete="one-time-code">
+
+                <p class="form-error" id="olvido-codigo-error"></p>
+                <button class="btn-modal-submit" id="btn-olvido-verificar">Verificar Código</button>
+                <button class="btn-modal-submit" id="btn-olvido-codigo-cancelar" style="background:#ccc; margin-top:10px;">Cancelar</button>
+            </div>
+
+            <!-- Formulario Olvido Contraseña 3: Nueva Contraseña -->
+            <div class="modal-form" id="tab-olvido-reset">
+                <h3 style="margin-bottom: 15px; color: #333;">Nueva Contraseña</h3>
+                <label for="olvido-pass-nueva">Nueva Contraseña</label>
+                <input type="password" id="olvido-pass-nueva" placeholder="Mínimo 6 caracteres" autocomplete="new-password">
+
+                <label for="olvido-pass-confirm">Confirmar Contraseña</label>
+                <input type="password" id="olvido-pass-confirm" placeholder="Confirma la contraseña" autocomplete="new-password">
+
+                <p class="form-error" id="olvido-reset-error"></p>
+                <button class="btn-modal-submit" id="btn-olvido-reset">Guardar Contraseña</button>
+                <button class="btn-modal-submit" id="btn-olvido-reset-cancelar" style="background:#ccc; margin-top:10px;">Cancelar</button>
             </div>
 
             <!-- Formulario Registro -->

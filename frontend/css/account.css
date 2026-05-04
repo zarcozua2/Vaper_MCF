@@ -68,3 +68,15 @@
     flex-grow: 1;
     width: 100%;
 }
+
+@media (max-width: 768px) {
+    .account-layout {
+        flex-direction: column;
+        gap: 15px;
+    }
+    .account-sidebar {
+        width: 100%;
+        box-sizing: border-box;
+        margin-bottom: 20px;
+    }
+}

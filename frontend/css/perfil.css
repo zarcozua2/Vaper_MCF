@@ -9,8 +9,9 @@
 
 .profile-card {
     background: white;
-    max-width: 500px;
-    margin: 30px auto;
+    width: 100%;
+    box-sizing: border-box;
+    margin: 0;
     padding: 30px;
     border-radius: 10px;
     box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
@@ -43,6 +44,11 @@
     color: #3498db;
     text-decoration: none;
     font-weight: bold;
+}
+
+.profile-form {
+    max-width: 500px;
+    margin: 0 auto;
 }
 
 .profile-form label {

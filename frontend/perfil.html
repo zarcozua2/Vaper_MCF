@@ -37,8 +37,8 @@
                     data-title="Direcciones">🏠 Direcciones</a>
                 <a href="perfil.html?tab=cuenta" class="nav-link" data-target="section-cuenta"
                     data-title="Opciones de cuenta">⚙️ Opciones de cuenta</a>
-                <a href="pedidos.html" class="nav-link">📦 Mis Pedidos</a>
-                <a href="lista-deseados.html" class="nav-link">❤️ Lista de Deseos</a>
+                <a href="perfil.html?tab=pedidos" class="nav-link" data-target="section-pedidos" data-title="Mis Pedidos">📦 Mis Pedidos</a>
+                <a href="perfil.html?tab=wishlist" class="nav-link" data-target="section-wishlist" data-title="Lista de Deseos">❤️ Lista de Deseos</a>
                 <a href="#" id="btn-sidebar-logout" class="nav-link logout-link" style="color:red; margin-top:20px;">🚪
                     Cerrar Sesión</a>
             </nav>
@@ -167,6 +167,44 @@
                     </div>
 
                 </form>
+
+                <!-- SECCIÓN: PEDIDOS -->
+                <div id="section-pedidos" class="profile-section" style="display: none;">
+                    <div class="date-filter" style="margin-bottom: 20px; display: flex; gap: 10px; flex-wrap: wrap; align-items: center; padding: 15px; border-radius: 8px; border: 1px;">
+                        <div style="display: flex; align-items: center; gap: 5px;">
+                            <label for="fecha-inicio">Desde:</label>
+                            <input type="date" id="fecha-inicio" style="padding: 5px; border-radius: 4px; border: 1px solid #ccc;">
+                        </div>
+                        <div style="display: flex; align-items: center; gap: 5px;">
+                            <label for="fecha-fin">Hasta:</label>
+                            <input type="date" id="fecha-fin" style="padding: 5px; border-radius: 4px; border: 1px solid #ccc;">
+                        </div>
+                        <button type="button" id="btn-buscar-fechas" class="btn-buscar" style="background:#34495e; color:white; border:none; padding:8px 12px; border-radius:4px; cursor:pointer;">Buscar</button>
+                        <button type="button" id="btn-reset-fechas" class="btn-reset" style="background:#95a5a6; color:white; border:none; padding:8px 12px; border-radius:4px; cursor:pointer;">Limpiar</button>
+                    </div>
+                    <div id="pedidos-list">
+                        <p>Cargando tus pedidos...</p>
+                    </div>
+                </div>
+
+                <!-- SECCIÓN: LISTA DE DESEOS -->
+                <div id="section-wishlist" class="profile-section" style="display: none;">
+                    <div class="date-filter" style="margin-bottom: 20px; display: flex; gap: 10px; flex-wrap: wrap; align-items: center; padding: 15px; border-radius: 8px; border: 1px">
+                        <div style="display: flex; align-items: center; gap: 5px;">
+                            <label for="fecha-inicio-wish">Desde:</label>
+                            <input type="date" id="fecha-inicio-wish" style="padding: 5px; border-radius: 4px; border: 1px solid #ccc;">
+                        </div>
+                        <div style="display: flex; align-items: center; gap: 5px;">
+                            <label for="fecha-fin-wish">Hasta:</label>
+                            <input type="date" id="fecha-fin-wish" style="padding: 5px; border-radius: 4px; border: 1px solid #ccc;">
+                        </div>
+                        <button type="button" id="btn-buscar-fechas-wish" class="btn-buscar" style="background:#34495e; color:white; border:none; padding:8px 12px; border-radius:4px; cursor:pointer;">Buscar</button>
+                        <button type="button" id="btn-reset-fechas-wish" class="btn-reset" style="background:#95a5a6; color:white; border:none; padding:8px 12px; border-radius:4px; cursor:pointer;">Limpiar</button>
+                    </div>
+                    <div class="product-grid" id="wishlist-grid" style="margin-top: 20px; display:grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 15px;">
+                        <p>Cargando tu lista de deseos...</p>
+                    </div>
+                </div>
             </div>
         </section>
     </main>

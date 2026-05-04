@@ -30,6 +30,26 @@ public class UsuarioController {
         return new ResponseEntity<>(usuarioService.registro(request), HttpStatus.CREATED);
     }
 
+    // ==================== RECUPERAR CONTRASEÑA ====================
+
+    @PostMapping("/recuperar-password/solicitar")
+    public ResponseEntity<Void> solicitarRecuperacion(@RequestBody java.util.Map<String, String> request) {
+        usuarioService.solicitarRecuperacion(request.get("email"));
+        return ResponseEntity.ok().build();
+    }
+
+    @PostMapping("/recuperar-password/verificar")
+    public ResponseEntity<Boolean> verificarCodigoRecuperacion(@RequestBody java.util.Map<String, String> request) {
+        boolean valido = usuarioService.verificarCodigoRecuperacion(request.get("email"), request.get("codigo"));
+        return ResponseEntity.ok(valido);
+    }
+
+    @PostMapping("/recuperar-password/reset")
+    public ResponseEntity<Void> resetPassword(@RequestBody java.util.Map<String, String> request) {
+        usuarioService.resetPassword(request.get("email"), request.get("codigo"), request.get("nuevaContrasenia"));
+        return ResponseEntity.ok().build();
+    }
+
     // ==================== CRUD ====================
 
     @GetMapping("/{id}")
