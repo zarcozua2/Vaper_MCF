@@ -4,25 +4,31 @@ import { API_BASE } from './config.js';
 
 document.addEventListener('DOMContentLoaded', () => {
 
-    const renderCarritoView = () => {
+        const renderCarritoView = () => {
         const container = document.getElementById('carrito-lista');
         const subtotalEl = document.getElementById('carrito-subtotal');
+        const ivaEl = document.getElementById('carrito-iva');
         const totalEl = document.getElementById('carrito-total');
 
         if (!container) return;
 
+        const IVA_RATE = 0.21;
+
+        const formatEur = (n) => n.toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '€';
+
         if (cart.length === 0) {
             container.innerHTML = '<p>Tu carrito está vacío.</p><a href="index.html" class="btn-primary" style="display:inline-block; padding:10px; margin-top:10px; text-decoration:none;">Ir a comprar</a>';
             subtotalEl.textContent = '0,00€';
+            if (ivaEl) ivaEl.textContent = '0,00€';
             totalEl.textContent = '0,00€';
             return;
         }
 
         container.innerHTML = '';
-        let total = 0;
+        let totalConIva = 0;
 
         cart.forEach(item => {
-            total += item.precio * item.cantidad;
+            totalConIva += item.precio * item.cantidad;
 
             const div = document.createElement('div');
             div.className = 'carrito-item';
@@ -45,8 +51,13 @@ document.addEventListener('DOMContentLoaded', () => {
             container.appendChild(div);
         });
 
-        subtotalEl.textContent = total.toLocaleString('es-ES', { minimumFractionDigits: 2 }) + '€';
-        totalEl.textContent = total.toLocaleString('es-ES', { minimumFractionDigits: 2 }) + '€';
+        // Cálculo IVA: los precios almacenados se consideran precio final (IVA incluido)
+        const cuotaIva = totalConIva * IVA_RATE / (1 + IVA_RATE);
+        const baseImponible = totalConIva - cuotaIva;
+
+        subtotalEl.textContent = formatEur(baseImponible);
+        if (ivaEl) ivaEl.textContent = formatEur(cuotaIva);
+        totalEl.textContent = formatEur(totalConIva);
 
         // Escuchar cambios
         container.querySelectorAll('.change-qty').forEach(btn => {

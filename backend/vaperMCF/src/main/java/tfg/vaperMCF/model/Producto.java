@@ -48,12 +48,15 @@ public class Producto {
 	}
 	
 	public double getPromedioPuntuacion() {
-		//TODO: terminar metodo de puntuacion.
-		double puntuacion = 0.0;
-		if(resenas != null && !resenas.isEmpty()) {
-			
+		if (resenas == null || resenas.isEmpty()) {
+			return 0.0;
 		}
-		return puntuacion;
+		double suma = resenas.stream()
+				.filter(r -> r.getCalificacion() != null)
+				.mapToInt(r -> r.getCalificacion())
+				.average()
+				.orElse(0.0);
+		return Math.round(suma * 10.0) / 10.0;
 	}
 
 	public Long getIdProducto() {

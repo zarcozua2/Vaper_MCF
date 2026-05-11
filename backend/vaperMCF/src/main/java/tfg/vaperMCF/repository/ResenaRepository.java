@@ -10,4 +10,7 @@ import tfg.vaperMCF.model.Resena;
 public interface ResenaRepository extends JpaRepository<Resena, Long>{
 	List<Resena> findByUsuarioIdUsuario(Long idUsuario);
 	List<Resena> findByProductoIdProducto(Long idProducto);
+
+	/** Comprueba si el usuario ya dejó una reseña para ese producto */
+	boolean existsByUsuarioIdUsuarioAndProductoIdProducto(Long idUsuario, Long idProducto);
 }

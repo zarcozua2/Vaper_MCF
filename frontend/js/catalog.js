@@ -40,7 +40,8 @@ async function cargarProductos() {
             precio: parseFloat(p.precio),
             imageUrl: p.imageUrl || 'img/vaper.jpg',
             stock: p.stock,
-            categoria: p.categoria?.nombreCategoria ?? 'Sin categoría'
+            categoria: p.categoria?.nombreCategoria ?? 'Sin categoría',
+            promedioPuntuacion: p.promedioPuntuacion ?? 0
         }));
 
     } catch (err) {
@@ -73,6 +74,12 @@ function crearTarjeta(producto) {
     const tieneSesion = getUsuarioActual() !== null;
     const botonFavoritoHtml = tieneSesion ? `<button class="btn-wishlist-js" data-id="${producto.idProducto}">${heartIcon}</button>` : '';
 
+    const promedio = producto.promedioPuntuacion ?? 0;
+    const llenas = Math.floor(promedio);
+    const media = promedio - llenas >= 0.5 ? 1 : 0;
+    const vacias = 5 - llenas - media;
+    const estrellasHtml = '★'.repeat(llenas) + (media ? '½' : '') + '☆'.repeat(vacias);
+
     const card = document.createElement('div');
     card.className = 'product-card';
     card.innerHTML = `
@@ -84,6 +91,7 @@ function crearTarjeta(producto) {
             <div class="product-info-wrapper">
                 <span class="product-category-tag">${producto.categoria}</span>
                 <h3 class="product-title">${producto.nombre}</h3>
+                <div class="stars" style="color: #f1c40f; margin: 5px 0;">${estrellasHtml} ${promedio > 0 ? `(${promedio.toFixed(1)})` : ''}</div>
                 <p class="price">${producto.precio.toLocaleString('es-ES')}€</p>
                 <p class="stock-badge ${stockClase}">${stockTexto}</p>
             </div>

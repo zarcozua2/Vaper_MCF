@@ -27,24 +27,16 @@ public class ProductoServiceImpl implements ProductoService {
 
     @Override
     public ProductoDto getProductoById(Long id) {
-    	
-    	Producto producto = productoRepository.findById(id).orElse(null);
 
-        if (producto == null) {
-            throw new AppExceptions.ResourceNotFoundException("Producto no encontrado");
-        }
+        Producto producto = productoRepository.findByIdWithResenas(id)
+                .orElseThrow(() -> new AppExceptions.ResourceNotFoundException("Producto no encontrado"));
 
-        ProductoDto productoTraducido = productoMapper.toResponse(producto);
-       
-        return productoTraducido;
+        return productoMapper.toResponse(producto);
     }
 
     @Override
     public List<ProductoDto> getAllProductos() {
-    	
-    	List<ProductoDto> productosDto = productoMapper
-    			.toResponseList(productoRepository.findAll());
 
-        return productosDto;
+        return productoMapper.toResponseList(productoRepository.findAllWithResenas());
     }
 }

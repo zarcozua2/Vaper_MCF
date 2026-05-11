@@ -27,6 +27,12 @@ public class ResenaController {
         return ResponseEntity.ok(resenaService.getAllResenas());
     }
 
+    /** Devuelve todas las reseñas de un producto concreto */
+    @GetMapping("/producto/{idProducto}")
+    public ResponseEntity<List<ResenaDto>> getResenasByProducto(@PathVariable Long idProducto) {
+        return ResponseEntity.ok(resenaService.getResenasByProducto(idProducto));
+    }
+
     @PostMapping
     public ResponseEntity<ResenaDto> createResena(@RequestBody ResenaRequestDto request) {
         return new ResponseEntity<>(resenaService.createResena(request), HttpStatus.CREATED);

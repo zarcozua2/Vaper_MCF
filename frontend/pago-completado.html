@@ -51,16 +51,44 @@
 
     <script type="module">
         import { API_BASE } from './js/config.js';
+        import { fetchWithAuth } from './js/auth.js';
 
-        document.getElementById('btn-descargar-factura').addEventListener('click', () => {
+        document.getElementById('btn-descargar-factura').addEventListener('click', async () => {
             const pedidoId = sessionStorage.getItem("last_pedido_id");
             if (!pedidoId) {
                 alert("No se encontró ningún pedido reciente.");
                 return;
             }
 
-            // Descargar PDF (suponiendo que el endpoint GET devuelve el PDF application/pdf)
-            window.location.href = `${API_BASE}/pedidos/${pedidoId}/factura`;
+            const btn = document.getElementById('btn-descargar-factura');
+            btn.disabled = true;
+            btn.textContent = 'Generando PDF...';
+
+            try {
+                const res = await fetchWithAuth(`${API_BASE}/pedidos/${pedidoId}/factura`);
+
+                if (!res.ok) {
+                    const msg = await res.text().catch(() => res.statusText);
+                    alert(`Error al generar la factura: ${msg}`);
+                    return;
+                }
+
+                const blob = await res.blob();
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `factura_${pedidoId}.pdf`;
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+                URL.revokeObjectURL(url);
+            } catch (err) {
+                console.error('Error descargando factura:', err);
+                alert('No se pudo descargar la factura. Inténtalo de nuevo.');
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Descargar Factura (PDF)';
+            }
         });
     </script>
 </body>
