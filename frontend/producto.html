@@ -1,11 +1,13 @@
 <!DOCTYPE html>
 <html lang="es">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Producto | VaperMCF</title>
     <link rel="stylesheet" href="css/producto.css">
 </head>
+
 <body>
 
     <!-- ===== HEADER (igual que index, sin buscador) ===== -->
@@ -47,7 +49,8 @@
                         <div class="cart-total">
                             <strong>Total: <span id="cart-total-price">0,00</span>€</strong>
                         </div>
-                        <button class="btn-primary" id="btn-checkout" style="width:100%; margin-top:10px; padding:10px;">Tramitar Pedido</button>
+                        <button class="btn-primary" id="btn-checkout"
+                            style="width:100%; margin-top:10px; padding:10px;">Tramitar Pedido</button>
                     </div>
                 </div>
 
@@ -60,15 +63,20 @@
                             <span id="close-profile" style="cursor:pointer">✖</span>
                         </div>
                         <div style="padding: 10px; display:flex; flex-direction:column; gap:8px;">
-                            <a href="perfil.html?tab=perfil" style="text-decoration:none; color:#333;">Mi Cuenta/General</a>
-                            <a href="perfil.html?tab=direcciones" style="text-decoration:none; color:#333;">Mis Direcciones</a>
-                            <a href="perfil.html?tab=pago" style="text-decoration:none; color:#333;">Opciones de Pago</a>
+                            <a href="perfil.html?tab=perfil" style="text-decoration:none; color:#333;">Mi
+                                Cuenta/General</a>
+                            <a href="perfil.html?tab=direcciones" style="text-decoration:none; color:#333;">Mis
+                                Direcciones</a>
+                            <a href="perfil.html?tab=pago" style="text-decoration:none; color:#333;">Opciones de
+                                Pago</a>
                             <a href="perfil.html?tab=seguridad" style="text-decoration:none; color:#333;">Seguridad</a>
                             <hr style="border:0; border-top:1px solid #ddd; margin:5px 0;">
                             <a href="pedidos.html" style="text-decoration:none; color:#333;">Mis Pedidos</a>
-                            <a href="#" id="wishlist-trigger-menu" style="text-decoration:none; color:#333;" onclick="document.getElementById('wishlist-trigger').click(); document.getElementById('close-profile').click(); return false;">Lista de Deseados</a>
+                            <a href="perfil.html?tab=wishlist" style="text-decoration:none; color:#333;">Lista de
+                                Deseados</a>
                             <hr style="border:0; border-top:1px solid #ddd; margin:5px 0;">
-                            <a href="#" id="btn-header-logout" style="text-decoration:none; color:#c0392b; font-weight:bold;">Cerrar Sesión</a>
+                            <a href="#" id="btn-header-logout"
+                                style="text-decoration:none; color:#c0392b; font-weight:bold;">Cerrar Sesión</a>
                         </div>
                     </div>
                 </div>
@@ -103,7 +111,8 @@
                 <div class="header-inline">
                     <h1 id="detail-nombre">Cargando...</h1>
                     <!-- Botón wishlist: el data-id se asigna por JS -->
-                    <button class="btn-wishlist-js single-page-wishlist" id="btn-single-wishlist" data-id="0">🤍</button>
+                    <button class="btn-wishlist-js single-page-wishlist" id="btn-single-wishlist"
+                        data-id="0">🤍</button>
                 </div>
 
                 <!-- Categoría del producto (Categoria.nombreCategoria) -->
@@ -183,7 +192,8 @@
                     </div>
 
                     <!-- comentario → Resena.comentario -->
-                    <textarea id="resena-comentario" placeholder="Escribe tu opinión sobre el producto..." required></textarea>
+                    <textarea id="resena-comentario" placeholder="Escribe tu opinión sobre el producto..."
+                        required></textarea>
 
                     <div style="margin-bottom: 10px;">
                         <input type="checkbox" id="resena-anonimo">
@@ -230,9 +240,9 @@
     <footer>
         <div class="container">
             <div class="footer-links">
-                <a href="#">Contáctanos</a> |
-                <a href="#">Términos y Condiciones</a> |
-                <a href="#">Política de Privacidad</a>
+                <a href="quienes-somos.html">Contáctanos</a> |
+                <a href="terminos.html">Términos y Condiciones</a> |
+                <a href="privacidad.html">Política de Privacidad</a>
             </div>
             <p>&copy; 2026 VaperMCF. Todos los derechos reservados.</p>
         </div>
@@ -241,4 +251,5 @@
     <script type="module" src="js/main.js"></script>
     <script type="module" src="js/product.js"></script>
 </body>
+
 </html>

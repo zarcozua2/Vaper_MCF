@@ -79,9 +79,7 @@
                             <a href="perfil.html?tab=seguridad" style="text-decoration:none; color:#333;">Seguridad</a>
                             <hr style="border:0; border-top:1px solid #ddd; margin:5px 0;">
                             <a href="perfil.html?tab=pedidos" style="text-decoration:none; color:#333;">Mis Pedidos</a>
-                            <a href="perfil.html?tab=wishlist" id="wishlist-trigger-menu"
-                                style="text-decoration:none; color:#333;"
-                                onclick="document.getElementById('wishlist-trigger').click(); document.getElementById('close-profile').click(); return false;">Lista
+                            <a href="perfil.html?tab=wishlist" style="text-decoration:none; color:#333;">Lista
                                 de Deseados</a>
                             <hr style="border:0; border-top:1px solid #ddd; margin:5px 0;">
                             <a href="#" id="btn-header-logout"
@@ -105,13 +103,6 @@
     <nav id="secondary-nav" class="secondary-nav">
         <div class="nav-left">
             <button id="hamburger-trigger" class="hamburger-btn">☰</button>
-            <ul class="nav-categories">
-                <li><a href="#" data-cat="Vapers Desechables">Vapers Desechables</a></li>
-                <li><a href="#" data-cat="Líquidos">Líquidos</a></li>
-                <li><a href="#" data-cat="Resistencias">Resistencias</a></li>
-                <li><a href="#" data-cat="Kits">Kits</a></li>
-                <li><a href="#" data-cat="Accesorios">Accesorios</a></li>
-            </ul>
         </div>
         <div id="sticky-cart-summary" class="sticky-cart" style="display:none;">
             <span>🛒 Llevas <span id="sticky-cart-count">0</span> productos</span>
@@ -137,8 +128,7 @@
     <!-- ===== CAROUSEL ===== -->
     <section class="home-carousel" id="home-carousel">
         <div class="carousel-container" id="carousel-track">
-            <img class="carousel-slide active"
-                src="https://via.placeholder.com/1200x350/2c3e50/ffffff?text=Lo+mas+vendido+1" alt="Destacado 1">
+            <img class="carousel-slide active" src="img/instagram.png" alt="Destacado 1">
             <img class="carousel-slide" src="https://via.placeholder.com/1200x350/27ae60/ffffff?text=Lo+mas+vendido+2"
                 alt="Destacado 2">
             <img class="carousel-slide" src="https://via.placeholder.com/1200x350/3498db/ffffff?text=Lo+mas+vendido+3"
@@ -181,7 +171,8 @@
                 <input type="password" id="login-pass" placeholder="••••••••" autocomplete="new-password">
 
                 <div style="text-align: right; margin-bottom: 15px;">
-                    <a href="#" id="link-olvido-pass" style="font-size: 0.9em; color: #3498db; text-decoration: none;">¿Olvidaste tu contraseña?</a>
+                    <a href="#" id="link-olvido-pass"
+                        style="font-size: 0.9em; color: #3498db; text-decoration: none;">¿Olvidaste tu contraseña?</a>
                 </div>
 
                 <p class="form-error" id="login-error"></p>
@@ -191,39 +182,47 @@
             <!-- Formulario Olvido Contraseña 1: Solicitar Email -->
             <div class="modal-form" id="tab-olvido-email">
                 <h3 style="margin-bottom: 15px; color: #333;">Recuperar Contraseña</h3>
-                <p style="margin-bottom: 15px; font-size: 0.9em; color: #555;">Introduce tu correo electrónico para enviarte un código de recuperación.</p>
+                <p style="margin-bottom: 15px; font-size: 0.9em; color: #555;">Introduce tu correo electrónico para
+                    enviarte un código de recuperación.</p>
                 <label for="olvido-email">Correo Electrónico</label>
                 <input type="email" id="olvido-email" placeholder="alumno@dam.es" autocomplete="off">
 
                 <p class="form-error" id="olvido-error"></p>
                 <button class="btn-modal-submit" id="btn-olvido-solicitar">Enviar Código</button>
-                <button class="btn-modal-submit" id="btn-olvido-cancelar" style="background:#ccc; margin-top:10px;">Cancelar</button>
+                <button class="btn-modal-submit" id="btn-olvido-cancelar"
+                    style="background:#ccc; margin-top:10px;">Cancelar</button>
             </div>
 
             <!-- Formulario Olvido Contraseña 2: Verificar Código -->
             <div class="modal-form" id="tab-olvido-codigo">
                 <h3 style="margin-bottom: 15px; color: #333;">Introduce el Código</h3>
-                <p style="margin-bottom: 15px; font-size: 0.9em; color: #555;">Te hemos enviado un código de 6 dígitos a tu correo.</p>
+                <p style="margin-bottom: 15px; font-size: 0.9em; color: #555;">Te hemos enviado un código de 6 dígitos a
+                    tu correo.</p>
                 <label for="olvido-codigo">Código de Verificación</label>
-                <input type="text" id="olvido-codigo" placeholder="Código de 6 dígitos" style="letter-spacing: 2px; text-align: center;" autocomplete="one-time-code">
+                <input type="text" id="olvido-codigo" placeholder="Código de 6 dígitos"
+                    style="letter-spacing: 2px; text-align: center;" autocomplete="one-time-code">
 
                 <p class="form-error" id="olvido-codigo-error"></p>
                 <button class="btn-modal-submit" id="btn-olvido-verificar">Verificar Código</button>
-                <button class="btn-modal-submit" id="btn-olvido-codigo-cancelar" style="background:#ccc; margin-top:10px;">Cancelar</button>
+                <button class="btn-modal-submit" id="btn-olvido-codigo-cancelar"
+                    style="background:#ccc; margin-top:10px;">Cancelar</button>
             </div>
 
             <!-- Formulario Olvido Contraseña 3: Nueva Contraseña -->
             <div class="modal-form" id="tab-olvido-reset">
                 <h3 style="margin-bottom: 15px; color: #333;">Nueva Contraseña</h3>
                 <label for="olvido-pass-nueva">Nueva Contraseña</label>
-                <input type="password" id="olvido-pass-nueva" placeholder="Mínimo 6 caracteres" autocomplete="new-password">
+                <input type="password" id="olvido-pass-nueva" placeholder="Mínimo 6 caracteres"
+                    autocomplete="new-password">
 
                 <label for="olvido-pass-confirm">Confirmar Contraseña</label>
-                <input type="password" id="olvido-pass-confirm" placeholder="Confirma la contraseña" autocomplete="new-password">
+                <input type="password" id="olvido-pass-confirm" placeholder="Confirma la contraseña"
+                    autocomplete="new-password">
 
                 <p class="form-error" id="olvido-reset-error"></p>
                 <button class="btn-modal-submit" id="btn-olvido-reset">Guardar Contraseña</button>
-                <button class="btn-modal-submit" id="btn-olvido-reset-cancelar" style="background:#ccc; margin-top:10px;">Cancelar</button>
+                <button class="btn-modal-submit" id="btn-olvido-reset-cancelar"
+                    style="background:#ccc; margin-top:10px;">Cancelar</button>
             </div>
 
             <!-- Formulario Registro -->
@@ -249,7 +248,7 @@
     <footer>
         <div class="container">
             <div class="footer-links">
-                <a href="quienes-somos.html">Contáctanos</a> |
+                <a href="quienes-somos.html">¿Quienes somos?</a> |
                 <a href="terminos.html">Términos y Condiciones</a> |
                 <a href="privacidad.html">Política de Privacidad</a>
             </div>

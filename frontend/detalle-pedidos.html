@@ -1,28 +1,100 @@
 <!DOCTYPE html>
 <html lang="es">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Detalle del Pedido | VaperMCF</title>
     <link rel="stylesheet" href="css/cuenta.css">
     <style>
-        .invoice-box { background: white; padding: 40px; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); margin-top: 20px; }
-        .invoice-header { display: flex; justify-content: space-between; border-bottom: 2px solid #ecf0f1; padding-bottom: 20px; margin-bottom: 20px; flex-wrap: wrap; gap: 20px;}
-        .buyer-details { background: #f8f9fa; padding: 15px; border-radius: 5px; border: 1px solid #e1e8ed; margin-bottom: 30px; }
-        .buyer-details h3 { margin-top: 0; color: #2c3e50; font-size: 1.1rem; border-bottom: 1px solid #ddd; padding-bottom: 5px;}
-        .buyer-details p { margin: 5px 0; color: #555; font-size: 0.95rem; }
-        
-        .invoice-table { width: 100%; border-collapse: collapse; margin-bottom: 30px; }
-        .invoice-table th, .invoice-table td { border-bottom: 1px solid #eee; padding: 12px; text-align: left; }
-        .invoice-table th { background: #2c3e50; color: white; }
-        .invoice-table td { color: #444; }
-        .text-right { text-align: right !important; }
-        .text-center { text-align: center !important; }
-        
-        .invoice-total { text-align: right; font-size: 1.2rem; background: #f8f9fa; padding: 15px; border-radius: 5px; border: 1px solid #e1e8ed; }
-        .invoice-total span { color: #e74c3c; font-weight: bold; font-size: 1.5rem; margin-left: 10px;}
+        .invoice-box {
+            background: white;
+            padding: 40px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            margin-top: 20px;
+        }
+
+        .invoice-header {
+            display: flex;
+            justify-content: space-between;
+            border-bottom: 2px solid #ecf0f1;
+            padding-bottom: 20px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .buyer-details {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 5px;
+            border: 1px solid #e1e8ed;
+            margin-bottom: 30px;
+        }
+
+        .buyer-details h3 {
+            margin-top: 0;
+            color: #2c3e50;
+            font-size: 1.1rem;
+            border-bottom: 1px solid #ddd;
+            padding-bottom: 5px;
+        }
+
+        .buyer-details p {
+            margin: 5px 0;
+            color: #555;
+            font-size: 0.95rem;
+        }
+
+        .invoice-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 30px;
+        }
+
+        .invoice-table th,
+        .invoice-table td {
+            border-bottom: 1px solid #eee;
+            padding: 12px;
+            text-align: left;
+        }
+
+        .invoice-table th {
+            background: #2c3e50;
+            color: white;
+        }
+
+        .invoice-table td {
+            color: #444;
+        }
+
+        .text-right {
+            text-align: right !important;
+        }
+
+        .text-center {
+            text-align: center !important;
+        }
+
+        .invoice-total {
+            text-align: right;
+            font-size: 1.2rem;
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 5px;
+            border: 1px solid #e1e8ed;
+        }
+
+        .invoice-total span {
+            color: #e74c3c;
+            font-weight: bold;
+            font-size: 1.5rem;
+            margin-left: 10px;
+        }
     </style>
 </head>
+
 <body class="bg-alt">
     <header>
         <div class="header-top" style="justify-content: center;">
@@ -33,18 +105,23 @@
     </header>
 
     <main class="container" style="max-width: 900px;">
-        <a href="pedidos.html" class="back-catalog-link" style="color: #3498db; text-decoration: none; font-weight: bold;">← Volver a Mis Pedidos</a>
-        
+        <a href="perfil.html?tab=pedidos" class="back-catalog-link"
+            style="color: #3498db; text-decoration: none; font-weight: bold;">← Volver a Mis Pedidos</a>
+
         <div id="invoice-content">
-            </div>
+        </div>
     </main>
 
     <footer style="margin-top: 40px;">
         <div class="container text-center">
+            <a href="quienes-somos.html">Contáctanos</a> |
+            <a href="terminos.html">Términos y Condiciones</a> |
+            <a href="privacidad.html">Política de Privacidad</a>
             <p>&copy; 2026 VaperMCF. Todos los derechos reservados.</p>
         </div>
     </footer>
 
     <script type="module" src="js/detalle-pedidos.js"></script>
 </body>
+
 </html>

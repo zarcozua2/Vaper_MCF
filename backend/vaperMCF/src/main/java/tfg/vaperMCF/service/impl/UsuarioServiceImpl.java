@@ -130,12 +130,13 @@ public class UsuarioServiceImpl implements UsuarioService {
     public UsuarioResponseDto login(UsuarioRequestDto request) {
         Usuario usuario = usuarioRepository.findByEmail(request.getEmail())
                 .orElseThrow(() -> new AppExceptions.ResourceNotFoundException(
-                        "No existe una cuenta con ese correo electrónico"));
+                        "Credenciales no validas"));
 
         // Comprobar si está bloqueado
         if (usuario.getTiempoBloqueo() != null) {
             if (LocalDateTime.now().isBefore(usuario.getTiempoBloqueo())) {
-                throw new AppExceptions.UnauthorizedException("Cuenta bloqueada temporalmente. Inténtalo de nuevo en 30 segundos.");
+                throw new AppExceptions.UnauthorizedException(
+                        "Cuenta bloqueada temporalmente. Inténtalo de nuevo en 30 segundos.");
             } else {
                 // El tiempo de bloqueo ya expiró, reseteamos
                 usuario.setTiempoBloqueo(null);
@@ -158,11 +159,13 @@ public class UsuarioServiceImpl implements UsuarioService {
                 usuario.setTiempoBloqueo(LocalDateTime.now().plusSeconds(30));
                 usuario.setIntentosFallidos(0);
                 usuarioRepository.save(usuario);
-                throw new AppExceptions.UnauthorizedException("Cuenta bloqueada por demasiados intentos. Espera 30 segundos.");
+                throw new AppExceptions.UnauthorizedException(
+                        "Cuenta bloqueada por demasiados intentos. Espera 30 segundos.");
             }
 
             usuarioRepository.save(usuario);
-            throw new AppExceptions.UnauthorizedException("La contraseña es incorrecta (" + (3 - fallos) + " intentos restantes).");
+            throw new AppExceptions.UnauthorizedException(
+                    "Credenciales no validas (" + (3 - fallos) + " intentos restantes).");
         }
 
         // Si login correcto, resetear
@@ -246,10 +249,12 @@ public class UsuarioServiceImpl implements UsuarioService {
 
     @Override
     public boolean verificarCodigoRecuperacion(String email, String codigo) {
-        if (email == null || codigo == null) return false;
+        if (email == null || codigo == null)
+            return false;
         Usuario usuario = usuarioRepository.findByEmail(email).orElse(null);
-        if (usuario == null) return false;
-        
+        if (usuario == null)
+            return false;
+
         return codigo.equals(usuario.getCodigoBorrado());
     }
 
@@ -259,20 +264,20 @@ public class UsuarioServiceImpl implements UsuarioService {
             throw new AppExceptions.BadRequestException("Datos incorrectos");
         }
         if (nuevaContrasenia.length() < 6) {
-             throw new AppExceptions.BadRequestException("La contraseña debe tener al menos 6 caracteres");
+            throw new AppExceptions.BadRequestException("La contraseña debe tener al menos 6 caracteres");
         }
         Usuario usuario = usuarioRepository.findByEmail(email)
                 .orElseThrow(() -> new AppExceptions.BadRequestException("Usuario no encontrado"));
-                
+
         if (!codigo.equals(usuario.getCodigoBorrado())) {
             throw new AppExceptions.BadRequestException("Código incorrecto o expirado");
         }
-        
+
         usuario.setContrasenia(passwordEncoder.encode(nuevaContrasenia));
-        usuario.setCodigoBorrado(null); 
+        usuario.setCodigoBorrado(null);
         usuario.setIntentosFallidos(0);
         usuario.setTiempoBloqueo(null);
-        
+
         usuarioRepository.save(usuario);
     }
 }

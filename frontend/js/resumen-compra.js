@@ -206,7 +206,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 msgEl.textContent = 'Por favor, introduce un código.';
                 msgEl.style.color = '#e74c3c';
             } else if (code.toUpperCase() === 'VAPER10') {
-                msgEl.textContent = 'Cupón simulado correctamente (10% Dto).';
+                msgEl.textContent = 'válido (10% Dto).';
                 msgEl.style.color = '#27ae60';
             } else {
                 msgEl.textContent = 'Cupón no válido.';

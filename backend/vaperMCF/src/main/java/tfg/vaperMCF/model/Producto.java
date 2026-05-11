@@ -26,8 +26,7 @@ public class Producto {
 
     @Column(nullable = false)
     private BigDecimal precio;
-
-    //REVISAR COMO QUEREMOS METER LAS IMAGENES
+	
     @Column(name = "image_url")
     private String imageUrl;
 

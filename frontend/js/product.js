@@ -30,7 +30,7 @@ function initPaginaProducto() {
 
     const btnAdd = document.getElementById('btn-single-add');
     const btnWishlist = document.getElementById('btn-single-wishlist');
-    
+
     let currentQty = 1;
     const qtyVal = document.getElementById('qty-val');
     const btnMinus = document.getElementById('btn-qty-minus');
@@ -61,10 +61,10 @@ function initPaginaProducto() {
             setTimeout(() => btnAdd.classList.remove('jump'), 300);
         };
     }
-    
+
     if (btnWishlist) {
         if (!getUsuarioActual()) {
-             btnWishlist.style.display = 'none';
+            btnWishlist.style.display = 'none';
         } else {
             btnWishlist.dataset.id = productoGuardado.idProducto;
             btnWishlist.textContent = wishlist.some(i => i.idProducto === productoGuardado.idProducto) ? '❤️' : '🤍';
@@ -88,7 +88,6 @@ if (formResena) {
 
         const usuarioActual = getUsuarioActual();
         if (!usuarioActual) {
-            alert("Debes iniciar sesión para publicar una reseña");
             const modalLogin = document.getElementById('modal-login');
             if (modalLogin) modalLogin.classList.add('active');
             return;
@@ -110,30 +109,30 @@ if (formResena) {
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(resenaReq)
         })
-        .then(async res => {
-            if (!res.ok) {
-                const text = await res.text();
-                let errorMsg = 'Error al publicar reseña';
-                try {
-                    const errorObj = JSON.parse(text);
-                    if (errorObj.message) errorMsg = errorObj.message;
-                } catch (e) {
-                    // Si no es JSON, mostrar algo genérico
-                    if (res.status === 400 || res.status === 403) errorMsg = 'El usuario debe comprar el producto para dejar una reseña';
+            .then(async res => {
+                if (!res.ok) {
+                    const text = await res.text();
+                    let errorMsg = 'Error al publicar reseña';
+                    try {
+                        const errorObj = JSON.parse(text);
+                        if (errorObj.message) errorMsg = errorObj.message;
+                    } catch (e) {
+                        // Si no es JSON, mostrar algo genérico
+                        if (res.status === 400 || res.status === 403) errorMsg = 'El usuario debe comprar el producto para dejar una reseña';
+                    }
+                    throw new Error(errorMsg);
                 }
-                throw new Error(errorMsg);
-            }
-            return res.json();
-        })
-        .then(nuevaResena => {
-            const commentsList = document.getElementById('comments-list');
-            if (commentsList) {
-                const estrellasTexto = '★'.repeat(nuevaResena.calificacion) + '☆'.repeat(5 - nuevaResena.calificacion);
-                const fechaFormat = new Date(nuevaResena.fecha).toLocaleDateString('es-ES');
+                return res.json();
+            })
+            .then(nuevaResena => {
+                const commentsList = document.getElementById('comments-list');
+                if (commentsList) {
+                    const estrellasTexto = '★'.repeat(nuevaResena.calificacion) + '☆'.repeat(5 - nuevaResena.calificacion);
+                    const fechaFormat = new Date(nuevaResena.fecha).toLocaleDateString('es-ES');
 
-                const nuevoCard = document.createElement('div');
-                nuevoCard.className = 'comment-card';
-                nuevoCard.innerHTML = `
+                    const nuevoCard = document.createElement('div');
+                    nuevoCard.className = 'comment-card';
+                    nuevoCard.innerHTML = `
                     <div class="comment-header">
                         <strong>${nuevaResena.nombreUsuario}</strong>
                         <span class="stars">${estrellasTexto}</span>
@@ -141,13 +140,13 @@ if (formResena) {
                     <p>${nuevaResena.comentario}</p>
                     <span class="comment-date">${fechaFormat}</span>
                 `;
-                commentsList.insertBefore(nuevoCard, commentsList.firstChild);
-            }
-            formResena.reset();
-        })
-        .catch(error => {
-            alert(error.message);
-        });
+                    commentsList.insertBefore(nuevoCard, commentsList.firstChild);
+                }
+                formResena.reset();
+            })
+            .catch(error => {
+                alert(error.message);
+            });
     });
 }
 
