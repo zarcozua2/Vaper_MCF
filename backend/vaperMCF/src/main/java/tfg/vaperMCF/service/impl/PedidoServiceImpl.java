@@ -169,12 +169,21 @@ public class PedidoServiceImpl implements PedidoService {
                 desc.setTipo("FIJO");
                 desc.setValor(0.0);
                 desc = descuentoRepository.save(desc);
-            }
-            entity.setDescuento(desc);
         }
+        entity.setDescuento(desc);
+    }
 
-        entity = pedidoRepository.save(entity);
-        return pedidoMapper.toResponse(entity);
+    // Simulate Payment
+    entity.setEstadoPago("PAGADO");
+    tfg.vaperMCF.model.Pago pago = new tfg.vaperMCF.model.Pago();
+    pago.setPedido(entity);
+    pago.setMetodoPago("TARJETA");
+    pago.setEstado("COMPLETADO");
+    pago.setIdTransaccionExterna("SIM_PAGO_" + System.currentTimeMillis());
+    entity.getPagos().add(pago);
+
+    entity = pedidoRepository.save(entity);
+    return pedidoMapper.toResponse(entity);
     }
 
     @Override
@@ -183,6 +192,24 @@ public class PedidoServiceImpl implements PedidoService {
                 .orElseThrow(() -> new AppExceptions.ResourceNotFoundException("Pedido no encontrado"));
         // TODO: Actualizacion manual requerida
         return pedidoMapper.toResponse(existing);
+    }
+
+    @Override
+    public PedidoDto avanzarEstadoEnvio(Long id) {
+        Pedido entity = pedidoRepository.findById(id)
+                .orElseThrow(() -> new AppExceptions.ResourceNotFoundException("Pedido no encontrado"));
+        
+        String estado = entity.getEstadoEnvio();
+        if (estado == null || estado.equals("PENDIENTE")) {
+            entity.setEstadoEnvio("PROCESANDO");
+        } else if (estado.equals("PROCESANDO")) {
+            entity.setEstadoEnvio("ENVIADO");
+        } else if (estado.equals("ENVIADO")) {
+            entity.setEstadoEnvio("ENTREGADO");
+        }
+        
+        entity = pedidoRepository.save(entity);
+        return pedidoMapper.toResponse(entity);
     }
 
     @Override

@@ -157,6 +157,27 @@ document.addEventListener('DOMContentLoaded', async () => {
             });
         }
 
+        // --- Seguimiento de Envío ---
+        if (pedido.estadoEnvio !== 'ENTREGADO') {
+            const timerId = setInterval(async () => {
+                try {
+                    const updateResp = await fetchWithAuth(`${API_BASE}/pedidos/${idPedido}/avanzar-estado-envio`, {
+                        method: 'PUT'
+                    });
+                    if (updateResp.ok) {
+                        const updatedPedido = await updateResp.json();
+                        if (updatedPedido.estadoEnvio === 'ENTREGADO') {
+                            clearInterval(timerId);
+                        }
+                        // Refresh the page to show new state
+                        window.location.reload();
+                    }
+                } catch(e) {
+                    console.error('Error actualizando estado de envío', e);
+                }
+            }, 10000);
+        }
+
     } catch (err) {
         console.error(err);
         container.innerHTML = `<p class="form-error">Error: ${err.message}</p>`;

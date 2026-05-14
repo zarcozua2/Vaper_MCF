@@ -10,14 +10,35 @@
 
 <body class="bg-alt">
 
-    <!-- ===== HEADER SIMPLIFICADO (solo logo) ===== -->
+    <!-- ===== HEADER CON CARRITO ===== -->
     <header>
         <div class="header-top">
             <a href="index.html" class="logo-link">
                 <img src="img/logo.png" alt="Logo VaperMCF" class="logo">
                 <span class="logo-text">VaperMCF</span>
             </a>
+            <div class="header-actions" style="margin-left: auto; display: flex; align-items: center;">
+                <!-- Carrito -->
+                <div class="action-item">
+                    <span class="action-link" id="cart-trigger">
+                        🛒 <span class="badge" id="cart-badge">0</span>
+                    </span>
+                    <div class="wishlist-dropdown" id="cart-menu">
+                        <div class="wishlist-header">
+                            <h4>Mi Carrito</h4>
+                            <span id="close-cart" style="cursor:pointer">✖</span>
+                        </div>
+                        <div id="cart-items-list"></div>
+                        <div class="cart-total">
+                            <strong>Total: <span id="cart-total-price">0,00</span>€</strong>
+                        </div>
+                        <button class="btn-primary" id="btn-checkout"
+                            style="width:100%; margin-top:10px; padding:10px;">Tramitar Pedido</button>
+                    </div>
+                </div>
+            </div>
         </div>
+        <div id="overlay-js" class="overlay"></div>
     </header>
 
     <!-- ===== PERFIL DEL USUARIO ===== -->

@@ -62,6 +62,11 @@ public class PedidoController {
         return ResponseEntity.ok(pedidoService.updatePedido(id, request));
     }
 
+    @PutMapping("/{id}/avanzar-estado-envio")
+    public ResponseEntity<PedidoDto> avanzarEstadoEnvio(@PathVariable Long id) {
+        return ResponseEntity.ok(pedidoService.avanzarEstadoEnvio(id));
+    }
+
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deletePedido(@PathVariable Long id) {
         pedidoService.deletePedido(id);

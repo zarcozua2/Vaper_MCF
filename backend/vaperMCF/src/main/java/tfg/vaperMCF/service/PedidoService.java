@@ -10,5 +10,6 @@ public interface PedidoService {
     List<PedidoDto> getAllPedidos();
     PedidoDto createPedido(PedidoRequestDto request);
     PedidoDto updatePedido(Long id, PedidoRequestDto request);
+    PedidoDto avanzarEstadoEnvio(Long id);
     void deletePedido(Long id);
 }
