@@ -37,7 +37,19 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Calcular Total
     let total = checkoutData.precioTotal || 0;
-    document.getElementById('resumen-total').textContent = total.toLocaleString('es-ES') + '€';
+    
+    if (checkoutData.precioOriginal && checkoutData.precioOriginal > total) {
+        document.getElementById('resumen-total').innerHTML = `<span style="text-decoration: line-through; color: #7f8c8d; font-size: 0.8em; margin-right: 10px;">${checkoutData.precioOriginal.toLocaleString('es-ES')}€</span> ${total.toLocaleString('es-ES')}€`;
+        const msgEl = document.getElementById('coupon-message');
+        if (msgEl) {
+            msgEl.textContent = `Cupón ${checkoutData.cupon} aplicado (-10%).`;
+            msgEl.style.color = '#27ae60';
+        }
+        const codeInput = document.getElementById('coupon-code');
+        if (codeInput) codeInput.value = checkoutData.cupon;
+    } else {
+        document.getElementById('resumen-total').textContent = total.toLocaleString('es-ES') + '€';
+    }
 
     // Rellenar labels iniciales
     document.getElementById('lbl-nombre').textContent = checkoutData.nombreReceptor || '';
@@ -207,7 +219,16 @@ document.addEventListener('DOMContentLoaded', () => {
                 msgEl.textContent = 'Por favor, introduce un código.';
                 msgEl.style.color = '#e74c3c';
             } else if (code.toUpperCase() === 'VAPER10') {
-                msgEl.textContent = 'válido (10% Dto).';
+                if (checkoutData.cupon !== 'VAPER10') {
+                    checkoutData.precioOriginal = total;
+                    total = total * 0.9;
+                    checkoutData.precioTotal = total;
+                    checkoutData.cupon = 'VAPER10';
+                    sessionStorage.setItem('vapermcf_checkout_data', JSON.stringify(checkoutData));
+                    
+                    document.getElementById('resumen-total').innerHTML = `<span style="text-decoration: line-through; color: #7f8c8d; font-size: 0.8em; margin-right: 10px;">${checkoutData.precioOriginal.toLocaleString('es-ES')}€</span> ${total.toLocaleString('es-ES')}€`;
+                }
+                msgEl.textContent = 'Cupón válido (10% Dto) aplicado al total.';
                 msgEl.style.color = '#27ae60';
             } else {
                 msgEl.textContent = 'Cupón no válido.';
@@ -279,6 +300,15 @@ document.addEventListener('DOMContentLoaded', () => {
                     } catch(err) {
                         console.error("No se pudo añadir detalle producto:", item.nombre);
                     }
+                }
+                
+                // Enviar Resumen por Email
+                try {
+                    await fetchWithAuth(`${API_BASE}/pedidos/${pedidoFinal.idPedido}/enviar-resumen`, {
+                        method: 'POST'
+                    });
+                } catch(err) {
+                    console.error("Error al enviar el resumen por correo:", err);
                 }
 
                 // Limpiar carrito

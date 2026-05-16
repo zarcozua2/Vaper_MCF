@@ -15,6 +15,7 @@ import tfg.vaperMCF.repository.DireccionRepository;
 import tfg.vaperMCF.repository.DescuentoRepository;
 import tfg.vaperMCF.repository.PedidoRepository;
 import tfg.vaperMCF.service.PedidoService;
+import tfg.vaperMCF.service.EmailService;
 
 import java.util.List;
 import java.util.stream.Collectors;
@@ -36,6 +37,9 @@ public class PedidoServiceImpl implements PedidoService {
 
     @Autowired
     private DescuentoRepository descuentoRepository;
+
+    @Autowired
+    private EmailService emailService;
 
     @Override
     public PedidoDto getPedidoById(Long id) {
@@ -218,5 +222,20 @@ public class PedidoServiceImpl implements PedidoService {
             throw new AppExceptions.ResourceNotFoundException("Pedido no encontrado");
         }
         pedidoRepository.deleteById(id);
+    }
+
+    @Override
+    public void enviarResumenPorEmail(Long idPedido) {
+        Pedido entity = pedidoRepository.findById(idPedido)
+                .orElseThrow(() -> new AppExceptions.ResourceNotFoundException("Pedido no encontrado para enviar email"));
+        
+        String emailDestino = entity.getUsuario() != null ? entity.getUsuario().getEmail() : null;
+        if (emailDestino == null || emailDestino.trim().isEmpty()) {
+            System.err.println("No se pudo enviar el resumen: el pedido " + idPedido + " no tiene email asociado.");
+            return;
+        }
+        
+        PedidoDto dto = pedidoMapper.toResponse(entity);
+        emailService.enviarResumenPedido(emailDestino, dto);
     }
 }

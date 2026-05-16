@@ -110,6 +110,70 @@ function ocultarError(elementId) {
     }
 }
 
+// --- Control local de bloqueos de login ---
+let intervaloBloqueo = null;
+
+function verificarBloqueoLocal() {
+    const bloqueo = JSON.parse(localStorage.getItem('vapermcf_login_bloqueo'));
+    if (bloqueo && bloqueo.hasta) {
+        const restante = Math.ceil((bloqueo.hasta - Date.now()) / 1000);
+        if (restante > 0) {
+            iniciarContadorBloqueo(restante);
+            return true;
+        } else {
+            localStorage.removeItem('vapermcf_login_bloqueo');
+        }
+    }
+    return false;
+}
+
+function registrarFalloLogin(mensajeBackend) {
+    let bloqueo = JSON.parse(localStorage.getItem('vapermcf_login_bloqueo')) || { intentos: 0, hasta: null };
+    bloqueo.intentos += 1;
+    
+    if (mensajeBackend.toLowerCase().includes('bloqueada') || bloqueo.intentos >= 3) {
+        bloqueo.hasta = Date.now() + 30000;
+        localStorage.setItem('vapermcf_login_bloqueo', JSON.stringify(bloqueo));
+        iniciarContadorBloqueo(30);
+    } else {
+        localStorage.setItem('vapermcf_login_bloqueo', JSON.stringify(bloqueo));
+        mostrarError('login-error', `${mensajeBackend} (${3 - bloqueo.intentos} intentos restantes)`);
+    }
+}
+
+function iniciarContadorBloqueo(segundosRestantes) {
+    const btnLoginSubmit = document.getElementById('btn-login-submit');
+    if (!btnLoginSubmit) return;
+    
+    btnLoginSubmit.disabled = true;
+    if (intervaloBloqueo) clearInterval(intervaloBloqueo);
+    
+    let rest = segundosRestantes;
+    btnLoginSubmit.textContent = `Bloqueado (${rest}s)`;
+    mostrarError('login-error', `Demasiados intentos. Espera ${rest} segundos.`);
+    
+    intervaloBloqueo = setInterval(() => {
+        rest--;
+        if (rest > 0) {
+            btnLoginSubmit.textContent = `Bloqueado (${rest}s)`;
+            mostrarError('login-error', `Demasiados intentos. Espera ${rest} segundos.`);
+        } else {
+            clearInterval(intervaloBloqueo);
+            btnLoginSubmit.disabled = false;
+            btnLoginSubmit.textContent = 'Iniciar Sesión';
+            ocultarError('login-error');
+            
+            const bloqueo = JSON.parse(localStorage.getItem('vapermcf_login_bloqueo'));
+            if (bloqueo) {
+                bloqueo.hasta = null;
+                bloqueo.intentos = 0;
+                localStorage.setItem('vapermcf_login_bloqueo', JSON.stringify(bloqueo));
+            }
+        }
+    }, 1000);
+}
+// ------------------------------------------
+
 export function initAuth() {
     // Check initial session state to toggle header buttons
     actualizarHeaderSesion();
@@ -137,6 +201,8 @@ export function initAuth() {
         document.querySelectorAll('.modal-tab').forEach(t => t.classList.remove('active'));
         const firstTab = document.querySelector('.modal-tab[data-tab="tab-login"]');
         if (firstTab) firstTab.classList.add('active');
+        
+        verificarBloqueoLocal();
     }
 
     if (btnAbrirLogin) {
@@ -185,6 +251,8 @@ export function initAuth() {
     const btnLoginSubmit = document.getElementById('btn-login-submit');
     if (btnLoginSubmit) {
         btnLoginSubmit.addEventListener('click', async () => {
+            if (verificarBloqueoLocal()) return;
+            
             ocultarError('login-error');
 
             const email = document.getElementById('login-email')?.value.trim();
@@ -212,19 +280,23 @@ export function initAuth() {
                     // El backend devuelve un UsuarioResponseDto con token
                     const usuario = await res.json();
                     guardarUsuario(usuario);
+                    localStorage.removeItem('vapermcf_login_bloqueo'); // Resetear intentos al tener éxito
                     if (modalLogin) modalLogin.classList.remove('active');
                     actualizarHeaderSesion();
                     cargarWishlist();
                 } else {
                     const err = await res.json();
-                    mostrarError('login-error', err.mensaje || 'Error al iniciar sesión');
+                    registrarFalloLogin(err.mensaje || 'Error al iniciar sesión');
                 }
             } catch (e) {
-                mostrarError('login-error', 'No se puede conectar con el servidor.');
+                registrarFalloLogin('No se puede conectar con el servidor.');
                 console.error('[VaperMCF] Error en login:', e);
             } finally {
-                btnLoginSubmit.textContent = textoOriginal;
-                btnLoginSubmit.disabled = false;
+                const bloqueo = JSON.parse(localStorage.getItem('vapermcf_login_bloqueo'));
+                if (!bloqueo || !bloqueo.hasta) {
+                    btnLoginSubmit.textContent = 'Iniciar Sesión';
+                    btnLoginSubmit.disabled = false;
+                }
             }
         });
     }

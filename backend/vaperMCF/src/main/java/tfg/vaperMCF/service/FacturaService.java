@@ -110,7 +110,21 @@ public class FacturaService {
             document.add(table);
 
             // 4. SECCIÓN DE TOTALES
+            BigDecimal sumaSubtotales = BigDecimal.ZERO;
+            if (pedido.getDetalles() != null) {
+                for (DetallePedidoDto item : pedido.getDetalles()) {
+                    if (item.getSubtotal() != null) {
+                        sumaSubtotales = sumaSubtotales.add(item.getSubtotal());
+                    }
+                }
+            }
+
             BigDecimal totalConIva = (pedido.getPrecioTotal() != null) ? pedido.getPrecioTotal() : BigDecimal.ZERO;
+            BigDecimal descuento = sumaSubtotales.subtract(totalConIva);
+            if (descuento.compareTo(BigDecimal.ZERO) < 0) {
+                descuento = BigDecimal.ZERO;
+            }
+
             BigDecimal baseImponible = totalConIva.divide(BigDecimal.valueOf(1.21), 2, RoundingMode.HALF_UP);
             BigDecimal cuotaIva = totalConIva.subtract(baseImponible);
 
@@ -119,13 +133,21 @@ public class FacturaService {
             totalTable.setHorizontalAlignment(Element.ALIGN_RIGHT);
             totalTable.setSpacingBefore(20);
 
+            totalTable.addCell(createSimpleCell("Suma de Productos:", normalFont));
+            totalTable.addCell(createRightCell(String.format("%.2f €", sumaSubtotales), normalFont));
+
+            if (descuento.compareTo(new BigDecimal("0.01")) > 0) {
+                totalTable.addCell(createSimpleCell("Descuento Aplicado:", normalFont));
+                totalTable.addCell(createRightCell(String.format("-%.2f €", descuento), normalFont));
+            }
+
             totalTable.addCell(createSimpleCell("Base Imponible:", normalFont));
             totalTable.addCell(createRightCell(String.format("%.2f €", baseImponible), normalFont));
 
             totalTable.addCell(createSimpleCell("IVA (21%):", normalFont));
             totalTable.addCell(createRightCell(String.format("%.2f €", cuotaIva), normalFont));
 
-            PdfPCell totalLabel = createSimpleCell("TOTAL:", totalFont);
+            PdfPCell totalLabel = createSimpleCell("TOTAL A PAGAR:", totalFont);
             totalLabel.setBackgroundColor(BaseColor.LIGHT_GRAY);
             totalTable.addCell(totalLabel);
 

@@ -93,8 +93,10 @@ document.addEventListener('DOMContentLoaded', async () => {
                 msgEl.textContent = 'Por favor, introduce un código.';
                 msgEl.style.color = '#e74c3c';
             } else if (code.toUpperCase() === 'VAPER10') {
-                msgEl.textContent = 'Cupón simulado correctamente (10% Dto).';
+                msgEl.textContent = 'Cupón válido (10% Dto). Se reflejará en el total.';
                 msgEl.style.color = '#27ae60';
+                const checkoutForm = document.getElementById('form-checkout') || document.getElementById('checkout-form');
+                if (checkoutForm) checkoutForm.dataset.cupon = 'VAPER10';
             } else {
                 msgEl.textContent = 'Cupón no válido.';
                 msgEl.style.color = '#e74c3c';
@@ -183,8 +185,14 @@ document.addEventListener('DOMContentLoaded', async () => {
                 codigoPostalFacturacion: cpFact,
                 paisFacturacion: 'España',
                 
-                guardarTarjeta: document.getElementById('chk-guardar-tarjeta')?.checked || false
+                guardarTarjeta: document.getElementById('chk-guardar-tarjeta')?.checked || false,
+                cupon: checkoutForm.dataset.cupon || null
             };
+            
+            if (dto.cupon === 'VAPER10') {
+                dto.precioOriginal = dto.precioTotal;
+                dto.precioTotal = dto.precioTotal * 0.9;
+            }
 
             // Guardamos en sesión y vamos a resumen-compra
             sessionStorage.setItem('vapermcf_checkout_data', JSON.stringify(dto));

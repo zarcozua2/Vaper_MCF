@@ -62,6 +62,12 @@ public class PedidoController {
         return ResponseEntity.ok(pedidoService.updatePedido(id, request));
     }
 
+    @PostMapping("/{id}/enviar-resumen")
+    public ResponseEntity<Void> enviarResumen(@PathVariable Long id) {
+        pedidoService.enviarResumenPorEmail(id);
+        return ResponseEntity.ok().build();
+    }
+
     @PutMapping("/{id}/avanzar-estado-envio")
     public ResponseEntity<PedidoDto> avanzarEstadoEnvio(@PathVariable Long id) {
         return ResponseEntity.ok(pedidoService.avanzarEstadoEnvio(id));

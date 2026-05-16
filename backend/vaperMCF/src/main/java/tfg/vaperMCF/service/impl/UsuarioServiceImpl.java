@@ -127,6 +127,7 @@ public class UsuarioServiceImpl implements UsuarioService {
     }
 
     @Override
+    @Transactional(noRollbackFor = AppExceptions.UnauthorizedException.class)
     public UsuarioResponseDto login(UsuarioRequestDto request) {
         Usuario usuario = usuarioRepository.findByEmail(request.getEmail())
                 .orElseThrow(() -> new AppExceptions.ResourceNotFoundException(

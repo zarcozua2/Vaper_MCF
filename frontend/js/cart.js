@@ -1,3 +1,5 @@
+import { mostrarMensaje } from './ui.js';
+
 export let cart = JSON.parse(localStorage.getItem('vapermcf_cart')) || [];
 
 export function guardarCarrito() {
@@ -5,18 +7,30 @@ export function guardarCarrito() {
 }
 
 export function addToCart(producto, cantidad = 1) {
-    if (!producto || producto.stock === 0) return;
+    if (!producto || producto.stock === 0) {
+        mostrarMensaje('El producto no está disponible o no tiene stock.', 'error');
+        return;
+    }
 
     const existente = cart.find(i => i.idProducto === producto.idProducto);
     if (existente) {
+        if (existente.cantidad + cantidad > producto.stock) {
+            mostrarMensaje(`No puedes añadir más de ${producto.stock} unidades de este producto.`, 'error');
+            return;
+        }
         existente.cantidad += cantidad;
     } else {
+        if (cantidad > producto.stock) {
+            mostrarMensaje(`No puedes añadir más de ${producto.stock} unidades de este producto.`, 'error');
+            return;
+        }
         cart.push({ ...producto, cantidad });
     }
 
     guardarCarrito();
     actualizarCarritoUI();
     animarIconoCarrito();
+    mostrarMensaje('Producto añadido al carrito.', 'success');
 }
 
 export function actualizarCarritoUI() {
@@ -64,6 +78,12 @@ export function actualizarCarritoUI() {
             const amt = parseInt(btn.dataset.amt);
             const item = cart.find(i => i.idProducto === id);
             if (!item) return;
+
+            if (amt > 0 && item.cantidad + amt > item.stock) {
+                mostrarMensaje(`No puedes añadir más de ${item.stock} unidades de este producto.`, 'error');
+                return;
+            }
+
             item.cantidad += amt;
             if (item.cantidad <= 0) cart = cart.filter(i => i.idProducto !== id);
             guardarCarrito();
