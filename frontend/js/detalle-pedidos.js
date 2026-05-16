@@ -1,5 +1,6 @@
 import { getUsuarioActual, fetchWithAuth } from './auth.js';
 import { API_BASE } from './config.js';
+import { mostrarMensaje } from './ui.js';
 
 document.addEventListener('DOMContentLoaded', async () => {
     const usuario = getUsuarioActual();
@@ -104,9 +105,9 @@ document.addEventListener('DOMContentLoaded', async () => {
                         <td class="text-right">${d.precioUnitarioFijo?.toLocaleString('es-ES')}€</td>
                         <td class="text-right">${subtotal.toLocaleString('es-ES')}€</td>
                         <td class="text-center">
-                        <button class="btn-primary" style="font-size: 0.8rem; padding: 5px 10px; margin-right: 5px; background: #e67e22;" onclick="alert('Funcionalidad de devolución en desarrollo')">Devolución</button>
-                        <button class="btn-primary" style="font-size: 0.8rem; padding: 5px 10px; background: #9b59b6;" onclick="alert('Funcionalidad de garantía en desarrollo')">Garantía</button>
-                    </td>
+                            <a href="mailto:vapermcf@gmail.com"><button class="btn-primary" style="font-size: 0.8rem; padding: 5px 10px; margin-right: 5px; background: #e67e22;">Devolución</button></a>
+                            <a href="mailto:vapermcf@gmail.com"><button class="btn-primary" style="font-size: 0.8rem; padding: 5px 10px; background: #9b59b6;">Garantía</button></a>
+                        </td>
                 </tr>
             `;
             });
@@ -146,10 +147,10 @@ document.addEventListener('DOMContentLoaded', async () => {
                         a.remove();
                         URL.revokeObjectURL(blobUrl);
                     } else {
-                        alert('Error al descargar la factura.');
+                        mostrarMensaje('Error al descargar la factura.', 'error');
                     }
                 } catch (error) {
-                    alert('Error conectando al servidor.');
+                    mostrarMensaje('Error conectando al servidor.', 'error');
                 } finally {
                     btnFactura.textContent = prevTxt;
                     btnFactura.disabled = false;
@@ -172,7 +173,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                         // Refresh the page to show new state
                         window.location.reload();
                     }
-                } catch(e) {
+                } catch (e) {
                     console.error('Error actualizando estado de envío', e);
                 }
             }, 10000);

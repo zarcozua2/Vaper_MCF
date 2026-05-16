@@ -1,5 +1,6 @@
 import { fetchWithAuth } from '../auth.js';
 import { API_BASE } from '../config.js';
+import { mostrarMensaje } from '../ui.js';
 
 let todosLosPedidos = [];
 let pedidosFiltrados = [];
@@ -45,7 +46,7 @@ function crearHtmlPedido(pedido) {
                 <p style="color: ${pedido.estadoPago === 'PAGADO' ? 'green' : 'orange'}; font-weight:bold;">Pago: ${pedido.estadoPago || 'PENDIENTE'}</p>
             </div>
             <div style="display: flex; gap: 10px; flex-wrap:wrap;">
-                <a href="detalle-pedidos.html?id=${pedido.idPedido}" class="btn-primary" style="text-decoration:none; background-color: #34495e;">Ver Detalle</a>
+                <a href="detalle-pedidos.html?id=${pedido.idPedido}" class="btn-primary" style="font-weight:bold; text-decoration:none; color:white; text-align:center; background-color: #34495e;">Ver Detalle</a>
                 <button class="btn-primary btn-descargar-factura" data-id="${pedido.idPedido}" style="text-decoration:none;">📄 Descargar Factura PDF</button>
             </div>
         </div>
@@ -77,11 +78,11 @@ function asignarEventosFacturas() {
                     a.remove();
                     URL.revokeObjectURL(blobUrl);
                 } else {
-                    alert('Error al descargar la factura: ' + (await resp.text()));
+                    mostrarMensaje('Error al descargar la factura: ' + (await resp.text()), 'error');
                 }
             } catch (error) {
                 console.error('[Factura] Error descargando factura:', error);
-                alert('No se pudo conectar con el servidor.');
+                mostrarMensaje('No se pudo conectar con el servidor.', 'error');
             } finally {
                 btn.textContent = textoOriginal;
                 btn.disabled = false;

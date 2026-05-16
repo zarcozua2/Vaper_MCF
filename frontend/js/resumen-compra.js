@@ -1,6 +1,7 @@
 import { API_BASE } from './config.js';
 import { cart, guardarCarrito } from './cart.js';
 import { fetchWithAuth } from './auth.js';
+import { mostrarMensaje } from './ui.js';
 
 let checkoutData = JSON.parse(sessionStorage.getItem('vapermcf_checkout_data'));
 
@@ -69,7 +70,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const guardarFuturo = document.getElementById('chk-guardar-tarjeta').checked;
             
             if (!nuevaTarjeta || nuevaTarjeta.trim() === '' || !caducidad || !cvv) {
-                alert('Introduce correctamente todos los datos de la tarjeta.');
+                mostrarMensaje('Introduce correctamente todos los datos de la tarjeta.', 'error');
                 return;
             }
             
@@ -97,7 +98,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const nuevoTel = document.getElementById('input-telefono-nuevo').value;
             
             if (!nuevoNombre || !nuevoDni || !nuevoTel) {
-                alert('Por favor, rellena todos los datos personales.');
+                mostrarMensaje('Por favor, rellena todos los datos personales.', 'error');
                 return;
             }
             
@@ -147,7 +148,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const isMismaFact = document.getElementById('chk-misma-facturacion').checked;
             
             if (!dirCalle || !dirCp || !dirCity) {
-                alert('Introduce todos los campos de la dirección de envío.');
+                mostrarMensaje('Introduce todos los campos de la dirección de envío.', 'error');
                 return;
             }
             
@@ -169,7 +170,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 const factCp = document.getElementById('input-fact-cp').value;
                 const factCity = document.getElementById('input-fact-ciudad').value;
                 if (!factCalle || !factCp || !factCity) {
-                    alert('Introduce la dirección de facturación.');
+                    mostrarMensaje('Introduce la dirección de facturación.', 'error');
                     return;
                 }
                 checkoutData.direccionCompletaFacturacion = factCalle;

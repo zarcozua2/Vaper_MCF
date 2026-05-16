@@ -2,6 +2,7 @@ import { addToCart } from './cart.js';
 import { toggleWishlist, wishlist } from './wishlist.js';
 import { getUsuarioActual, fetchWithAuth } from './auth.js';
 import { API_BASE } from './config.js';
+import { mostrarMensaje } from './ui.js';
 
 // ─── Helpers ────────────────────────────────────────────────────────────────
 
@@ -243,7 +244,7 @@ if (formResena) {
                     '<p style="color:#27ae60; font-weight:bold;">✔ Tu reseña ha sido publicada. ¡Gracias!</p>';
             })
             .catch(error => {
-                alert(error.message);
+                mostrarMensaje(error.message, 'error');
             })
             .finally(() => {
                 if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = 'Publicar reseña'; }

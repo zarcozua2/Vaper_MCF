@@ -198,3 +198,43 @@ footer {
         display: none;
     }
 }
+
+/* ---- Toast Notifications ---- */
+.toast-message {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    padding: 15px 25px;
+    border-radius: 8px;
+    color: #fff;
+    font-weight: 500;
+    font-size: 1rem;
+    z-index: 9999;
+    opacity: 0;
+    transform: translateY(20px);
+    transition: opacity 0.3s ease, transform 0.3s ease;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.toast-message.show {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.toast-error {
+    background-color: #e74c3c;
+    border-left: 5px solid #c0392b;
+}
+
+.toast-success {
+    background-color: #2ecc71;
+    border-left: 5px solid #27ae60;
+}
+
+.toast-info {
+    background-color: #3498db;
+    border-left: 5px solid #2980b9;
+}

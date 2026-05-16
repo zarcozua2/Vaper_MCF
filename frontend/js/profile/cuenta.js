@@ -1,5 +1,6 @@
 import { fetchWithAuth, getUsuarioActual, cerrarSesion } from '../auth.js';
 import { API_BASE } from '../config.js';
+import { mostrarMensaje } from '../ui.js';
 
 export function initCuenta() {
     const btnDeleteAccount = document.getElementById('btn-delete-account');
@@ -40,11 +41,11 @@ export function initCuenta() {
                         if (inputDeleteCode) inputDeleteCode.value = '';
                     }
                 } else {
-                    alert('Error al solicitar el código de borrado.');
+                    mostrarMensaje('Error al solicitar el código de borrado.', 'error');
                 }
             } catch (e) {
                 console.error(e);
-                alert('Error de red al solicitar el código.');
+                mostrarMensaje('Error de red al solicitar el código.', 'error');
             } finally {
                 btnModalConfirmarDelete.disabled = false;
                 btnModalConfirmarDelete.textContent = "Sí, quiero eliminarla";
@@ -62,7 +63,7 @@ export function initCuenta() {
         btnModalVerificarDelete.addEventListener('click', async () => {
             const code = inputDeleteCode?.value?.trim();
             if (!code) {
-                alert('Por favor, introduce el código.');
+                mostrarMensaje('Por favor, introduce el código.', 'error');
                 return;
             }
 
@@ -72,20 +73,22 @@ export function initCuenta() {
                 const currentUserId = getUsuarioActual().idUsuario;
                 const resp = await fetchWithAuth(`${API_BASE}/usuarios/${currentUserId}?codigo=${code}`, { method: 'DELETE' });
                 if (resp.ok || resp.status === 204) {
-                    alert('Tu cuenta ha sido eliminada con éxito.');
-                    cerrarSesion();
-                    window.location.href = 'index.html';
+                    mostrarMensaje('Tu cuenta ha sido eliminada con éxito.', 'success');
+                    setTimeout(() => {
+                        cerrarSesion();
+                        window.location.href = 'index.html';
+                    }, 1500);
                 } else {
                     let errText = await resp.text();
                     try {
                         const errObj = JSON.parse(errText);
                         errText = errObj.message || errText;
                     } catch(e) {}
-                    alert('Error al borrar la cuenta: ' + errText);
+                    mostrarMensaje('Error al borrar la cuenta: ' + errText, 'error');
                 }
             } catch (e) {
                 console.error(e);
-                alert('Error de red al verificar el código.');
+                mostrarMensaje('Error de red al verificar el código.', 'error');
             } finally {
                 btnModalVerificarDelete.disabled = false;
                 btnModalVerificarDelete.textContent = "Confirmar Borrado";

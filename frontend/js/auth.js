@@ -1,5 +1,5 @@
 import { API_BASE } from './config.js';
-import { actualizarHeaderSesion } from './ui.js';
+import { actualizarHeaderSesion, mostrarMensaje } from './ui.js';
 import { limpiarWishlist, cargarWishlist } from './wishlist.js';
 
 export function getUsuarioActual() {
@@ -429,7 +429,7 @@ export function initAuth() {
                 });
 
                 if (res.ok) {
-                    alert('Contraseña actualizada correctamente. Ya puedes iniciar sesión.');
+                    mostrarMensaje('Contraseña actualizada correctamente. Ya puedes iniciar sesión.', 'success');
                     showForm(formLogin);
                 } else {
                     let errorMessage = 'Error al restablecer la contraseña.';

@@ -1,5 +1,6 @@
 import { fetchWithAuth, getUsuarioActual } from '../auth.js';
 import { API_BASE } from '../config.js';
+import { mostrarMensaje } from '../ui.js';
 
 export function renderPerfil(u) {
     const inputNombre = document.getElementById('user-nombre');
@@ -48,7 +49,7 @@ export function initPerfil(reloadCallback) {
     btnEditPerfil.addEventListener('click', async () => {
         if (modoPerfilEdicion) {
             const nombre = document.getElementById('user-nombre')?.value?.trim();
-            if (!nombre) { alert('El nombre no puede estar vacío.'); return; }
+            if (!nombre) { mostrarMensaje('El nombre no puede estar vacío.', 'error'); return; }
             try {
                 const currentUserId = getUsuarioActual().idUsuario;
                 const resp = await fetchWithAuth(`${API_BASE}/usuarios/${currentUserId}`, {
@@ -57,9 +58,9 @@ export function initPerfil(reloadCallback) {
                     body: JSON.stringify({ nombre })
                 });
                 if (resp.ok) {
-                    alert('Nombre actualizado correctamente.');
+                    mostrarMensaje('Nombre actualizado correctamente.', 'success');
                 } else {
-                    alert('Error al actualizar el nombre.');
+                    mostrarMensaje('Error al actualizar el nombre.', 'error');
                 }
             } catch (e) { console.error(e); }
         }

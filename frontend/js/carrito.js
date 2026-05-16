@@ -1,5 +1,6 @@
 import { cart, guardarCarrito, actualizarCarritoUI } from './cart.js';
 import { getUsuarioActual, initAuth, fetchWithAuth } from './auth.js';
+import { mostrarMensaje } from './ui.js';
 import { API_BASE } from './config.js';
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -98,7 +99,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (btnTramitar) {
         btnTramitar.addEventListener('click', async () => {
             if (cart.length === 0) {
-                alert('Añade algún producto para tramitar el pedido.');
+                mostrarMensaje('Añade algún producto para tramitar el pedido.', 'info');
                 return;
             }
 

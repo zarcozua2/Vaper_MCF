@@ -123,3 +123,28 @@ export function configurarStickyCart() {
         window.scrollTo({ top: 0, behavior: 'smooth' });
     });
 }
+
+// Muestra un mensaje (toast) en la pantalla
+export function mostrarMensaje(mensaje, tipo = 'error') {
+    const toast = document.createElement('div');
+    toast.className = `toast-message toast-${tipo}`;
+    
+    // Icono dependiendo del tipo
+    let icono = '';
+    if (tipo === 'success') icono = '✓';
+    else if (tipo === 'error') icono = '⚠';
+    else icono = 'ℹ';
+    
+    toast.innerHTML = `<span>${icono}</span> <span>${mensaje}</span>`;
+    
+    document.body.appendChild(toast);
+    
+    // Animate in
+    setTimeout(() => toast.classList.add('show'), 10);
+    
+    // Remove after 3 seconds
+    setTimeout(() => {
+        toast.classList.remove('show');
+        setTimeout(() => toast.remove(), 300); // Wait for transition
+    }, 3000);
+}

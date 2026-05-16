@@ -1,5 +1,6 @@
 import { fetchWithAuth, getUsuarioActual } from '../auth.js';
 import { API_BASE } from '../config.js';
+import { mostrarMensaje } from '../ui.js';
 
 export function renderPago(u) {
     const pagoTarjeta = document.getElementById('pago-tarjeta');
@@ -50,7 +51,7 @@ export function initPago(reloadCallback) {
     btnEditPago.addEventListener('click', async () => {
         if (modoPagoEdicion) {
             const tarjeta = pagoTarjetaInput?.value?.replace(/\s+/g, '');
-            if (!tarjeta) { alert('Introduce el número de tarjeta.'); return; }
+            if (!tarjeta) { mostrarMensaje('Introduce el número de tarjeta.', 'error'); return; }
             try {
                 const currentUserId = getUsuarioActual().idUsuario;
                 const resp = await fetchWithAuth(`${API_BASE}/usuarios/${currentUserId}`, {
@@ -59,12 +60,12 @@ export function initPago(reloadCallback) {
                     body: JSON.stringify({ tarjetaCredito: tarjeta })
                 });
                 if (resp.ok) {
-                    alert('Tarjeta actualizada.');
+                    mostrarMensaje('Tarjeta actualizada.', 'success');
                     if (pagoTarjetaInput && tarjeta.length >= 4) {
                         pagoTarjetaInput.dataset.real = tarjeta;
                     }
                 } else {
-                    alert('Error al actualizar la tarjeta.');
+                    mostrarMensaje('Error al actualizar la tarjeta.', 'error');
                 }
             } catch (e) { console.error(e); }
         }

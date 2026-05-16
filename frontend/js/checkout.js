@@ -1,6 +1,7 @@
 import { API_BASE } from './config.js';
 import { getUsuarioActual, fetchWithAuth, refrescarUsuario } from './auth.js';
 import { cart, guardarCarrito, actualizarCarritoUI } from './cart.js';
+import { mostrarMensaje } from './ui.js';
 
 function mostrarErrorCheckout(msg) {
     const el = document.getElementById('checkout-error');
@@ -8,7 +9,7 @@ function mostrarErrorCheckout(msg) {
         el.textContent = msg;
         el.style.display = 'block';
     } else {
-        alert(msg);
+        mostrarMensaje(msg, 'error');
     }
 }
 
@@ -21,8 +22,8 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     let usuario = getUsuarioActual();
     if (!usuario) {
-        alert("Debes iniciar sesión para finalizar el pedido.");
-        window.location.href = 'index.html';
+        mostrarMensaje("Debes iniciar sesión para finalizar el pedido.", 'error');
+        setTimeout(() => window.location.href = 'index.html', 1500);
         return;
     }
 

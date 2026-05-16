@@ -1,3 +1,5 @@
+import { mostrarMensaje } from '../ui.js';
+
 export function renderDirecciones(u) {
     if (u.direcciones && u.direcciones.length > 0) {
         const envio = u.direcciones.find(d => d.tipo === 'ENVIO') || u.direcciones[0];
@@ -57,7 +59,7 @@ export function initDirecciones(reloadCallback) {
 
     btnEditDirecciones.addEventListener('click', async () => {
         if (modoDirEdicion) {
-            alert('Las direcciones requieren un endpoint de actualización independiente. Funcionalidad en desarrollo.');
+            mostrarMensaje('Las direcciones requieren un endpoint de actualización independiente. Funcionalidad en desarrollo.', 'info');
         }
 
         toggleEditDir(!modoDirEdicion);

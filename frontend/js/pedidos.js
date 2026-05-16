@@ -1,5 +1,6 @@
 import { getUsuarioActual, cerrarSesion, fetchWithAuth } from './auth.js';
 import { API_BASE } from './config.js';
+import { mostrarMensaje } from './ui.js';
 
 document.addEventListener('DOMContentLoaded', async () => {
     const usuario = getUsuarioActual();
@@ -81,11 +82,11 @@ document.addEventListener('DOMContentLoaded', async () => {
                         a.remove();
                         URL.revokeObjectURL(blobUrl);
                     } else {
-                        alert('Error al descargar la factura: ' + (await resp.text()));
+                        mostrarMensaje('Error al descargar la factura: ' + (await resp.text()), 'error');
                     }
                 } catch (error) {
                     console.error('[Factura] Error descargando factura:', error);
-                    alert('No se pudo conectar con el servidor.');
+                    mostrarMensaje('No se pudo conectar con el servidor.', 'error');
                 } finally {
                     btn.textContent = textoOriginal;
                     btn.disabled = false;

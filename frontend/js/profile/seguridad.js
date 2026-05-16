@@ -1,5 +1,6 @@
 import { fetchWithAuth, getUsuarioActual } from '../auth.js';
 import { API_BASE } from '../config.js';
+import { mostrarMensaje } from '../ui.js';
 
 export function renderSeguridad(u) {
     const secEmail = document.getElementById('sec-email');
@@ -65,7 +66,7 @@ export function initSeguridad(reloadCallback) {
             const passConfirmar = document.getElementById('sec-pass-confirmar')?.value;
 
             if (passNueva && passNueva !== passConfirmar) {
-                alert('Las contraseñas nuevas no coinciden.');
+                mostrarMensaje('Las contraseñas nuevas no coinciden.', 'error');
                 return;
             }
 
@@ -94,9 +95,11 @@ export function initSeguridad(reloadCallback) {
                 });
                 const msg = document.getElementById('seguridad-msg');
                 if (resp.ok) {
-                    if (msg) { msg.textContent = '✅ Datos guardados correctamente.'; msg.style.display = 'block'; msg.style.color = 'green'; }
+                    mostrarMensaje('Datos de seguridad guardados correctamente.', 'success');
+                    if (msg) msg.style.display = 'none';
                 } else {
-                    if (msg) { msg.textContent = '❌ Error al guardar.'; msg.style.display = 'block'; msg.style.color = 'red'; }
+                    mostrarMensaje('Error al guardar los datos de seguridad.', 'error');
+                    if (msg) msg.style.display = 'none';
                 }
             } catch (e) { console.error(e); }
         }

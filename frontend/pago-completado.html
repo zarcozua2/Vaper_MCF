@@ -52,11 +52,12 @@
     <script type="module">
         import { API_BASE } from './js/config.js';
         import { fetchWithAuth } from './js/auth.js';
+        import { mostrarMensaje } from './js/ui.js';
 
         document.getElementById('btn-descargar-factura').addEventListener('click', async () => {
             const pedidoId = sessionStorage.getItem("last_pedido_id");
             if (!pedidoId) {
-                alert("No se encontró ningún pedido reciente.");
+                mostrarMensaje("No se encontró ningún pedido reciente.", 'error');
                 return;
             }
 
@@ -69,7 +70,7 @@
 
                 if (!res.ok) {
                     const msg = await res.text().catch(() => res.statusText);
-                    alert(`Error al generar la factura: ${msg}`);
+                    mostrarMensaje(`Error al generar la factura: ${msg}`, 'error');
                     return;
                 }
 
@@ -84,7 +85,7 @@
                 URL.revokeObjectURL(url);
             } catch (err) {
                 console.error('Error descargando factura:', err);
-                alert('No se pudo descargar la factura. Inténtalo de nuevo.');
+                mostrarMensaje('No se pudo descargar la factura. Inténtalo de nuevo.', 'error');
             } finally {
                 btn.disabled = false;
                 btn.textContent = 'Descargar Factura (PDF)';
