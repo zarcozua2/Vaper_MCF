@@ -108,6 +108,7 @@ export function initSeguridad(reloadCallback) {
                 if (resp.ok) {
                     mostrarMensaje('Datos de seguridad guardados correctamente.', 'success');
                     if (msg) msg.style.display = 'none';
+                    reloadCallback();
                 } else {
                     mostrarMensaje('Error al guardar los datos de seguridad.', 'error');
                     if (msg) msg.style.display = 'none';

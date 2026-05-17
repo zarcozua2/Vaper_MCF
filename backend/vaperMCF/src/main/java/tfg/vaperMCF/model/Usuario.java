@@ -50,6 +50,9 @@ public class Usuario {
     @Column(name = "tiempo_bloqueo")
     private LocalDateTime tiempoBloqueo;
 
+    @Column(name = "avatar", columnDefinition = "TEXT")
+    private String avatar;
+
     @OneToOne(mappedBy = "usuario", cascade = CascadeType.ALL, fetch = FetchType.LAZY, orphanRemoval = true)
     private Carrito carrito;
 
@@ -218,6 +221,14 @@ public class Usuario {
 
     public void setResenas(List<Resena> resenas) {
         this.resenas = resenas;
+    }
+
+    public String getAvatar() {
+        return avatar;
+    }
+
+    public void setAvatar(String avatar) {
+        this.avatar = avatar;
     }
 
     @Override

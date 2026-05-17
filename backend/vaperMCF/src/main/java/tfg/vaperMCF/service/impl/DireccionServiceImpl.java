@@ -8,6 +8,8 @@ import tfg.vaperMCF.exception.AppExceptions;
 import tfg.vaperMCF.mapper.DireccionMapper;
 import tfg.vaperMCF.model.Direccion;
 import tfg.vaperMCF.repository.DireccionRepository;
+import tfg.vaperMCF.repository.UsuarioRepository;
+import tfg.vaperMCF.model.Usuario;
 import tfg.vaperMCF.service.DireccionService;
 
 import java.util.List;
@@ -18,6 +20,9 @@ public class DireccionServiceImpl implements DireccionService {
 
     @Autowired
     private DireccionRepository direccionRepository;
+    
+    @Autowired
+    private UsuarioRepository usuarioRepository;
     
     @Autowired
     private DireccionMapper direccionMapper;
@@ -39,19 +44,30 @@ public class DireccionServiceImpl implements DireccionService {
 
     @Override
     public DireccionDto createDireccion(DireccionRequestDto request) {
+        if (request.getIdUsuario() == null) {
+            throw new AppExceptions.BadRequestException("El ID del usuario es obligatorio");
+        }
+        Usuario usuario = usuarioRepository.findById(request.getIdUsuario())
+                .orElseThrow(() -> new AppExceptions.ResourceNotFoundException("Usuario no encontrado"));
         
         Direccion entity = direccionMapper.toEntity(request);
+        entity.setUsuario(usuario);
         entity = direccionRepository.save(entity);
         return direccionMapper.toResponse(entity);
-        
     }
 
     @Override
     public DireccionDto updateDireccion(Long id, DireccionRequestDto request) {
         Direccion existing = direccionRepository.findById(id)
-                .orElseThrow(() -> new AppExceptions.ResourceNotFoundException("Direccion no encontrado"));
-        // TODO: Actualizacion manual requerida
-        return direccionMapper.toResponse(existing);
+                .orElseThrow(() -> new AppExceptions.ResourceNotFoundException("Direccion no encontrada"));
+        
+        if (request.getCalle() != null) existing.setCalle(request.getCalle());
+        if (request.getCiudad() != null) existing.setCiudad(request.getCiudad());
+        if (request.getCodigoPostal() != null) existing.setCodigoPostal(request.getCodigoPostal());
+        if (request.getPais() != null) existing.setPais(request.getPais());
+        if (request.getTipo() != null) existing.setTipo(request.getTipo());
+        
+        return direccionMapper.toResponse(direccionRepository.save(existing));
     }
 
     @Override

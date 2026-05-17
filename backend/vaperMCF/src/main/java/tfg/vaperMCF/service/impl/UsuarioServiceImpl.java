@@ -68,6 +68,9 @@ public class UsuarioServiceImpl implements UsuarioService {
         if (request.getNombre() != null && !request.getNombre().isBlank()) {
             existing.setNombre(request.getNombre());
         }
+        if (request.getNombreReal() != null) {
+            existing.setNombreReal(request.getNombreReal());
+        }
         if (request.getApellidos() != null) {
             existing.setApellidos(request.getApellidos());
         }
@@ -78,13 +81,16 @@ public class UsuarioServiceImpl implements UsuarioService {
             existing.setEmail(request.getEmail());
         }
         if (request.getContrasenia() != null && !request.getContrasenia().isBlank()) {
-            existing.setContrasenia(request.getContrasenia());
+            existing.setContrasenia(passwordEncoder.encode(request.getContrasenia()));
         }
         if (request.getTarjetaCredito() != null) {
             existing.setTarjetaCredito(request.getTarjetaCredito());
         }
         if (request.getTelefono() != null) {
             existing.setTelefono(request.getTelefono());
+        }
+        if (request.getAvatar() != null) {
+            existing.setAvatar(request.getAvatar());
         }
         return usuarioMapper.toResponse(usuarioRepository.save(existing));
     }

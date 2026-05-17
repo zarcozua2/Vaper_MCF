@@ -17,6 +17,7 @@ public class UsuarioResponseDto {
     private String dni;
     private String tarjetaCredito;
     private String telefono;
+    private String avatar;
     private LocalDateTime fechaCreacion;
     private String token; // JWT token
     

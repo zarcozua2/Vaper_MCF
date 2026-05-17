@@ -110,6 +110,7 @@ export function initPago(reloadCallback) {
                     if (pagoTarjetaInput && tarjeta.length >= 4) {
                         pagoTarjetaInput.dataset.real = tarjeta;
                     }
+                    reloadCallback();
                 } else {
                     mostrarMensaje('Error al actualizar la tarjeta.', 'error');
                 }

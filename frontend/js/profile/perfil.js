@@ -5,8 +5,19 @@ import { mostrarMensaje } from '../ui.js';
 export function renderPerfil(u) {
     const inputNombre = document.getElementById('user-nombre');
     const inputFecha = document.getElementById('user-fecha-creacion');
+    const avatarPreview = document.getElementById('avatar-preview');
+
     if (inputNombre) inputNombre.value = u.nombre || '';
     if (inputFecha && u.fechaCreacion) inputFecha.value = new Date(u.fechaCreacion).toLocaleDateString('es-ES');
+    
+    if (avatarPreview && u.avatar) {
+        avatarPreview.style.backgroundImage = `url('${u.avatar}')`;
+        avatarPreview.style.backgroundSize = 'cover';
+        avatarPreview.textContent = '';
+    } else if (avatarPreview) {
+        avatarPreview.style.backgroundImage = '';
+        avatarPreview.textContent = '👤';
+    }
 }
 
 export function initPerfil(reloadCallback) {
@@ -15,6 +26,7 @@ export function initPerfil(reloadCallback) {
     if (!btnEditPerfil) return;
 
     let modoPerfilEdicion = false;
+    let avatarBase64 = null;
     const inputsPeril = document.querySelectorAll('#section-perfil input:not([type="file"]):not(.readonly-field)');
     const photoContainer = document.getElementById('photo-edit-container');
     const fileUpload = document.getElementById('file-upload');
@@ -50,15 +62,19 @@ export function initPerfil(reloadCallback) {
         if (modoPerfilEdicion) {
             const nombre = document.getElementById('user-nombre')?.value?.trim();
             if (!nombre) { mostrarMensaje('El nombre no puede estar vacío.', 'error'); return; }
+            const dto = { nombre };
+            if (avatarBase64) dto.avatar = avatarBase64;
+
             try {
                 const currentUserId = getUsuarioActual().idUsuario;
                 const resp = await fetchWithAuth(`${API_BASE}/usuarios/${currentUserId}`, {
                     method: 'PUT',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ nombre })
+                    body: JSON.stringify(dto)
                 });
                 if (resp.ok) {
-                    mostrarMensaje('Nombre actualizado correctamente.', 'success');
+                    mostrarMensaje('Perfil actualizado correctamente.', 'success');
+                    reloadCallback();
                 } else {
                     mostrarMensaje('Error al actualizar el nombre.', 'error');
                 }
@@ -72,7 +88,8 @@ export function initPerfil(reloadCallback) {
             if (e.target.files && e.target.files[0]) {
                 const reader = new FileReader();
                 reader.onload = (ev) => {
-                    avatarPreview.style.backgroundImage = `url('${ev.target.result}')`;
+                    avatarBase64 = ev.target.result;
+                    avatarPreview.style.backgroundImage = `url('${avatarBase64}')`;
                     avatarPreview.style.backgroundSize = 'cover';
                     avatarPreview.textContent = '';
                 };

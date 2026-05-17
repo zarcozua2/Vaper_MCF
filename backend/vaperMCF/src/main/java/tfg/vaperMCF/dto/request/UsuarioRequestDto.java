@@ -29,4 +29,6 @@ public class UsuarioRequestDto {
     private String tarjetaCredito;
 
     private String telefono;
+
+    private String avatar;
 }
