@@ -10,7 +10,7 @@
 
 <body>
 
-    <!-- ===== HEADER (igual que index, sin buscador) ===== -->
+
     <header>
         <div class="header-top">
 
@@ -21,7 +21,6 @@
 
             <div class="header-actions">
 
-                <!-- Lista de deseos -->
                 <div class="action-item" id="header-wishlist">
                     <span class="action-link" id="wishlist-trigger">
                         ❤️ <span class="badge" id="wishlist-badge">0</span>
@@ -35,7 +34,6 @@
                     </div>
                 </div>
 
-                <!-- Carrito -->
                 <div class="action-item">
                     <span class="action-link" id="cart-trigger">
                         🛒 <span class="badge" id="cart-badge">0</span>
@@ -54,7 +52,7 @@
                     </div>
                 </div>
 
-                <!-- Perfil / Login -->
+
                 <div class="action-item" id="header-perfil" style="display:none">
                     <span class="action-link profile-icon" id="profile-trigger">👤 Mi Perfil</span>
                     <div class="wishlist-dropdown" id="profile-menu">
@@ -89,48 +87,38 @@
         <div id="overlay-js" class="overlay"></div>
     </header>
 
-    <!-- ===== DETALLE DEL PRODUCTO ===== -->
+
     <main class="container">
         <a href="index.html" class="back-catalog-link">← Volver al Catálogo</a>
 
-        <!--
-            Los datos del producto se cargan desde localStorage por Script.js.
-            Campos alineados con el modelo Producto del backend:
-              - nombre, descripcion, precio, imageUrl, stock, categoria
-        -->
         <div class="product-detail">
 
-            <!-- Imagen del producto -->
+
             <div class="detail-img">
                 <img id="detail-img" src="img/descargar.jpg" alt="Imagen del producto">
             </div>
 
-            <!-- Información del producto -->
+
             <div class="detail-info">
 
                 <div class="header-inline">
                     <h1 id="detail-nombre">Cargando...</h1>
-                    <!-- Botón wishlist: el data-id se asigna por JS -->
                     <button class="btn-wishlist-js single-page-wishlist" id="btn-single-wishlist"
                         data-id="0">🤍</button>
                 </div>
 
-                <!-- Categoría del producto (Categoria.nombreCategoria) -->
                 <span class="detail-category" id="detail-categoria">—</span>
 
-                <!-- Valoración media (calculada a partir de las reseñas) -->
                 <div class="rating-summary-top">
                     <span class="stars" id="detail-estrellas">☆☆☆☆☆</span>
                     <span class="review-count" id="detail-review-count">Sin valoraciones</span>
                 </div>
 
-                <!-- Precio (Producto.precio) -->
                 <p class="big-price" id="detail-precio">—</p>
 
-                <!-- Descripción (Producto.descripcion) -->
                 <p class="desc" id="detail-descripcion">—</p>
 
-                <!-- Stock (Producto.stock) -->
+
                 <p class="detail-stock" id="detail-stock">—</p>
 
                 <div class="prod-qty">
@@ -139,30 +127,25 @@
                     <button class="btn-qty" id="btn-qty-plus">+</button>
                 </div>
 
-                <!-- Botón añadir al carrito: el data-id se asigna por JS -->
+
                 <button id="btn-single-add" class="btn-jump large" data-id="0">Añadir al Carrito</button>
             </div>
         </div>
 
-        <!-- ===== SECCIÓN DE RESEÑAS ===== -->
-        <!--
-            Alineado con el modelo Resena del backend:
-              - calificacion (1-5), comentario, fecha, usuario.nombre
-        -->
+
         <div class="reviews-section">
             <h3>Valoraciones y Reseñas</h3>
 
-            <!-- Lista de reseñas (se renderizan por JS desde localStorage/API) -->
+
             <div class="comments-list" id="comments-list">
-                <!-- Se renderizan por JS desde el API -->
+
             </div>
 
-            <!-- Formulario para añadir reseña -->
-            <!-- Se envía al endpoint POST /api/resenas cuando el backend esté listo -->
+
             <div class="add-comment-box">
                 <h4>Deja tu reseña</h4>
                 <form id="form-resena">
-                    <!-- calificacion → Resena.calificacion (1-5) -->
+
                     <div class="rating-select">
                         <label for="resena-calificacion">Tu valoración:</label>
                         <select id="resena-calificacion" required>
@@ -174,7 +157,7 @@
                         </select>
                     </div>
 
-                    <!-- comentario → Resena.comentario -->
+
                     <textarea id="resena-comentario" placeholder="Escribe tu opinión sobre el producto..."
                         required></textarea>
 
@@ -190,7 +173,7 @@
 
     </main>
 
-    <!-- ===== MODAL LOGIN / REGISTRO (igual que index.html) ===== -->
+
     <div class="modal-overlay" id="modal-login">
         <div class="modal-box">
             <button class="btn-modal-close" id="btn-cerrar-login">✕</button>
@@ -219,7 +202,7 @@
         </div>
     </div>
 
-    <!-- ===== FOOTER ===== -->
+
     <footer>
         <div class="container">
             <div class="footer-links">

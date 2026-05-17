@@ -20,6 +20,5 @@ public class DetallePedidoRequestDto {
     @Positive(message = "La cantidad debe ser mayor a 0")
     private Integer cantidad;
 
-    // Precio en el momento de la compra (si no viene, se usa el precio actual del producto)
     private BigDecimal precioUnitario;
 }

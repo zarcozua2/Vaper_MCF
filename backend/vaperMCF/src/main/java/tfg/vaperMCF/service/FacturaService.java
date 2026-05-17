@@ -29,13 +29,11 @@ public class FacturaService {
             PdfWriter.getInstance(document, out);
             document.open();
 
-            // Fuentes
             Font titleFont = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 22);
             Font headerFont = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 12);
             Font normalFont = FontFactory.getFont(FontFactory.HELVETICA, 10);
             Font totalFont = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 12);
 
-            // 1. LOGO CENTRADO
             try {
                 ClassPathResource res = new ClassPathResource("img/logo.png");
                 if (res.exists()) {
@@ -49,19 +47,16 @@ public class FacturaService {
                 System.out.println("Logo no encontrado, continuando sin él: " + e.getMessage());
             }
 
-            // 2. TÍTULO Y DATOS CABECERA (Empresa)
             Paragraph titulo = new Paragraph("VaperMCF.S.L.", titleFont);
             titulo.setAlignment(Element.ALIGN_CENTER);
-            titulo.setSpacingAfter(2); // Espacio mínimo para que el CIF esté pegado
+            titulo.setSpacingAfter(2);
             document.add(titulo);
 
-            // CIF de la empresa
             Paragraph cifEmpresa = new Paragraph("CIF: B-12345678", normalFont);
             cifEmpresa.setAlignment(Element.ALIGN_CENTER);
-            cifEmpresa.setSpacingAfter(20); // Espacio de separación con la tabla de datos
+            cifEmpresa.setSpacingAfter(20);
             document.add(cifEmpresa);
 
-            // Tabla de información del cliente y pedido
             PdfPTable infoTable = new PdfPTable(2);
             infoTable.setWidthPercentage(100);
             infoTable.addCell(createSimpleCell(
@@ -77,7 +72,6 @@ public class FacturaService {
                     "Dirección: " + (pedido.getDireccionCompleta() != null ? pedido.getDireccionCompleta() : "N/A"),
                     normalFont));
 
-            // Formateo de fecha limpio
             DateTimeFormatter formatoFinal = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss");
             String fechaLimpia = (pedido.getFechaPedido() != null)
                     ? pedido.getFechaPedido().format(formatoFinal)
@@ -87,7 +81,6 @@ public class FacturaService {
             infoTable.setSpacingAfter(20);
             document.add(infoTable);
 
-            // 3. TABLA DE PRODUCTOS
             PdfPTable table = new PdfPTable(4);
             table.setWidthPercentage(100);
             table.setWidths(new float[] { 40, 15, 20, 25 });
@@ -109,7 +102,6 @@ public class FacturaService {
 
             document.add(table);
 
-            // 4. SECCIÓN DE TOTALES
             BigDecimal sumaSubtotales = BigDecimal.ZERO;
             if (pedido.getDetalles() != null) {
                 for (DetallePedidoDto item : pedido.getDetalles()) {

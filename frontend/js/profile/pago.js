@@ -30,7 +30,6 @@ export function initPago(reloadCallback) {
     const pagoCaducidadInput = document.getElementById('pago-caducidad');
     const pagoCvvInput = document.getElementById('pago-cvv');
 
-    // Auto-formato de caducidad
     if (pagoCaducidadInput) {
         pagoCaducidadInput.addEventListener('input', (e) => {
             let val = e.target.value.replace(/\D/g, '');

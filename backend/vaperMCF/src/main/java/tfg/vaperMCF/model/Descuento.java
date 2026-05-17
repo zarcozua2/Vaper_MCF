@@ -16,8 +16,6 @@ public class Descuento {
 
     @Column(name = "codigo", unique = true)
     private String codigo;
-    
-    //FIJO, PORCENTAJE
 
     @Column(name = "tipo")
     private String tipo;
@@ -30,7 +28,7 @@ public class Descuento {
 
     @Column(name = "uso_maximo")
     private Integer usoMaximo;
-    
+
     @OneToMany(mappedBy = "descuento")
     private List<Pedido> pedidos = new ArrayList<>();
 

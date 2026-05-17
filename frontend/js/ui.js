@@ -1,6 +1,5 @@
 import { getUsuarioActual } from './auth.js';
 
-// Muestra/oculta botones del header según si hay sesión activa
 export function actualizarHeaderSesion() {
     const usuario = getUsuarioActual();
     const divPerfil = document.getElementById('header-perfil');
@@ -20,11 +19,9 @@ export function actualizarHeaderSesion() {
     }
 }
 
-// Configura los dropdowns de header (carrito, wishlist, perfil) y el comportamiento del overlay
 export function configurarMenus() {
     const overlay = document.getElementById('overlay-js');
     
-    // Almacena todos los dropdowns posibles
     const allMenus = [
         document.getElementById('wishlist-menu'),
         document.getElementById('cart-menu'),
@@ -37,7 +34,6 @@ export function configurarMenus() {
         if (!trigger || !menu) return;
 
         const toggle = () => {
-            // Cierra cualquier otro menú abierto
             allMenus.forEach(m => {
                 if (m !== menu && m.classList.contains('active')) {
                     m.classList.remove('active');
@@ -68,7 +64,6 @@ export function configurarMenus() {
     if (hamburgerTrigger) hamburgerTrigger.addEventListener('click', toggleHamburger);
     if (closeHamburger) closeHamburger.addEventListener('click', toggleHamburger);
 
-    // Cierra todos los menús al hacer clic en el overlay
     if (overlay) {
         overlay.addEventListener('click', () => {
             allMenus.forEach(m => m.classList.remove('active'));
@@ -103,7 +98,6 @@ export function configurarCarousel() {
     if (nextBtn) nextBtn.addEventListener('click', () => goToSlide(currentSlide + 1));
     if (prevBtn) prevBtn.addEventListener('click', () => goToSlide(currentSlide - 1));
 
-    // Auto-slide every 5s
     setInterval(() => goToSlide(currentSlide + 1), 5000);
 }
 
@@ -124,12 +118,10 @@ export function configurarStickyCart() {
     });
 }
 
-// Muestra un mensaje (toast) en la pantalla
 export function mostrarMensaje(mensaje, tipo = 'error') {
     const toast = document.createElement('div');
     toast.className = `toast-message toast-${tipo}`;
     
-    // Icono dependiendo del tipo
     let icono = '';
     if (tipo === 'success') icono = '✓';
     else if (tipo === 'error') icono = '⚠';
@@ -139,10 +131,8 @@ export function mostrarMensaje(mensaje, tipo = 'error') {
     
     document.body.appendChild(toast);
     
-    // Animate in
     setTimeout(() => toast.classList.add('show'), 10);
     
-    // Remove after 3 seconds
     setTimeout(() => {
         toast.classList.remove('show');
         setTimeout(() => toast.remove(), 300); // Wait for transition
@@ -169,4 +159,18 @@ export function validarCaducidad(caducidad) {
     if (anio === currentYear && mes < currentMonth) return false;
     
     return true;
+}
+
+export function validarDNI(texto) {
+    if (!texto || !texto.match(/^[0-9]{8}[a-zA-Z]$/)) {
+        return false;
+    }
+    const numeros = texto.substring(0, 8);
+    const letraDNI = texto.charAt(8).toUpperCase();
+    
+    const letras = "TRWAGMYFPDXBNJZSQVHLCKE";
+    const numero = parseInt(numeros, 10);
+    const letraCorrecta = letras.charAt(numero % 23);
+    
+    return letraDNI === letraCorrecta;
 }

@@ -12,12 +12,10 @@ public class Resena {
     @Column(name = "id_resena")
     private Long idResena;
 
-    // Relación Muchos a Uno con Productos
     @ManyToOne
     @JoinColumn(name = "producto_id")
     private Producto producto;
 
-    // Relación Muchos a Uno con Usuarios
     @ManyToOne
     @JoinColumn(name = "usuario_id")
     private Usuario usuario;
@@ -105,7 +103,6 @@ public class Resena {
     public String toString() {
         return "Resenas{" +
                 "idResena=" + idResena +
-                // Imprimimos solo los IDs para evitar bucles infinitos en consola
                 ", producto=" + (producto != null ? producto.getIdProducto() : "null") +
                 ", usuario=" + (usuario != null ? usuario.getIdUsuario() : "null") +
                 ", calificacion=" + calificacion +

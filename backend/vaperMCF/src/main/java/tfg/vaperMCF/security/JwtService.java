@@ -22,7 +22,6 @@ public class JwtService {
     // queda asi por problemas de tiempo ademas de que es un servidor local
     private static final String SECRET_KEY = "404E635266556A586E3272357538782F413F4428472B4B6250645367566B5970";
 
-    // 24 horas de expiración
     private static final long JWT_EXPIRATION = 1000 * 60 * 60 * 24;
 
     public String extractUsername(String token) {

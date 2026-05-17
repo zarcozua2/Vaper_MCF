@@ -18,7 +18,7 @@ public class DescuentoServiceImpl implements DescuentoService {
 
     @Autowired
     private DescuentoRepository descuentoRepository;
-    
+
     @Autowired
     private DescuentoMapper descuentoMapper;
 
@@ -39,18 +39,17 @@ public class DescuentoServiceImpl implements DescuentoService {
 
     @Override
     public DescuentoDto createDescuento(DescuentoRequestDto request) {
-        
+
         Descuento entity = descuentoMapper.toEntity(request);
         entity = descuentoRepository.save(entity);
         return descuentoMapper.toResponse(entity);
-        
+
     }
 
     @Override
     public DescuentoDto updateDescuento(Long id, DescuentoRequestDto request) {
         Descuento existing = descuentoRepository.findById(id)
                 .orElseThrow(() -> new AppExceptions.ResourceNotFoundException("Descuento no encontrado"));
-        // TODO: Actualizacion manual requerida
         return descuentoMapper.toResponse(existing);
     }
 

@@ -8,8 +8,6 @@ import tfg.vaperMCF.service.ProductoService;
 
 import java.util.List;
 
-//TODO: Crear y revisar todos los controller.
-
 @RestController
 @RequestMapping("/api/productos")
 public class ProductoController {

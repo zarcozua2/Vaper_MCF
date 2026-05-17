@@ -3,7 +3,7 @@ package tfg.vaperMCF.dto.request;
 import jakarta.validation.constraints.NotBlank;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-//TODO: Revisar todos los dto request.
+
 @Data
 @NoArgsConstructor
 public class CategoriaRequestDto {

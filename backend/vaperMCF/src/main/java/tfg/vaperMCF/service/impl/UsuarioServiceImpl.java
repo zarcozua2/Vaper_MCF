@@ -17,6 +17,7 @@ import tfg.vaperMCF.security.CustomUserDetails;
 import tfg.vaperMCF.security.JwtService;
 import tfg.vaperMCF.service.UsuarioService;
 import tfg.vaperMCF.service.EmailService;
+import tfg.vaperMCF.util.ValidacionUtils;
 
 import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDateTime;
@@ -74,7 +75,10 @@ public class UsuarioServiceImpl implements UsuarioService {
         if (request.getApellidos() != null) {
             existing.setApellidos(request.getApellidos());
         }
-        if (request.getDni() != null) {
+        if (request.getDni() != null && !request.getDni().isBlank()) {
+            if (!ValidacionUtils.esDniValido(request.getDni())) {
+                throw new AppExceptions.BadRequestException("El DNI/NIE introducido no es válido");
+            }
             existing.setDni(request.getDni());
         }
         if (request.getEmail() != null && !request.getEmail().isBlank()) {
@@ -107,12 +111,10 @@ public class UsuarioServiceImpl implements UsuarioService {
         Usuario usuario = usuarioRepository.findById(id)
                 .orElseThrow(() -> new AppExceptions.ResourceNotFoundException("Usuario no encontrado"));
 
-        // Generate random 6-digit code
         String code = String.format("%06d", new java.util.Random().nextInt(999999));
         usuario.setCodigoBorrado(code);
         usuarioRepository.save(usuario);
 
-        // Send email
         String asunto = "Código de confirmación para eliminar cuenta | VaperMCF";
         String cuerpo = "Hola " + usuario.getNombre() + ",\n\n" +
                 "Has solicitado eliminar tu cuenta. Tu código de verificación es: " + code + "\n\n" +
@@ -139,25 +141,22 @@ public class UsuarioServiceImpl implements UsuarioService {
                 .orElseThrow(() -> new AppExceptions.ResourceNotFoundException(
                         "Credenciales no validas"));
 
-        // Comprobar si está bloqueado
         if (usuario.getTiempoBloqueo() != null) {
             if (LocalDateTime.now().isBefore(usuario.getTiempoBloqueo())) {
                 throw new AppExceptions.UnauthorizedException(
                         "Cuenta bloqueada temporalmente. Inténtalo de nuevo en 30 segundos.");
             } else {
-                // El tiempo de bloqueo ya expiró, reseteamos
+
                 usuario.setTiempoBloqueo(null);
                 usuario.setIntentosFallidos(0);
                 usuarioRepository.save(usuario);
             }
         }
 
-        // Autenticar la petición
         try {
             authenticationManager.authenticate(
                     new UsernamePasswordAuthenticationToken(request.getEmail(), request.getContrasenia()));
         } catch (Exception e) {
-            // Incrementar intentos fallidos
             Integer current = usuario.getIntentosFallidos();
             int fallos = (current == null ? 0 : current) + 1;
             usuario.setIntentosFallidos(fallos);
@@ -175,7 +174,6 @@ public class UsuarioServiceImpl implements UsuarioService {
                     "Credenciales no validas (" + (3 - fallos) + " intentos restantes).");
         }
 
-        // Si login correcto, resetear
         Integer actuales = usuario.getIntentosFallidos();
         if ((actuales != null && actuales > 0) || usuario.getTiempoBloqueo() != null) {
             usuario.setIntentosFallidos(0);
@@ -183,7 +181,6 @@ public class UsuarioServiceImpl implements UsuarioService {
             usuarioRepository.save(usuario);
         }
 
-        // Generar Token JWT
         CustomUserDetails userDetails = new CustomUserDetails(usuario);
         String jwtToken = jwtService.generateToken(userDetails);
 
@@ -194,28 +191,23 @@ public class UsuarioServiceImpl implements UsuarioService {
 
     @Override
     public UsuarioResponseDto registro(UsuarioRequestDto request) {
-        // Validar que el nombre no esté vacío
+
         if (request.getNombre() == null || request.getNombre().isBlank()) {
             throw new AppExceptions.BadRequestException("El nombre es obligatorio");
         }
-
-        // Comprobar que no exista ya un usuario con ese email
         Optional<Usuario> existente = usuarioRepository.findByEmail(request.getEmail());
         if (existente.isPresent()) {
             throw new AppExceptions.BadRequestException("Ya existe una cuenta con ese correo electrónico");
         }
 
-        // Crear nuevo usuario encriptando la contraseña con BCrypt
         Usuario nuevo = new Usuario(request.getEmail(), request.getNombre(),
                 passwordEncoder.encode(request.getContrasenia()));
 
-        // Inicializar Lista de Deseos
         ListaDeseados lista = new ListaDeseados();
         lista.setFechaCreacion(LocalDateTime.now());
         lista.setUsuario(nuevo);
         nuevo.setListaDeseados(lista);
 
-        // Inicializar Carrito
         Carrito carrito = new Carrito();
         carrito.setFechaActualizacion(LocalDateTime.now());
         carrito.setUsuario(nuevo);
@@ -223,7 +215,6 @@ public class UsuarioServiceImpl implements UsuarioService {
 
         nuevo = usuarioRepository.save(nuevo);
 
-        // Generar Token JWT para el nuevo usuario
         CustomUserDetails userDetails = new CustomUserDetails(nuevo);
         String jwtToken = jwtService.generateToken(userDetails);
 
@@ -239,7 +230,7 @@ public class UsuarioServiceImpl implements UsuarioService {
         }
         Usuario usuario = usuarioRepository.findByEmail(email).orElse(null);
         if (usuario == null) {
-            // Silencioso para evitar enumeración de cuentas
+
             return;
         }
 

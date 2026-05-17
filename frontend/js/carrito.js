@@ -5,7 +5,7 @@ import { API_BASE } from './config.js';
 
 document.addEventListener('DOMContentLoaded', () => {
 
-        const renderCarritoView = () => {
+    const renderCarritoView = () => {
         const container = document.getElementById('carrito-lista');
         const subtotalEl = document.getElementById('carrito-subtotal');
         const ivaEl = document.getElementById('carrito-iva');
@@ -47,12 +47,11 @@ document.addEventListener('DOMContentLoaded', () => {
                 <div style="font-size:1.2rem; font-weight:bold; width:100px; text-align:right;">
                     ${(item.precio * item.cantidad).toLocaleString('es-ES')}€
                 </div>
-                <button class="btn-delete-item" data-id="${item.idProducto}" style="background:transparent; border:none; color:#e74c3c; font-size:1.5rem; cursor:pointer; margin-left:15px;">🗑️</button>
+                <button class="btn-delete-item" data-id="${item.idProducto}" style="background:transparent; border:none; color:#e74c3c; font-size:1.5rem; cursor:pointer; margin-left:15px;">✖</button>
             `;
             container.appendChild(div);
         });
 
-        // Cálculo IVA: los precios almacenados se consideran precio final (IVA incluido)
         const cuotaIva = totalConIva * IVA_RATE / (1 + IVA_RATE);
         const baseImponible = totalConIva - cuotaIva;
 
@@ -60,7 +59,6 @@ document.addEventListener('DOMContentLoaded', () => {
         if (ivaEl) ivaEl.textContent = formatEur(cuotaIva);
         totalEl.textContent = formatEur(totalConIva);
 
-        // Escuchar cambios
         container.querySelectorAll('.change-qty').forEach(btn => {
             btn.addEventListener('click', () => {
                 const id = parseInt(btn.dataset.id);
@@ -78,7 +76,6 @@ document.addEventListener('DOMContentLoaded', () => {
             });
         });
 
-        // Eliminar items
         container.querySelectorAll('.btn-delete-item').forEach(btn => {
             btn.addEventListener('click', () => {
                 const id = parseInt(btn.dataset.id);
@@ -109,9 +106,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 return;
             }
 
-            // Llamar a backend para ver si el usuario tiene datos completos
             try {
-                // Recuperar la info más fresca del backend
                 const res = await fetchWithAuth(`${API_BASE}/usuarios/${currentUser.idUsuario}`, {
                     headers: { 'Content-Type': 'application/json' }
                 });
@@ -119,19 +114,15 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (res.ok) {
                     const datosUsuario = await res.json();
 
-                    // Comprobar si tiene alguna direccion
                     const tieneDireccion = datosUsuario.direcciones && datosUsuario.direcciones.length > 0;
 
                     if (tieneDireccion) {
-                        // Guardar datos temporalmente en sessionStorage para el resumen rápido
                         sessionStorage.setItem('vapermcf_resumen_user', JSON.stringify(datosUsuario));
                         window.location.href = 'resumen-compra.html';
                     } else {
-                        // Le faltan datos obligatorios para 1-click buy
                         window.location.href = 'checkout.html';
                     }
                 } else {
-                    // Si falla, lo mandamos a checkout manual
                     window.location.href = 'checkout.html';
                 }
             } catch (e) {

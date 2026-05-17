@@ -10,13 +10,14 @@ import tfg.vaperMCF.dto.request.ProductoRequestDto;
 
 @Mapper(componentModel = "spring")
 public interface ProductoMapper {
-	
+
     @Mapping(target = "idProducto", ignore = true)
-    @Mapping(target = "categoria", ignore = true) // Categoria requires entity fetching, handled at service
-    @Mapping(target = "resenas", ignore = true) // Ignored on creation
+    @Mapping(target = "categoria", ignore = true)
+    @Mapping(target = "resenas", ignore = true)
     Producto toEntity(ProductoRequestDto request);
 
     @Mapping(target = "promedioPuntuacion", expression = "java(producto.getPromedioPuntuacion())")
     ProductoDto toResponse(Producto producto);
+
     List<ProductoDto> toResponseList(List<Producto> productos);
 }

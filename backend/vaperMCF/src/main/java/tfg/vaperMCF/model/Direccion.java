@@ -14,11 +14,10 @@ public class Direccion {
     @Column(name = "id_direccion")
     private Long idDireccion;
 
-    // Relación Muchos a Uno con Usuarios
     @ManyToOne
     @JoinColumn(name = "usuario_id")
     private Usuario usuario;
-    
+
     @OneToMany(mappedBy = "direccion")
     private List<Pedido> pedido = new ArrayList<>();
 
@@ -29,7 +28,7 @@ public class Direccion {
     private String ciudad;
 
     @Column(name = "codigo_postal")
-    private Integer codigoPostal; // Cambiado a Integer
+    private Integer codigoPostal;
 
     @Column(name = "pais")
     private String pais;
@@ -109,7 +108,8 @@ public class Direccion {
     public String toString() {
         return "Direcciones{" +
                 "idDireccion=" + idDireccion +
-                ", usuario=" + (usuario != null ? usuario.getIdUsuario() : "null") + // Solo imprime el ID para evitar bucles infinitos
+                ", usuario=" + (usuario != null ? usuario.getIdUsuario() : "null") + // Solo imprime el ID para evitar
+                                                                                     // bucles infinitos
                 ", calle='" + calle + '\'' +
                 ", ciudad='" + ciudad + '\'' +
                 ", codigoPostal=" + codigoPostal +

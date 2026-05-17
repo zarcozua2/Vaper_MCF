@@ -69,12 +69,10 @@ export function initDirecciones(reloadCallback) {
         if (modoDirEdicion) {
             const currentUserId = getUsuarioActual().idUsuario;
             
-            // Envío
             const ec = document.getElementById('dir-envio-calle');
             const eciu = document.getElementById('dir-envio-ciudad');
             const ecp = document.getElementById('dir-envio-cp');
             
-            // Facturación
             const fc = document.getElementById('dir-fact-calle');
             const fciu = document.getElementById('dir-fact-ciudad');
             const fcp = document.getElementById('dir-fact-cp');

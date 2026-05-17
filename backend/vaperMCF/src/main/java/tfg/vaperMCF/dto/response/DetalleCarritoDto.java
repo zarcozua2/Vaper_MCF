@@ -8,5 +8,5 @@ import lombok.NoArgsConstructor;
 public class DetalleCarritoDto {
     private Long idDetalleCarrito;
     private Integer cantidad;
-    private ProductoDto producto; // Contiene sub-datos del producto pero evita ciclos
+    private ProductoDto producto;
 }

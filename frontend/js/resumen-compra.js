@@ -1,11 +1,10 @@
 import { API_BASE } from './config.js';
 import { cart, guardarCarrito } from './cart.js';
 import { fetchWithAuth } from './auth.js';
-import { mostrarMensaje, validarCaducidad } from './ui.js';
+import { mostrarMensaje, validarCaducidad, validarDNI } from './ui.js';
 
 let checkoutData = JSON.parse(sessionStorage.getItem('vapermcf_checkout_data'));
 
-// Comprobar si venimos del skip flow de carrito
 const userSummaryData = JSON.parse(sessionStorage.getItem('vapermcf_resumen_user'));
 if (!checkoutData && userSummaryData) {
     const dir = userSummaryData.direcciones && userSummaryData.direcciones.length > 0 ? userSummaryData.direcciones[0] : null; 
@@ -35,7 +34,6 @@ document.addEventListener('DOMContentLoaded', () => {
         return;
     }
 
-    // Calcular Total
     let total = checkoutData.precioTotal || 0;
     
     if (checkoutData.precioOriginal && checkoutData.precioOriginal > total) {
@@ -51,7 +49,6 @@ document.addEventListener('DOMContentLoaded', () => {
         document.getElementById('resumen-total').textContent = total.toLocaleString('es-ES') + '€';
     }
 
-    // Rellenar labels iniciales
     document.getElementById('lbl-nombre').textContent = checkoutData.nombreReceptor || '';
     document.getElementById('lbl-dni').textContent = checkoutData.dni || '';
     const lblTelefono = document.getElementById('lbl-telefono');
@@ -62,7 +59,6 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('lbl-dir-city').textContent = checkoutData.ciudadEnvio || '';
     document.getElementById('lbl-dir-cp').textContent = checkoutData.codigoPostalEnvio || '';
 
-    // Pre-fill inputs
     document.getElementById('input-nombre-completo').value = checkoutData.nombreReceptor || '';
     document.getElementById('input-dni-nuevo').value = checkoutData.dni || '';
     document.getElementById('input-telefono-nuevo').value = checkoutData.telefonoContacto || '';
@@ -72,7 +68,6 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('input-dir-ciudad').value = checkoutData.ciudadEnvio || '';
     document.getElementById('input-tarjeta').value = checkoutData.tarjetaCredito || '';
 
-    // Manejar Edición de Tarjeta
     const inputCaducidad = document.getElementById('input-caducidad');
     if (inputCaducidad) {
         inputCaducidad.addEventListener('input', (e) => {
@@ -116,7 +111,6 @@ document.addEventListener('DOMContentLoaded', () => {
         document.getElementById('pago-display').style.display = 'flex';
     });
 
-    // Manejar Edición de Datos Personales
     const btnSaveDatos = document.getElementById('btn-save-datos');
     if (btnSaveDatos) {
         btnSaveDatos.addEventListener('click', () => {
@@ -126,6 +120,10 @@ document.addEventListener('DOMContentLoaded', () => {
             
             if (!nuevoNombre || !nuevoDni || !nuevoTel) {
                 mostrarMensaje('Por favor, rellena todos los datos personales.', 'error');
+                return;
+            }
+            if (!validarDNI(nuevoDni)) {
+                mostrarMensaje('El DNI/NIE introducido no es válido.', 'error');
                 return;
             }
             
@@ -149,7 +147,6 @@ document.addEventListener('DOMContentLoaded', () => {
         document.getElementById('datos-display').style.display = 'flex';
     });
 
-    // Manejar Edición de Dirección
     const chkMismaFact = document.getElementById('chk-misma-facturacion');
     const sectFact = document.getElementById('sect-facturacion-edit');
     if (chkMismaFact && sectFact) {
@@ -252,10 +249,6 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // Si existen inputs para editar, los ignoramos o los rellenamos (desactivamos su logica temporal aquí para resumir flow)
-    // El objetivo principal es efectuar el pedido.
-
-    // Tramitar Pedido (Llamar a API)
     document.getElementById('btn-finalizar-compra').addEventListener('click', async () => {
         const errorEl = document.getElementById('resumen-error');
         if (errorEl) errorEl.style.display = 'none';
@@ -273,7 +266,6 @@ document.addEventListener('DOMContentLoaded', () => {
             tarjetaCredito: checkoutData.tarjetaCredito,
             precioTotal: total,
             
-            // Los campos de facturación se envian al backend
             mismaDireccionFacturacion: checkoutData.mismaDireccionFacturacion,
             direccionCompletaFacturacion: checkoutData.direccionCompletaFacturacion,
             ciudadFacturacion: checkoutData.ciudadFacturacion,
@@ -284,7 +276,6 @@ document.addEventListener('DOMContentLoaded', () => {
         };
 
         try {
-            // UI Feedback
             const btn = document.getElementById('btn-finalizar-compra');
             const txtOriginal = btn.textContent;
             btn.textContent = 'Procesando...';
@@ -299,7 +290,6 @@ document.addEventListener('DOMContentLoaded', () => {
             if (resp.ok) {
                 const pedidoFinal = await resp.json();
                 
-                // Detalles
                 for (let item of cart) {
                     try {
                         await fetchWithAuth(`${API_BASE}/detalles-pedido`, {
@@ -317,7 +307,6 @@ document.addEventListener('DOMContentLoaded', () => {
                     }
                 }
                 
-                // Enviar Resumen por Email
                 try {
                     await fetchWithAuth(`${API_BASE}/pedidos/${pedidoFinal.idPedido}/enviar-resumen`, {
                         method: 'POST'
@@ -326,7 +315,6 @@ document.addEventListener('DOMContentLoaded', () => {
                     console.error("Error al enviar el resumen por correo:", err);
                 }
 
-                // Limpiar carrito
                 cart.length = 0;
                 guardarCarrito();
                 sessionStorage.removeItem('vapermcf_checkout_data');

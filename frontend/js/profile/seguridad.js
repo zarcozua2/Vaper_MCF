@@ -1,6 +1,6 @@
 import { fetchWithAuth, getUsuarioActual } from '../auth.js';
 import { API_BASE } from '../config.js';
-import { mostrarMensaje, validarEmail } from '../ui.js';
+import { mostrarMensaje, validarEmail, validarDNI } from '../ui.js';
 
 export function renderSeguridad(u) {
     const secEmail = document.getElementById('sec-email');
@@ -90,7 +90,13 @@ export function initSeguridad(reloadCallback) {
             const dni = document.getElementById('sec-dni')?.value?.trim();
             if (nombreReal !== undefined) dto.nombreReal = nombreReal;
             if (apellidos !== undefined) dto.apellidos = apellidos;
-            if (dni !== undefined) dto.dni = dni;
+            if (dni !== undefined) {
+                if (dni && !validarDNI(dni)) {
+                    mostrarMensaje('El DNI/NIE introducido no es válido.', 'error');
+                    return;
+                }
+                dto.dni = dni;
+            }
 
             if (Object.keys(dto).length === 0) {
                 toggleEditSeguridad(false);

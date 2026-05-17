@@ -9,7 +9,7 @@ import lombok.NoArgsConstructor;
 @Data
 @NoArgsConstructor
 public class UsuarioResponseDto {
-	private Long idUsuario;
+    private Long idUsuario;
     private String email;
     private String nombre;
     private String nombreReal;
@@ -19,13 +19,11 @@ public class UsuarioResponseDto {
     private String telefono;
     private String avatar;
     private LocalDateTime fechaCreacion;
-    private String token; // JWT token
-    
-    // Relaciones 1 a 1
+    private String token;
+
     private CarritoDto carrito;
     private ListaDeseadosDto listaDeseados;
 
-    // Relaciones 1 a N
     private List<DireccionDto> direcciones;
     private List<PedidoDto> pedidos;
     private List<ResenaDto> resenas;

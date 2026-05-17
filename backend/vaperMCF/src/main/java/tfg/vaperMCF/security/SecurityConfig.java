@@ -15,32 +15,33 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 @EnableWebSecurity
 public class SecurityConfig {
 
-    @Autowired
-    private JwtAuthenticationFilter jwtAuthFilter;
+        @Autowired
+        private JwtAuthenticationFilter jwtAuthFilter;
 
-    @Autowired
-    private AuthenticationProvider authenticationProvider;
+        @Autowired
+        private AuthenticationProvider authenticationProvider;
 
-    @Bean
-    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
-        http
-                .csrf(csrf -> csrf.disable())
-                .cors(cors -> cors.configure(http))
-                .authorizeHttpRequests(authz -> authz
-                        // Endpoints públicos: Login, registro y recuperación de contraseña
-                        .requestMatchers("/api/usuarios/login", "/api/usuarios/registro",
-                                "/api/usuarios/recuperar-password/**")
-                        .permitAll()
-                        // Catálogo de productos, categorías y reseñas es público
-                        .requestMatchers(HttpMethod.GET, "/api/productos/**").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/api/categorias/**").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/api/resenas/**").permitAll()
-                        // El resto debe estar autenticado
-                        .anyRequest().authenticated())
-                .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-                .authenticationProvider(authenticationProvider)
-                .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);
+        @Bean
+        public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+                http
+                                .csrf(csrf -> csrf.disable())
+                                .cors(cors -> cors.configure(http))
+                                .authorizeHttpRequests(authz -> authz
 
-        return http.build();
-    }
+                                                .requestMatchers("/api/usuarios/login", "/api/usuarios/registro",
+                                                                "/api/usuarios/recuperar-password/**")
+                                                .permitAll()
+
+                                                .requestMatchers(HttpMethod.GET, "/api/productos/**").permitAll()
+                                                .requestMatchers(HttpMethod.GET, "/api/categorias/**").permitAll()
+                                                .requestMatchers(HttpMethod.GET, "/api/resenas/**").permitAll()
+
+                                                .anyRequest().authenticated())
+                                .sessionManagement(session -> session
+                                                .sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                                .authenticationProvider(authenticationProvider)
+                                .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);
+
+                return http.build();
+        }
 }

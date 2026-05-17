@@ -64,24 +64,21 @@ public class ResenaServiceImpl implements ResenaService {
 
     @Override
     public ResenaDto createResena(ResenaRequestDto request) {
-        // 1. Validar que el usuario ha comprado el producto
+
         if (!pedidoRepository.hasUsuarioCompradoProducto(request.getIdUsuario(), request.getIdProducto())) {
             throw new AppExceptions.BadRequestException("El usuario debe comprar el producto para dejar una reseña");
         }
 
-        // 2. Validar que el usuario no ha reseñado ya este producto (máx. 1 reseña)
         if (resenaRepository.existsByUsuarioIdUsuarioAndProductoIdProducto(
                 request.getIdUsuario(), request.getIdProducto())) {
             throw new AppExceptions.BadRequestException("Ya has publicado una reseña para este producto");
         }
 
-        // 3. Recuperar entidades asociadas
         Producto producto = productoRepository.findById(request.getIdProducto())
                 .orElseThrow(() -> new AppExceptions.ResourceNotFoundException("Producto no encontrado"));
         Usuario usuario = usuarioRepository.findById(request.getIdUsuario())
                 .orElseThrow(() -> new AppExceptions.ResourceNotFoundException("Usuario no encontrado"));
 
-        // 4. Construir y guardar la reseña
         Resena resena = resenaMapper.toEntity(request);
         resena.setProducto(producto);
         resena.setUsuario(usuario);
@@ -95,7 +92,7 @@ public class ResenaServiceImpl implements ResenaService {
     public ResenaDto updateResena(Long id, ResenaRequestDto request) {
         Resena existing = resenaRepository.findById(id)
                 .orElseThrow(() -> new AppExceptions.ResourceNotFoundException("Resena no encontrada"));
-        // TODO: Actualizacion manual requerida
+
         return resenaMapper.toResponse(existing);
     }
 

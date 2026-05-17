@@ -18,9 +18,6 @@ public class DetalleCarritoServiceImpl implements DetalleCarritoService {
 
     @Autowired
     private DetalleCarritoRepository detallecarritoRepository;
-    
-    
-    
 
     @Override
     public DetalleCarritoDto getDetalleCarritoById(Long id) {
@@ -46,7 +43,6 @@ public class DetalleCarritoServiceImpl implements DetalleCarritoService {
     public DetalleCarritoDto updateDetalleCarrito(Long id, DetalleCarritoRequestDto request) {
         DetalleCarrito existing = detallecarritoRepository.findById(id)
                 .orElseThrow(() -> new AppExceptions.ResourceNotFoundException("DetalleCarrito no encontrado"));
-        // TODO: Actualizacion manual requerida
         return (DetalleCarritoDto) null;
     }
 

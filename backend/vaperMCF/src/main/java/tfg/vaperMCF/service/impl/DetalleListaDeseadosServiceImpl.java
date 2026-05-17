@@ -18,9 +18,6 @@ public class DetalleListaDeseadosServiceImpl implements DetalleListaDeseadosServ
 
     @Autowired
     private DetalleListaDeseadosRepository detallelistadeseadosRepository;
-    
-    
-    
 
     @Override
     public DetalleListaDeseadosDto getDetalleListaDeseadosById(Long id) {
@@ -46,7 +43,6 @@ public class DetalleListaDeseadosServiceImpl implements DetalleListaDeseadosServ
     public DetalleListaDeseadosDto updateDetalleListaDeseados(Long id, DetalleListaDeseadosDto request) {
         DetalleListaDeseados existing = detallelistadeseadosRepository.findById(id)
                 .orElseThrow(() -> new AppExceptions.ResourceNotFoundException("DetalleListaDeseados no encontrado"));
-        // TODO: Actualizacion manual requerida
         return (DetalleListaDeseadosDto) null;
     }
 

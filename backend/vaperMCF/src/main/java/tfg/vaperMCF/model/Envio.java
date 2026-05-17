@@ -8,41 +8,38 @@ import java.time.LocalDateTime;
 public class Envio {
 
 	@Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "id_envio")
-    private Long idEnvio;
+	@GeneratedValue(strategy = GenerationType.IDENTITY)
+	@Column(name = "id_envio")
+	private Long idEnvio;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "id_pedido", nullable = false)
-    private Pedido pedido;
+	@ManyToOne(fetch = FetchType.LAZY)
+	@JoinColumn(name = "id_pedido", nullable = false)
+	private Pedido pedido;
 
-  //Correos, SEUR, GLS
-    @Column(name = "empresa_transporte")
-    private String empresaTransporte; 
+	@Column(name = "empresa_transporte")
+	private String empresaTransporte;
 
-    @Column(name = "numero_seguimiento")
-    private String numeroSeguimiento;
-    
- // EN_TRANSITO, ENTREGADO, PENDIENTE
-    @Column(name = "estado_actual")
-    private String estadoActual; 
+	@Column(name = "numero_seguimiento")
+	private String numeroSeguimiento;
 
-    @Column(name = "fecha_estimada_entrega")
-    private LocalDateTime fechaEstimadaEntrega;
+	@Column(name = "estado_actual")
+	private String estadoActual;
 
+	@Column(name = "fecha_estimada_entrega")
+	private LocalDateTime fechaEstimadaEntrega;
 
-    public Envio() {
-    //CALCULAR EN EL PAQUETE DE SERVICIO LA FECHA ESTIMADA DE ENTREGA
-    	//Y LLAMAR AQUI AL METODO
-    }
+	public Envio() {
 
-    public Envio(Pedido pedido, String empresaTransporte, String numeroSeguimiento, String estadoActual, LocalDateTime fechaEstimadaEntrega) {
-        this.pedido = pedido;
-        this.empresaTransporte = empresaTransporte;
-        this.numeroSeguimiento = numeroSeguimiento;
-        this.estadoActual = estadoActual;
-        this.fechaEstimadaEntrega = fechaEstimadaEntrega;
-    }
+	}
+
+	public Envio(Pedido pedido, String empresaTransporte, String numeroSeguimiento, String estadoActual,
+			LocalDateTime fechaEstimadaEntrega) {
+		this.pedido = pedido;
+		this.empresaTransporte = empresaTransporte;
+		this.numeroSeguimiento = numeroSeguimiento;
+		this.estadoActual = estadoActual;
+		this.fechaEstimadaEntrega = fechaEstimadaEntrega;
+	}
 
 	public Long getIdEnvio() {
 		return idEnvio;
@@ -90,7 +87,6 @@ public class Envio {
 
 	public void setFechaEstimadaEntrega(LocalDateTime fechaEstimadaEntrega) {
 		this.fechaEstimadaEntrega = fechaEstimadaEntrega;
-	}	
-    
-    
+	}
+
 }

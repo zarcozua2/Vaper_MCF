@@ -12,7 +12,6 @@ document.addEventListener('DOMContentLoaded', async () => {
     const container = document.getElementById('invoice-content');
     if (!container) return;
 
-    // Obtener ID de la URL
     const params = new URLSearchParams(window.location.search);
     const idPedido = params.get('id');
 
@@ -34,16 +33,13 @@ document.addEventListener('DOMContentLoaded', async () => {
 
         const pedido = await resp.json();
 
-        // Validar que el pedido pertenezca al usuario (opcional: backend should validate)
         if (pedido.usuario && pedido.usuario.idUsuario !== usuario.idUsuario) {
             throw new Error("No tienes permisos para ver este pedido.");
         }
 
-        // Renderizar Detalle
         const fechaStr = pedido.fechaPedido ? new Date(pedido.fechaPedido).toLocaleString('es-ES') : 'N/A';
         const totalStr = pedido.precioTotal ? pedido.precioTotal.toLocaleString('es-ES') : '0,00';
 
-        // Direcciones
         const dirEnvio = pedido.direccion || {};
         let strEnvio = dirEnvio.calle ? `${dirEnvio.calle}, ${dirEnvio.ciudad} (${dirEnvio.codigoPostal})` : 'No especificada';
 
@@ -125,7 +121,6 @@ document.addEventListener('DOMContentLoaded', async () => {
 
         container.innerHTML = html;
 
-        // Añadir comportamiento al botón de descargar factura
         const btnFactura = document.getElementById('btn-descargar-factura');
         if (btnFactura) {
             btnFactura.addEventListener('click', async (e) => {
@@ -158,7 +153,6 @@ document.addEventListener('DOMContentLoaded', async () => {
             });
         }
 
-        // --- Seguimiento de Envío ---
         if (pedido.estadoEnvio !== 'ENTREGADO') {
             const timerId = setInterval(async () => {
                 try {
@@ -170,7 +164,6 @@ document.addEventListener('DOMContentLoaded', async () => {
                         if (updatedPedido.estadoEnvio === 'ENTREGADO') {
                             clearInterval(timerId);
                         }
-                        // Refresh the page to show new state
                         window.location.reload();
                     }
                 } catch (e) {

@@ -1,7 +1,7 @@
 import { API_BASE } from './config.js';
 import { getUsuarioActual, fetchWithAuth, refrescarUsuario } from './auth.js';
 import { cart, guardarCarrito, actualizarCarritoUI } from './cart.js';
-import { mostrarMensaje, validarCaducidad, validarEmail } from './ui.js';
+import { mostrarMensaje, validarCaducidad, validarEmail, validarDNI } from './ui.js';
 
 function mostrarErrorCheckout(msg) {
     const el = document.getElementById('checkout-error');
@@ -14,7 +14,6 @@ function mostrarErrorCheckout(msg) {
 }
 
 document.addEventListener('DOMContentLoaded', async () => {
-    // Si no hay nada en el carrito, mandar a inicio
     if (cart.length === 0) {
         window.location.href = 'index.html';
         return;
@@ -27,7 +26,6 @@ document.addEventListener('DOMContentLoaded', async () => {
         return;
     }
 
-    // Refrescar usuario para tener los datos más recientes (como el nombreReal o DNI guardado)
     const uRefresh = await refrescarUsuario();
     if (uRefresh) usuario = uRefresh;
 
@@ -57,7 +55,6 @@ document.addEventListener('DOMContentLoaded', async () => {
         nombreInput.value = (nr + (nr && ap ? ' ' : '') + ap).trim();
     }
 
-    // Calcular el resumen del pedido
     const summaryContainer = document.getElementById('checkout-summary');
     let total = 0;
     cart.forEach(item => {
@@ -75,7 +72,6 @@ document.addEventListener('DOMContentLoaded', async () => {
         summaryContainer.appendChild(totalDiv);
     }
 
-    // Toggle Billing Address
     const chkFacturacion = document.getElementById('misma-facturacion');
     const seccionFacturacion = document.getElementById('facturacion-section');
     if (chkFacturacion && seccionFacturacion) {
@@ -120,7 +116,6 @@ document.addEventListener('DOMContentLoaded', async () => {
         checkoutForm.addEventListener('submit', async (e) => {
             e.preventDefault();
 
-            // Recoger campos (algunos inputs tienen id genérico, intentar varios ids según el HTML provisto)
             const getVal = (id) => {
                 const el = document.getElementById(id);
                 return el ? el.value.trim() : "";
@@ -131,7 +126,6 @@ document.addEventListener('DOMContentLoaded', async () => {
             const piso = getVal('piso');
             const puerta = getVal('puerta');
 
-            // Usar 'chk-calle' o 'direccion'
             let direccion = getVal('chk-calle') || getVal('direccion');
             if (portal) direccion += `, Portal ${portal}`;
             if (piso) direccion += `, Piso ${piso}`;
@@ -142,12 +136,10 @@ document.addEventListener('DOMContentLoaded', async () => {
             const pais = getVal('chk-pais') || 'España';
             const nombreForm = getVal('nombre');
 
-            // Leer tarjeta correctamente
             const tarjetaCredito = getVal('tarjeta-numero').replace(/\s+/g, '');
             const tarjetaCaducidad = getVal('tarjeta-caducidad');
             const cvv = getVal('tarjeta-cvv');
 
-            // Leer Facturación
             const isMismaFacturacion = document.getElementById('misma-facturacion')?.checked ?? true;
             let dirFact = direccion;
             let cpFact = cp;
@@ -162,7 +154,6 @@ document.addEventListener('DOMContentLoaded', async () => {
                 }
             }
 
-            // Validaciones sencillas en frontend
             const telInput = getVal('telefono');
             const prefijoTelefono = getVal('prefijo-telefono') || '+34';
             const telefonoContacto = telInput ? (prefijoTelefono + " " + telInput) : null;
@@ -170,6 +161,10 @@ document.addEventListener('DOMContentLoaded', async () => {
 
             if (!dni || !direccion || !cp || !ciudad || !telInput || !correoVal) {
                 mostrarErrorCheckout('Rellena todos los campos obligatorios, incluyendo direcciones, DNI, correo y teléfono.');
+                return;
+            }
+            if (!validarDNI(dni)) {
+                mostrarErrorCheckout('El DNI/NIE introducido no es válido.');
                 return;
             }
             if (!validarEmail(correoVal)) {
@@ -187,8 +182,8 @@ document.addEventListener('DOMContentLoaded', async () => {
 
             const dto = {
                 idUsuario: usuario.idUsuario,
-                idDireccion: 0, // Se usara 0 como señal temporal
-                nombreReceptor: nombreForm || (usuario.nombreReal ? usuario.nombreReal + (usuario.apellidos ? ' ' + usuario.apellidos : '') : ''), // Sin fallback a username
+                idDireccion: 0,
+                nombreReceptor: nombreForm || (usuario.nombreReal ? usuario.nombreReal + (usuario.apellidos ? ' ' + usuario.apellidos : '') : ''), 
                 direccionCompleta: direccion,
                 ciudadEnvio: ciudad,
                 codigoPostalEnvio: cp,
@@ -198,7 +193,6 @@ document.addEventListener('DOMContentLoaded', async () => {
                 tarjetaCredito: tarjetaCredito,
                 precioTotal: total,
 
-                // Campos de facturación inventados para nuestra nueva lógica (se usarán en el DTO/backend)
                 mismaDireccionFacturacion: isMismaFacturacion,
                 direccionCompletaFacturacion: dirFact,
                 ciudadFacturacion: ciudadFact,
@@ -214,7 +208,6 @@ document.addEventListener('DOMContentLoaded', async () => {
                 dto.precioTotal = dto.precioTotal * 0.9;
             }
 
-            // Guardamos en sesión y vamos a resumen-compra
             sessionStorage.setItem('vapermcf_checkout_data', JSON.stringify(dto));
             window.location.href = 'resumen-compra.html';
         });

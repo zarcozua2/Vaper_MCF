@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="es">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -12,21 +13,24 @@
             margin: 40px auto;
             max-width: 1200px;
         }
+
         .carrito-left {
             flex: 2;
             background: #fff;
             padding: 20px;
             border-radius: 8px;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
         }
+
         .carrito-right {
             flex: 1;
             background: #fff;
             padding: 20px;
             border-radius: 8px;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
             height: fit-content;
         }
+
         .carrito-item {
             display: flex;
             align-items: center;
@@ -34,22 +38,26 @@
             padding: 15px 0;
             border-bottom: 1px solid #eee;
         }
+
         .carrito-item img {
             width: 80px;
             height: 80px;
             object-fit: cover;
             border-radius: 5px;
         }
+
         .carrito-item-info {
             flex: 1;
             margin-left: 20px;
         }
+
         .carrito-summary-row {
             display: flex;
             justify-content: space-between;
             margin-bottom: 10px;
             font-size: 1.1rem;
         }
+
         .carrito-summary-total {
             font-size: 1.4rem;
             font-weight: bold;
@@ -57,6 +65,7 @@
             padding-top: 15px;
             border-top: 2px solid #eee;
         }
+
         .btn-tramitar-pedido {
             width: 100%;
             padding: 15px;
@@ -69,13 +78,14 @@
             cursor: pointer;
             transition: background 0.3s;
         }
+
         .btn-tramitar-pedido:hover {
             background-color: #2ecc71;
         }
     </style>
 </head>
+
 <body>
-    <!-- Top Header -->
     <header>
         <div class="header-top">
             <a href="index.html" class="logo-link">
@@ -89,10 +99,9 @@
         <h2>Mi Carrito de Compras</h2>
         <div class="carrito-container">
             <div class="carrito-left" id="carrito-lista">
-                <!-- Se rellena JS -->
                 <p>Cargando carrito...</p>
             </div>
-            
+
             <div class="carrito-right">
                 <h3>Resumen de Pedido</h3>
                 <div class="carrito-summary-row">
@@ -111,7 +120,7 @@
                     <span>Total (IVA inc.)</span>
                     <span id="carrito-total">0,00€</span>
                 </div>
-                
+
                 <button class="btn-tramitar-pedido" id="btn-tramitar-carrito">Tramitar Pedido</button>
             </div>
         </div>
@@ -119,4 +128,5 @@
 
     <script type="module" src="js/carrito.js"></script>
 </body>
+
 </html>

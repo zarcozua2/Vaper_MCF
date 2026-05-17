@@ -18,7 +18,7 @@ public class CategoriaServiceImpl implements CategoriaService {
 
     @Autowired
     private CategoriaRepository categoriaRepository;
-    
+
     @Autowired
     private CategoriaMapper categoriaMapper;
 
@@ -39,18 +39,17 @@ public class CategoriaServiceImpl implements CategoriaService {
 
     @Override
     public CategoriaDto createCategoria(CategoriaRequestDto request) {
-        
+
         Categoria entity = categoriaMapper.toEntity(request);
         entity = categoriaRepository.save(entity);
         return categoriaMapper.toResponse(entity);
-        
+
     }
 
     @Override
     public CategoriaDto updateCategoria(Long id, CategoriaRequestDto request) {
         Categoria existing = categoriaRepository.findById(id)
                 .orElseThrow(() -> new AppExceptions.ResourceNotFoundException("Categoria no encontrado"));
-        // TODO: Actualizacion manual requerida
         return categoriaMapper.toResponse(existing);
     }
 

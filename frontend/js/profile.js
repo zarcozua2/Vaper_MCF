@@ -19,7 +19,6 @@ async function cargarDatosUsuario() {
         if (!res.ok) return;
         const u = await res.json();
 
-        // Actualizamos las diferentes secciones del perfil
         renderPerfil(u);
         renderSeguridad(u);
         renderPago(u);
@@ -30,7 +29,6 @@ async function cargarDatosUsuario() {
     } catch (e) { console.error('Error cargando datos de usuario:', e); }
 }
 
-// Inicializar controladores de eventos de todas las secciones
 initNav();
 initPerfil(cargarDatosUsuario);
 initSeguridad(cargarDatosUsuario);
@@ -40,5 +38,4 @@ initCuenta();
 initPedidos();
 initWishlist(cargarDatosUsuario);
 
-// Cargar los datos la primera vez
 cargarDatosUsuario();

@@ -11,12 +11,10 @@ public class DetalleCarrito {
     @Column(name = "id_detalle_carrito")
     private Long idDetalleCarrito;
 
-    // Relación Muchos a Uno con Carritos
     @ManyToOne
     @JoinColumn(name = "carrito_id")
     private Carrito carrito;
 
-    // Relación Muchos a Uno con Productos
     @ManyToOne
     @JoinColumn(name = "producto_id")
     private Producto producto;
@@ -69,7 +67,6 @@ public class DetalleCarrito {
     public String toString() {
         return "DetallesCarrito{" +
                 "idDetalleCarrito=" + idDetalleCarrito +
-                // Imprimimos solo los IDs para evitar bucles infinitos en consola
                 ", carrito=" + (carrito != null ? carrito.getIdCarrito() : "null") +
                 ", producto=" + (producto != null ? producto.getIdProducto() : "null") +
                 ", cantidad=" + cantidad +

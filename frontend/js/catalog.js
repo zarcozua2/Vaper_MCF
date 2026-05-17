@@ -56,11 +56,9 @@ async function cargarProductos() {
 }
 
 function cargarCategorias() {
-    // Hidden method to load dynamic categories from backend if we reinstate select later
     console.log("Categorias de productos inicializadas");
 }
 
-// ── Paginación ─────────────────────────────────────────────────────────────
 const ITEMS_POR_PAGINA = 21;
 let filtradosActuales = [];
 let productosMostrados = 0;
@@ -157,7 +155,6 @@ function cargarMas() {
     renderBtnCargarMas();
     asignarEventosBotones();
 }
-// ───────────────────────────────────────────────────────────────────────────
 
 window.guardarProductoActual = function (idProducto) {
     const producto = productos.find(p => p.idProducto === idProducto);
@@ -173,12 +170,10 @@ document.querySelectorAll('.nav-categories a, .hamburger-list a').forEach(el => 
 
         catSeleccionada = cat;
 
-        // Active class styling for hamburger list
         document.querySelectorAll('.hamburger-list li').forEach(li => li.classList.remove('active-category'));
         const li = e.target.closest('li');
         if (li) li.classList.add('active-category');
 
-        // Close hamburger if open
         const hamburgerMenu = document.getElementById('hamburger-menu');
         if (hamburgerMenu && hamburgerMenu.classList.contains('active')) {
             hamburgerMenu.classList.remove('active');
@@ -186,7 +181,6 @@ document.querySelectorAll('.nav-categories a, .hamburger-list a').forEach(el => 
             if (overlay) overlay.classList.remove('active');
         }
 
-        // Reset search and trigger render
         if (searchInput) searchInput.value = '';
         renderCatalogo();
     });

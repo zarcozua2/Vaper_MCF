@@ -3,7 +3,6 @@ import { configurarMenus, configurarCarousel, configurarStickyCart } from './ui.
 import { initCart } from './cart.js';
 import { initWishlist } from './wishlist.js';
 
-// Init global scripts present on EVERY html page
 document.addEventListener('DOMContentLoaded', () => {
     initAuth();
     configurarMenus();

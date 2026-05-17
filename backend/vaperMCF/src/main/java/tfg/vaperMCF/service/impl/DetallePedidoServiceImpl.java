@@ -52,10 +52,12 @@ public class DetallePedidoServiceImpl implements DetallePedidoService {
     @Override
     public DetallePedidoDto createDetallePedido(DetallePedidoRequestDto request) {
         Pedido pedido = pedidoRepository.findById(request.getIdPedido())
-                .orElseThrow(() -> new AppExceptions.ResourceNotFoundException("Pedido no encontrado con id: " + request.getIdPedido()));
+                .orElseThrow(() -> new AppExceptions.ResourceNotFoundException(
+                        "Pedido no encontrado con id: " + request.getIdPedido()));
 
         Producto producto = productoRepository.findById(request.getIdProducto())
-                .orElseThrow(() -> new AppExceptions.ResourceNotFoundException("Producto no encontrado con id: " + request.getIdProducto()));
+                .orElseThrow(() -> new AppExceptions.ResourceNotFoundException(
+                        "Producto no encontrado con id: " + request.getIdProducto()));
 
         if (producto.getStock() < request.getCantidad()) {
             throw new AppExceptions.BadRequestException("Stock insuficiente para el producto: " + producto.getNombre());
@@ -69,8 +71,6 @@ public class DetallePedidoServiceImpl implements DetallePedidoService {
         detalle.setProducto(producto);
         detalle.setCantidad(request.getCantidad());
 
-        // Usar el precio enviado desde el frontend (precio en el momento de la compra),
-        // o el precio actual del producto como fallback.
         BigDecimal precio = (request.getPrecioUnitario() != null)
                 ? request.getPrecioUnitario()
                 : producto.getPrecio();
@@ -98,4 +98,3 @@ public class DetallePedidoServiceImpl implements DetallePedidoService {
         detallepedidoRepository.deleteById(id);
     }
 }
-

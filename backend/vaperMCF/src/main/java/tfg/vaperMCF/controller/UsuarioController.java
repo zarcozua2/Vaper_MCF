@@ -18,8 +18,6 @@ public class UsuarioController {
     @Autowired
     private UsuarioService usuarioService;
 
-    // ==================== AUTENTICACIÓN ====================
-
     @PostMapping("/login")
     public ResponseEntity<UsuarioResponseDto> login(@Valid @RequestBody UsuarioRequestDto request) {
         return ResponseEntity.ok(usuarioService.login(request));
@@ -29,8 +27,6 @@ public class UsuarioController {
     public ResponseEntity<UsuarioResponseDto> registro(@Valid @RequestBody UsuarioRequestDto request) {
         return new ResponseEntity<>(usuarioService.registro(request), HttpStatus.CREATED);
     }
-
-    // ==================== RECUPERAR CONTRASEÑA ====================
 
     @PostMapping("/recuperar-password/solicitar")
     public ResponseEntity<Void> solicitarRecuperacion(@RequestBody java.util.Map<String, String> request) {
@@ -50,8 +46,6 @@ public class UsuarioController {
         return ResponseEntity.ok().build();
     }
 
-    // ==================== CRUD ====================
-
     @GetMapping("/{id}")
     public ResponseEntity<UsuarioResponseDto> getUsuarioById(@PathVariable Long id) {
         return ResponseEntity.ok(usuarioService.getUsuarioById(id));
@@ -62,9 +56,9 @@ public class UsuarioController {
         return ResponseEntity.ok(usuarioService.getAllUsuarios());
     }
 
-
     @PutMapping("/{id}")
-    public ResponseEntity<UsuarioResponseDto> updateUsuario(@PathVariable Long id, @RequestBody UsuarioRequestDto request) {
+    public ResponseEntity<UsuarioResponseDto> updateUsuario(@PathVariable Long id,
+            @RequestBody UsuarioRequestDto request) {
         return ResponseEntity.ok(usuarioService.updateUsuario(id, request));
     }
 

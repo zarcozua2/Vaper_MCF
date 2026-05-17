@@ -60,7 +60,7 @@ export function actualizarCarritoUI() {
                 </div>
             </div>
             <span>${(item.precio * item.cantidad).toLocaleString('es-ES')}€</span>
-            <span class="btn-delete-cart-js" data-id="${item.idProducto}" style="cursor:pointer; color:#e74c3c; margin-left:10px;">🗑️</span>
+            <span class="btn-delete-cart-js" data-id="${item.idProducto}" style="cursor:pointer; color:#e74c3c; margin-left:10px;">✖</span>
         `;
         container.appendChild(el);
     });
@@ -68,10 +68,9 @@ export function actualizarCarritoUI() {
     badge.textContent = count;
     const stickyBadge = document.getElementById('sticky-cart-count');
     if (stickyBadge) stickyBadge.textContent = count;
-    
+
     totalEl.textContent = total.toLocaleString('es-ES', { minimumFractionDigits: 2 });
 
-    // Eventos de cambio de cantidad
     container.querySelectorAll('.change-qty').forEach(btn => {
         btn.addEventListener('click', () => {
             const id = parseInt(btn.dataset.id);
@@ -91,7 +90,6 @@ export function actualizarCarritoUI() {
         });
     });
 
-    // Eventos para eliminar producto
     container.querySelectorAll('.btn-delete-cart-js').forEach(btn => {
         btn.addEventListener('click', () => {
             const id = parseInt(btn.dataset.id);
@@ -106,7 +104,7 @@ export function animarIconoCarrito() {
     const cartIcon = document.getElementById('cart-trigger');
     if (!cartIcon) return;
     cartIcon.classList.remove('jump');
-    void cartIcon.offsetWidth; // Reinicia la animación
+    void cartIcon.offsetWidth; 
     cartIcon.classList.add('jump');
     setTimeout(() => cartIcon.classList.remove('jump'), 300);
 }
@@ -118,7 +116,7 @@ export function initCart() {
     if (btnCheckout) {
         btnCheckout.textContent = "Ver Carrito";
         btnCheckout.addEventListener('click', () => {
-             window.location.href = 'carrito.html';
+            window.location.href = 'carrito.html';
         });
     }
 }

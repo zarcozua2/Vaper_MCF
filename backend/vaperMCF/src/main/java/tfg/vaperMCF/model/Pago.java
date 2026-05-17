@@ -8,39 +8,37 @@ import java.time.LocalDateTime;
 public class Pago {
 
 	@Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "id_pago")
-    private Long idPago;
+	@GeneratedValue(strategy = GenerationType.IDENTITY)
+	@Column(name = "id_pago")
+	private Long idPago;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "id_pedido", nullable = false)
-    private Pedido pedido;
-    
-    //TARJETA, PAYPAL, TRANSFERENCIA
-    @Column(name = "metodo_pago", nullable = false)
-    private String metodoPago; 
+	@ManyToOne(fetch = FetchType.LAZY)
+	@JoinColumn(name = "id_pedido", nullable = false)
+	private Pedido pedido;
 
-    //COMPLETADO, PENDIENTE, FALLIDO
-    @Column(nullable = false)
-    private String estado; 
+	@Column(name = "metodo_pago", nullable = false)
+	private String metodoPago;
 
-    @Column(name = "id_transaccion_externa")
-    private String idTransaccionExterna;
+	@Column(nullable = false)
+	private String estado;
 
-    @Column(name = "fecha_pago")
-    private LocalDateTime fechaPago;
+	@Column(name = "id_transaccion_externa")
+	private String idTransaccionExterna;
 
-    public Pago() {
-        this.fechaPago = LocalDateTime.now();
-    }
+	@Column(name = "fecha_pago")
+	private LocalDateTime fechaPago;
 
-    public Pago(Pedido pedido, String metodoPago, String estado, String idTransaccionExterna) {
-        this();
-        this.pedido = pedido;
-        this.metodoPago = metodoPago;
-        this.estado = estado;
-        this.idTransaccionExterna = idTransaccionExterna;
-    }
+	public Pago() {
+		this.fechaPago = LocalDateTime.now();
+	}
+
+	public Pago(Pedido pedido, String metodoPago, String estado, String idTransaccionExterna) {
+		this();
+		this.pedido = pedido;
+		this.metodoPago = metodoPago;
+		this.estado = estado;
+		this.idTransaccionExterna = idTransaccionExterna;
+	}
 
 	public Long getIdPago() {
 		return idPago;
@@ -89,6 +87,5 @@ public class Pago {
 	public void setFechaPago(LocalDateTime fechaPago) {
 		this.fechaPago = fechaPago;
 	}
-    
-    
+
 }

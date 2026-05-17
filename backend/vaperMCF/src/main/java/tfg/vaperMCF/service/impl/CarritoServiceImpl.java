@@ -20,7 +20,7 @@ public class CarritoServiceImpl implements CarritoService {
 
     @Autowired
     private CarritoRepository carritoRepository;
-    
+
     @Autowired
     private CarritoMapper carritoMapper;
 
@@ -33,7 +33,7 @@ public class CarritoServiceImpl implements CarritoService {
         }
 
         CarritoDto carritoTraducido = carritoMapper.toResponse(carrito);
-       
+
         return carritoTraducido;
     }
 
@@ -54,7 +54,6 @@ public class CarritoServiceImpl implements CarritoService {
     public CarritoDto updateCarrito(Long id, CarritoDto request) {
         Carrito existing = carritoRepository.findById(id)
                 .orElseThrow(() -> new AppExceptions.ResourceNotFoundException("Carrito no encontrado"));
-        // TODO: Actualizacion manual requerida
         return carritoMapper.toResponse(existing);
     }
 

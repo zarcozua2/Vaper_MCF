@@ -74,7 +74,6 @@
     border-color: #3498db;
 }
 
-/* Campo de solo lectura */
 .profile-form input.readonly-field {
     background: #ecf0f1;
     color: #888;
@@ -84,10 +83,15 @@
 .btn-cancelar {
     width: 100%;
     background: #db3434;
-    transition: background 0.3s;
+    color: white;
+    border: none;
+    border-radius: 5px;
     padding: 12px;
     font-size: 1.1rem;
-    margin-bottom: 10px;
+    cursor: pointer;
+    transition: background 0.3s;
+    text-align: center;
+    box-sizing: border-box;
 }
 
 .btn-cancelar:hover {

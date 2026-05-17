@@ -15,17 +15,13 @@ export function cerrarSesion() {
     limpiarWishlist();
     actualizarHeaderSesion();
     
-    // Redirigir a inicio si estamos en una zona que requiere usuario
     const protectedPages = ['perfil.html', 'checkout.html'];
     if (protectedPages.some(page => window.location.pathname.endsWith(page))) {
         window.location.href = 'index.html';
     }
 }
 
-/**
- * Función wrapper para fetch que añade automáticamente el token JWT
- * y maneja el error 401 (Unauthorized) cerrando sesión.
- */
+
 export async function fetchWithAuth(url, options = {}) {
     const u = getUsuarioActual();
     const token = u?.token;
@@ -43,11 +39,9 @@ export async function fetchWithAuth(url, options = {}) {
     try {
         const response = await fetch(url, config);
         
-        // Si el token es inválido o expiró
         if (response.status === 401) {
             console.warn('[VaperMCF] Sesión caducada o no autorizada (401). Cerrando sesión...');
             cerrarSesion();
-            // Redirigir al usuario si no está ya en el index
             if (!window.location.pathname.endsWith('index.html')) {
                 window.location.href = 'index.html?action=login';
             }
@@ -60,10 +54,7 @@ export async function fetchWithAuth(url, options = {}) {
     }
 }
 
-/**
- * Refresca los datos del usuario desde el servidor y los guarda en sessionStorage.
- * @returns {Promise<Object|null>} El objeto usuario actualizado o null si falla.
- */
+
 export async function refrescarUsuario() {
     const u = getUsuarioActual();
     if (!u) return null;
@@ -72,7 +63,6 @@ export async function refrescarUsuario() {
         const res = await fetchWithAuth(`${API_BASE}/usuarios/${u.idUsuario}`);
         if (res.ok) {
             const nuevoUsuario = await res.json();
-            // Evitar sobreescribir el token con datos que puedan no traerlo
             if (!nuevoUsuario.token && u.token) {
                 nuevoUsuario.token = u.token;
             }
@@ -85,11 +75,7 @@ export async function refrescarUsuario() {
     return null;
 }
 
-/**
- * Muestra un mensaje de error debajo del formulario correspondiente.
- * @param {string} elementId - ID del <p> de error ('login-error' o 'registro-error')
- * @param {string} mensaje - Texto del error a mostrar
- */
+
 function mostrarError(elementId, mensaje) {
     const el = document.getElementById(elementId);
     if (el) {
@@ -98,10 +84,6 @@ function mostrarError(elementId, mensaje) {
     }
 }
 
-/**
- * Oculta el mensaje de error del formulario correspondiente.
- * @param {string} elementId - ID del <p> de error
- */
 function ocultarError(elementId) {
     const el = document.getElementById(elementId);
     if (el) {
@@ -110,7 +92,6 @@ function ocultarError(elementId) {
     }
 }
 
-// --- Control local de bloqueos de login ---
 let intervaloBloqueo = null;
 
 function verificarBloqueoLocal() {
@@ -172,29 +153,24 @@ function iniciarContadorBloqueo(segundosRestantes) {
         }
     }, 1000);
 }
-// ------------------------------------------
 
 export function initAuth() {
-    // Check initial session state to toggle header buttons
     actualizarHeaderSesion();
 
     const modalLogin = document.getElementById('modal-login');
 
-    // Auto open modal using URL param
     const urlParams = new URLSearchParams(window.location.search);
     if (urlParams.get('action') === 'login' && modalLogin) {
         modalLogin.classList.add('active');
         window.history.replaceState({}, document.title, window.location.pathname);
     }
 
-    // Abrir modal
     const btnAbrirLogin = document.getElementById('btn-abrir-login');
 
     function limpiarModal() {
         if (!modalLogin) return;
         modalLogin.querySelectorAll('input').forEach(input => { input.value = ''; });
         ['login-error','registro-error','olvido-error','olvido-codigo-error','olvido-reset-error'].forEach(id => ocultarError(id));
-        // Volver al tab de login
         document.querySelectorAll('.modal-form').forEach(f => f.classList.remove('active'));
         const tabLogin = document.getElementById('tab-login');
         if (tabLogin) tabLogin.classList.add('active');
@@ -212,7 +188,6 @@ export function initAuth() {
         });
     }
 
-    // Cerrar modal
     const btnCerrarLogin = document.getElementById('btn-cerrar-login');
     if (btnCerrarLogin) {
         btnCerrarLogin.addEventListener('click', () => {
@@ -221,7 +196,6 @@ export function initAuth() {
         });
     }
 
-    // Cerrar modal al hacer clic en el overlay oscuro
     if (modalLogin) {
         modalLogin.addEventListener('click', (e) => {
             if (e.target === modalLogin) {
@@ -231,23 +205,18 @@ export function initAuth() {
         });
     }
 
-    // Pestañas Login / Registro
     document.querySelectorAll('.modal-tab').forEach(tab => {
         tab.addEventListener('click', () => {
-            // Desactivar todas las pestañas y formularios
             document.querySelectorAll('.modal-tab').forEach(t => t.classList.remove('active'));
             document.querySelectorAll('.modal-form').forEach(f => f.classList.remove('active'));
-            // Activar la pestaña y formulario seleccionados
             tab.classList.add('active');
             const target = document.getElementById(tab.dataset.tab);
             if (target) target.classList.add('active');
-            // Limpiar errores al cambiar de pestaña
             ocultarError('login-error');
             ocultarError('registro-error');
         });
     });
 
-    // Botón Login → POST /api/usuarios/login
     const btnLoginSubmit = document.getElementById('btn-login-submit');
     if (btnLoginSubmit) {
         btnLoginSubmit.addEventListener('click', async () => {
@@ -267,13 +236,11 @@ export function initAuth() {
                 return;
             }
 
-            // UI Feedback
             const textoOriginal = btnLoginSubmit.textContent;
             btnLoginSubmit.textContent = 'Iniciando...';
             btnLoginSubmit.disabled = true;
 
             try {
-                // El login NO usa fetchWithAuth porque no hay token aún
                 const res = await fetch(`${API_BASE}/usuarios/login`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
@@ -281,10 +248,9 @@ export function initAuth() {
                 });
 
                 if (res.ok) {
-                    // El backend devuelve un UsuarioResponseDto con token
                     const usuario = await res.json();
                     guardarUsuario(usuario);
-                    localStorage.removeItem('vapermcf_login_bloqueo'); // Resetear intentos al tener éxito
+                    localStorage.removeItem('vapermcf_login_bloqueo');
                     if (modalLogin) modalLogin.classList.remove('active');
                     actualizarHeaderSesion();
                     cargarWishlist();
@@ -305,7 +271,6 @@ export function initAuth() {
         });
     }
 
-    // Botón Registro → POST /api/usuarios/registro
     const btnRegistroSubmit = document.getElementById('btn-registro-submit');
     if (btnRegistroSubmit) {
         btnRegistroSubmit.addEventListener('click', async () => {
@@ -328,13 +293,11 @@ export function initAuth() {
                 return;
             }
 
-            // UI Feedback
             const textoOriginal = btnRegistroSubmit.textContent;
             btnRegistroSubmit.textContent = 'Registrando...';
             btnRegistroSubmit.disabled = true;
 
             try {
-                // El registro NO usa fetchWithAuth
                 const res = await fetch(`${API_BASE}/usuarios/registro`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
@@ -342,7 +305,6 @@ export function initAuth() {
                 });
 
                 if (res.status === 201) {
-                    // Registro correcto → iniciamos sesión directamente recibiendo el token
                     const usuario = await res.json();
                     guardarUsuario(usuario);
                     if (modalLogin) modalLogin.classList.remove('active');
@@ -362,9 +324,6 @@ export function initAuth() {
         });
     }
 
-    // ==========================================
-    // FLUJO OLVIDO DE CONTRASEÑA
-    // ==========================================
     const linkOlvidoPass = document.getElementById('link-olvido-pass');
     
     const formLogin = document.getElementById('tab-login');

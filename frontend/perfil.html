@@ -10,7 +10,7 @@
 
 <body class="bg-alt">
 
-    <!-- ===== HEADER CON CARRITO ===== -->
+
     <header>
         <div class="header-top">
             <a href="index.html" class="logo-link">
@@ -18,7 +18,7 @@
                 <span class="logo-text">VaperMCF</span>
             </a>
             <div class="header-actions" style="margin-left: auto; display: flex; align-items: center;">
-                <!-- Carrito -->
+
                 <div class="action-item">
                     <span class="action-link" id="cart-trigger">
                         🛒 <span class="badge" id="cart-badge">0</span>
@@ -41,33 +41,31 @@
         <div id="overlay-js" class="overlay"></div>
     </header>
 
-    <!-- ===== PERFIL DEL USUARIO ===== -->
     <main class="container account-layout">
 
-        <!-- Sidebar de cuenta -->
         <aside class="account-sidebar">
             <h3 class="sidebar-title">Mi Cuenta</h3>
             <nav class="account-nav">
                 <a href="perfil.html?tab=perfil" class="nav-link active" data-target="section-perfil"
-                    data-title="Mi Perfil">👤 Perfil</a>
+                    data-title="Mi Perfil"> Perfil</a>
                 <a href="perfil.html?tab=seguridad" class="nav-link" data-target="section-seguridad"
-                    data-title="Seguridad">🔒 Seguridad</a>
-                <a href="perfil.html?tab=pago" class="nav-link" data-target="section-pago" data-title="Datos de pago">💳
+                    data-title="Seguridad">Seguridad</a>
+                <a href="perfil.html?tab=pago" class="nav-link" data-target="section-pago" data-title="Datos de pago">
                     Datos de pago</a>
                 <a href="perfil.html?tab=direcciones" class="nav-link" data-target="section-direcciones"
-                    data-title="Direcciones">🏠 Direcciones</a>
+                    data-title="Direcciones"> Direcciones</a>
                 <a href="perfil.html?tab=cuenta" class="nav-link" data-target="section-cuenta"
-                    data-title="Opciones de cuenta">⚙️ Opciones de cuenta</a>
+                    data-title="Opciones de cuenta"> Opciones de cuenta</a>
                 <a href="perfil.html?tab=pedidos" class="nav-link" data-target="section-pedidos"
-                    data-title="Mis Pedidos">📦 Mis Pedidos</a>
+                    data-title="Mis Pedidos"> Mis Pedidos</a>
                 <a href="perfil.html?tab=wishlist" class="nav-link" data-target="section-wishlist"
-                    data-title="Lista de Deseos">❤️ Lista de Deseos</a>
+                    data-title="Lista de Deseos"> Lista de Deseos</a>
                 <a href="#" id="btn-sidebar-logout" class="nav-link logout-link" style="color:red; margin-top:20px;">
                     Cerrar Sesión</a>
             </nav>
         </aside>
 
-        <!-- Contenido principal -->
+
         <section class="account-content">
             <div class="profile-card">
                 <div class="profile-header">
@@ -77,7 +75,6 @@
 
                 <form class="profile-form" id="user-profile-form">
 
-                    <!-- SECCIÓN: PERFIL (solo nombre y foto) -->
                     <div id="section-perfil" class="profile-section active">
                         <label for="user-nombre">Nombre de Usuario</label>
                         <input type="text" id="user-nombre" value="" readonly>
@@ -87,18 +84,18 @@
 
                         <div id="photo-edit-container"
                             style="display: none; text-align: center; margin-bottom: 15px; margin-top: 15px;">
-                            <label for="file-upload" class="custom-file-upload">📷 Subir nueva foto</label>
+                            <label for="file-upload" class="custom-file-upload"> Subir nueva foto</label>
                             <input id="file-upload" type="file" accept="image/*">
                         </div>
 
-                        <div style="margin-top: 20px;">
+                        <div style="margin-top: 20px; display: flex; flex-direction: column; gap: 10px;">
                             <button type="button" id="btn-edit-perfil" class="btn-primary">Editar Nombre</button>
                             <button type="button" id="btn-cancel-perfil" class="btn-cancelar"
-                                style="display:none; padding: 10px 20px; border-radius: 5px; border:1px; margin-left:10px;">Cancelar</button>
+                                style="display:none;">Cancelar</button>
                         </div>
                     </div>
 
-                    <!-- SECCIÓN: SEGURIDAD (email, teléfono, contraseña) -->
+
                     <div id="section-seguridad" class="profile-section" style="display: none;">
                         <label for="sec-email">Correo Electrónico</label>
                         <input type="email" id="sec-email" value="" readonly>
@@ -128,15 +125,15 @@
                         <label for="sec-pass-confirmar">Confirmar Nueva Contraseña</label>
                         <input type="password" id="sec-pass-confirmar" placeholder="Confirma tu contraseña" readonly>
 
-                        <div style="margin-top: 20px;">
+                        <div style="margin-top: 20px; display: flex; flex-direction: column; gap: 10px;">
                             <button type="button" id="btn-edit-seguridad" class="btn-primary">Editar Seguridad</button>
                             <button type="button" id="btn-cancel-seguridad" class="btn-cancelar"
-                                style="display:none; padding: 10px 20px; border-radius: 5px; border:1px; margin-left:10px;">Cancelar</button>
+                                style="display:none;">Cancelar</button>
                         </div>
                         <p id="seguridad-msg" style="display:none; margin-top:10px; color:green;"></p>
                     </div>
 
-                    <!-- SECCIÓN: PAGO (tarjeta enmascarada) -->
+
                     <div id="section-pago" class="profile-section" style="display: none;">
                         <div style="display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 10px;">
                             <div>
@@ -155,14 +152,14 @@
                         <p style="font-size:0.85em; color:#888; margin-top:4px;">Los números se muestran enmascarados
                             por seguridad.</p>
 
-                        <div style="margin-top: 20px;">
+                        <div style="margin-top: 20px; display: flex; flex-direction: column; gap: 10px;">
                             <button type="button" id="btn-edit-pago" class="btn-primary">Editar Pago</button>
                             <button type="button" id="btn-cancel-pago" class="btn-cancelar"
-                                style="display:none; padding: 10px 20px; border-radius: 5px; border:1px; margin-left:10px;">Cancelar</button>
+                                style="display:none;">Cancelar</button>
                         </div>
                     </div>
 
-                    <!-- SECCIÓN: DIRECCIONES -->
+
                     <div id="section-direcciones" class="profile-section" style="display: none;">
                         <h4 style="margin-bottom: 10px;">Dirección de Envío</h4>
                         <label for="dir-envio-calle">Calle</label>
@@ -181,15 +178,15 @@
                         <label for="dir-fact-cp">Código Postal</label>
                         <input type="text" id="dir-fact-cp" placeholder="28080" readonly>
 
-                        <div style="margin-top: 20px;">
+                        <div style="margin-top: 20px; display: flex; flex-direction: column; gap: 10px;">
                             <button type="button" id="btn-edit-direcciones" class="btn-primary">Editar
                                 Direcciones</button>
                             <button type="button" id="btn-cancel-direcciones" class="btn-cancelar"
-                                style="display:none; padding: 10px 20px; border-radius: 5px; border:1px; margin-left:10px;">Cancelar</button>
+                                style="display:none;">Cancelar</button>
                         </div>
                     </div>
 
-                    <!-- SECCIÓN: OPCIONES DE CUENTA -->
+
                     <div id="section-cuenta" class="profile-section" style="display: none; text-align: center;">
                         <p style="color:#888; margin-bottom:20px;">
                             Esta acción eliminará permanentemente tu cuenta y todos los datos asociados.
@@ -203,7 +200,6 @@
 
                 </form>
 
-                <!-- SECCIÓN: PEDIDOS -->
                 <div id="section-pedidos" class="profile-section" style="display: none;">
                     <div class="date-filter"
                         style="margin-bottom: 20px; display: flex; gap: 10px; flex-wrap: wrap; align-items: center; padding: 15px; border-radius: 8px; border: 1px;">
@@ -227,7 +223,7 @@
                     </div>
                 </div>
 
-                <!-- SECCIÓN: LISTA DE DESEOS -->
+
                 <div id="section-wishlist" class="profile-section" style="display: none;">
                     <div class="date-filter"
                         style="margin-bottom: 20px; display: flex; gap: 10px; flex-wrap: wrap; align-items: center; padding: 15px; border-radius: 8px; border: 1px">
@@ -255,7 +251,7 @@
         </section>
     </main>
 
-    <!-- ===== MODALES DE ELIMINAR CUENTA ===== -->
+
     <div id="modal-delete-confirm" class="modal-overlay"
         style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); z-index:1000; justify-content:center; align-items:center;">
         <div class="modal-content"
@@ -291,7 +287,7 @@
         </div>
     </div>
 
-    <!-- ===== FOOTER ===== -->
+
     <footer>
         <div class="container">
             <div class="footer-links">

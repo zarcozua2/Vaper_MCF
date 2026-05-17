@@ -9,7 +9,7 @@ import tfg.vaperMCF.dto.request.DireccionRequestDto;
 @Mapper(componentModel = "spring")
 public interface DireccionMapper {
     @Mapping(target = "idDireccion", ignore = true)
-    @Mapping(target = "usuario", ignore = true) // Set manually at service
+    @Mapping(target = "usuario", ignore = true)
     Direccion toEntity(DireccionRequestDto request);
 
     DireccionDto toResponse(Direccion direccion);

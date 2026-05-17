@@ -28,7 +28,7 @@ public class CustomUserDetails implements UserDetails {
 
     @Override
     public String getUsername() {
-        return usuario.getEmail(); // El email es el username
+        return usuario.getEmail();
     }
 
     @Override

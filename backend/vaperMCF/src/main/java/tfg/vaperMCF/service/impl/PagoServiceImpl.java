@@ -18,7 +18,7 @@ public class PagoServiceImpl implements PagoService {
 
     @Autowired
     private PagoRepository pagoRepository;
-    
+
     @Autowired
     private PagoMapper pagoMapper;
 
@@ -39,18 +39,17 @@ public class PagoServiceImpl implements PagoService {
 
     @Override
     public PagoDto createPago(PagoRequestDto request) {
-        
+
         Pago entity = pagoMapper.toEntity(request);
         entity = pagoRepository.save(entity);
         return pagoMapper.toResponse(entity);
-        
+
     }
 
     @Override
     public PagoDto updatePago(Long id, PagoRequestDto request) {
         Pago existing = pagoRepository.findById(id)
                 .orElseThrow(() -> new AppExceptions.ResourceNotFoundException("Pago no encontrado"));
-        // TODO: Actualizacion manual requerida
         return pagoMapper.toResponse(existing);
     }
 

@@ -4,9 +4,7 @@ import { getUsuarioActual, fetchWithAuth } from './auth.js';
 import { API_BASE } from './config.js';
 import { mostrarMensaje } from './ui.js';
 
-// ─── Helpers ────────────────────────────────────────────────────────────────
 
-/** Genera el HTML de estrellas a partir de una puntuación (0-5, con medias) */
 function renderEstrellas(promedio) {
     const llenas = Math.floor(promedio);
     const media = promedio - llenas >= 0.5 ? 1 : 0;
@@ -14,7 +12,6 @@ function renderEstrellas(promedio) {
     return '★'.repeat(llenas) + (media ? '½' : '') + '☆'.repeat(vacias);
 }
 
-/** Carga las reseñas de un producto desde el API, las renderiza y gestiona el estado del formulario */
 async function cargarResenas(idProducto) {
     const commentsList = document.getElementById('comments-list');
     if (!commentsList) return;
@@ -27,7 +24,6 @@ async function cargarResenas(idProducto) {
         }
         const resenas = await res.json();
 
-        // ── Refrescar estrellas con la media real de la BD ──
         const estrellasEl = document.getElementById('detail-estrellas');
         const reviewCountEl = document.getElementById('detail-review-count');
         if (resenas.length > 0) {
@@ -40,7 +36,6 @@ async function cargarResenas(idProducto) {
             if (reviewCountEl) reviewCountEl.textContent = 'Sin valoraciones';
         }
 
-        // ── Renderizar lista de reseñas ──
         commentsList.innerHTML = '';
         if (resenas.length === 0) {
             commentsList.innerHTML = '<p style="color:#888;">Aún no hay reseñas para este producto. ¡Sé el primero!</p>';
@@ -62,7 +57,6 @@ async function cargarResenas(idProducto) {
             });
         }
 
-        // ── Comprobar si el usuario ya reseñó este producto ──
         const usuarioActual = getUsuarioActual();
         const addCommentBox = document.querySelector('.add-comment-box');
         if (usuarioActual && addCommentBox) {
@@ -84,7 +78,6 @@ async function cargarResenas(idProducto) {
     }
 }
 
-// ─── Inicialización de la página de detalle ──────────────────────────────────
 
 function initPaginaProducto() {
     const productoGuardado = JSON.parse(localStorage.getItem('vapermcf_producto_actual'));
@@ -100,7 +93,6 @@ function initPaginaProducto() {
     setTexto('detail-precio', `${productoGuardado.precio.toLocaleString('es-ES')}€`);
     setTexto('detail-descripcion', productoGuardado.descripcion);
 
-    // ── Estrellas de valoración media ──
     const promedio = productoGuardado.promedioPuntuacion ?? 0;
     const estrellasEl = document.getElementById('detail-estrellas');
     const reviewCountEl = document.getElementById('detail-review-count');
@@ -111,7 +103,6 @@ function initPaginaProducto() {
             : 'Sin valoraciones';
     }
 
-    // ── Stock ──
     const stockEl = document.getElementById('detail-stock');
     if (stockEl) {
         if (productoGuardado.stock > 0) {
@@ -123,7 +114,6 @@ function initPaginaProducto() {
         }
     }
 
-    // ── Controles de cantidad ──
     let currentQty = 1;
     const qtyVal = document.getElementById('qty-val');
     const btnMinus = document.getElementById('btn-qty-minus');
@@ -134,7 +124,6 @@ function initPaginaProducto() {
         btnPlus.onclick = () => { if (currentQty < productoGuardado.stock) { currentQty++; qtyVal.textContent = currentQty; } };
     }
 
-    // ── Botón añadir al carrito ──
     const btnAdd = document.getElementById('btn-single-add');
     if (btnAdd) {
         btnAdd.dataset.id = productoGuardado.idProducto;
@@ -147,7 +136,6 @@ function initPaginaProducto() {
         };
     }
 
-    // ── Botón wishlist ──
     const btnWishlist = document.getElementById('btn-single-wishlist');
     if (btnWishlist) {
         if (!getUsuarioActual()) {
@@ -159,11 +147,9 @@ function initPaginaProducto() {
         }
     }
 
-    // ── Cargar reseñas reales desde el API ──
     cargarResenas(productoGuardado.idProducto);
 }
 
-// ─── Formulario de reseña ────────────────────────────────────────────────────
 
 const formResena = document.getElementById('form-resena');
 if (formResena) {
@@ -239,7 +225,6 @@ if (formResena) {
 
                 formResena.reset();
 
-                // Ocultar formulario: ya no puede publicar otra reseña
                 formResena.closest('.add-comment-box').innerHTML =
                     '<p style="color:#27ae60; font-weight:bold;">✔ Tu reseña ha sido publicada. ¡Gracias!</p>';
             })
@@ -252,7 +237,6 @@ if (formResena) {
     });
 }
 
-// ─── Sincronización del botón wishlist ──────────────────────────────────────
 
 document.addEventListener('wishlistUpdated', (e) => {
     const btnWishlist = document.getElementById('btn-single-wishlist');
@@ -261,7 +245,6 @@ document.addEventListener('wishlistUpdated', (e) => {
     }
 });
 
-// ─── Arranque ────────────────────────────────────────────────────────────────
 
 if (document.getElementById('detail-nombre')) {
     initPaginaProducto();

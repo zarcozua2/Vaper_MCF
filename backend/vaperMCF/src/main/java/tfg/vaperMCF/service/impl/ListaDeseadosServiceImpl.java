@@ -20,10 +20,10 @@ public class ListaDeseadosServiceImpl implements ListaDeseadosService {
 
     @Autowired
     private ListaDeseadosRepository listadeseadosRepository;
-    
+
     @Autowired
     private tfg.vaperMCF.repository.ProductoRepository productoRepository;
-    
+
     @Autowired
     private ListaDeseadosMapper listadeseadosMapper;
 
@@ -51,7 +51,6 @@ public class ListaDeseadosServiceImpl implements ListaDeseadosService {
     public ListaDeseadosDto updateListaDeseados(Long id, ListaDeseadosDto request) {
         ListaDeseados existing = listadeseadosRepository.findById(id)
                 .orElseThrow(() -> new AppExceptions.ResourceNotFoundException("ListaDeseados no encontrado"));
-        // TODO: Actualizacion manual requerida
         return listadeseadosMapper.toResponse(existing);
     }
 
@@ -62,17 +61,17 @@ public class ListaDeseadosServiceImpl implements ListaDeseadosService {
         }
         listadeseadosRepository.deleteById(id);
     }
-    
+
     @Override
     public void addProducto(Long idLista, Long idProducto) {
         ListaDeseados lista = listadeseadosRepository.findById(idLista)
-            .orElseThrow(() -> new AppExceptions.ResourceNotFoundException("Lista de deseados no encontrada"));
+                .orElseThrow(() -> new AppExceptions.ResourceNotFoundException("Lista de deseados no encontrada"));
         tfg.vaperMCF.model.Producto producto = productoRepository.findById(idProducto)
-            .orElseThrow(() -> new AppExceptions.ResourceNotFoundException("Producto no encontrado"));
-            
+                .orElseThrow(() -> new AppExceptions.ResourceNotFoundException("Producto no encontrado"));
+
         boolean exists = lista.getDetalles().stream()
-            .anyMatch(d -> d.getProducto().getIdProducto().equals(idProducto));
-            
+                .anyMatch(d -> d.getProducto().getIdProducto().equals(idProducto));
+
         if (!exists) {
             tfg.vaperMCF.model.DetalleListaDeseados detalle = new tfg.vaperMCF.model.DetalleListaDeseados();
             detalle.setListaDeseados(lista);
@@ -86,8 +85,8 @@ public class ListaDeseadosServiceImpl implements ListaDeseadosService {
     @Override
     public void removeProducto(Long idLista, Long idProducto) {
         ListaDeseados lista = listadeseadosRepository.findById(idLista)
-            .orElseThrow(() -> new AppExceptions.ResourceNotFoundException("Lista de deseados no encontrada"));
-            
+                .orElseThrow(() -> new AppExceptions.ResourceNotFoundException("Lista de deseados no encontrada"));
+
         lista.getDetalles().removeIf(d -> d.getProducto().getIdProducto().equals(idProducto));
         listadeseadosRepository.save(lista);
     }
