@@ -1,7 +1,7 @@
 import { API_BASE } from './config.js';
 import { getUsuarioActual, fetchWithAuth, refrescarUsuario } from './auth.js';
 import { cart, guardarCarrito, actualizarCarritoUI } from './cart.js';
-import { mostrarMensaje } from './ui.js';
+import { mostrarMensaje, validarCaducidad, validarEmail } from './ui.js';
 
 function mostrarErrorCheckout(msg) {
     const el = document.getElementById('checkout-error');
@@ -104,6 +104,17 @@ document.addEventListener('DOMContentLoaded', async () => {
         });
     }
 
+    const inputCaducidad = document.getElementById('tarjeta-caducidad');
+    if (inputCaducidad) {
+        inputCaducidad.addEventListener('input', (e) => {
+            let val = e.target.value.replace(/\D/g, '');
+            if (val.length > 2) {
+                val = val.substring(0, 2) + '/' + val.substring(2, 4);
+            }
+            e.target.value = val;
+        });
+    }
+
     const checkoutForm = document.getElementById('form-checkout') || document.getElementById('checkout-form');
     if (checkoutForm) {
         checkoutForm.addEventListener('submit', async (e) => {
@@ -155,13 +166,22 @@ document.addEventListener('DOMContentLoaded', async () => {
             const telInput = getVal('telefono');
             const prefijoTelefono = getVal('prefijo-telefono') || '+34';
             const telefonoContacto = telInput ? (prefijoTelefono + " " + telInput) : null;
+            const correoVal = getVal('correo');
 
-            if (!dni || !direccion || !cp || !ciudad || !telInput) {
-                mostrarErrorCheckout('Rellena todos los campos obligatorios, incluyendo direcciones, DNI y teléfono.');
+            if (!dni || !direccion || !cp || !ciudad || !telInput || !correoVal) {
+                mostrarErrorCheckout('Rellena todos los campos obligatorios, incluyendo direcciones, DNI, correo y teléfono.');
+                return;
+            }
+            if (!validarEmail(correoVal)) {
+                mostrarErrorCheckout('El correo electrónico introducido no es válido.');
                 return;
             }
             if (!tarjetaCredito || !tarjetaCaducidad || !cvv) {
                 mostrarErrorCheckout('Rellena los datos de la tarjeta.');
+                return;
+            }
+            if (!validarCaducidad(tarjetaCaducidad)) {
+                mostrarErrorCheckout('La fecha de caducidad no es válida o la tarjeta está caducada.');
                 return;
             }
 

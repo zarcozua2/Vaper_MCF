@@ -256,8 +256,8 @@ if (formResena) {
 
 document.addEventListener('wishlistUpdated', (e) => {
     const btnWishlist = document.getElementById('btn-single-wishlist');
-    if (btnWishlist && e.detail.idProducto === parseInt(btnWishlist.dataset.id)) {
-        btnWishlist.textContent = wishlist.some(i => i.idProducto === e.detail.idProducto) ? '❤️' : '🤍';
+    if (btnWishlist && (e.detail.idProducto === -1 || e.detail.idProducto === parseInt(btnWishlist.dataset.id))) {
+        btnWishlist.textContent = wishlist.some(i => i.idProducto === parseInt(btnWishlist.dataset.id)) ? '❤️' : '🤍';
     }
 });
 

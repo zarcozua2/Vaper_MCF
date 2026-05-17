@@ -138,10 +138,21 @@
 
                     <!-- SECCIÓN: PAGO (tarjeta enmascarada) -->
                     <div id="section-pago" class="profile-section" style="display: none;">
-                        <label for="pago-tarjeta">Tarjeta de Crédito</label>
-                        <input type="text" id="pago-tarjeta" placeholder="•••• •••• •••• ••••" readonly>
-                        <p style="font-size:0.85em; color:#888; margin-top:4px;">Los números se muestran enmascarados
-                            por seguridad.</p>
+                        <div style="display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 10px;">
+                            <div>
+                                <label for="pago-tarjeta">Tarjeta de Crédito</label>
+                                <input type="text" id="pago-tarjeta" placeholder="•••• •••• •••• ••••" readonly>
+                            </div>
+                            <div>
+                                <label for="pago-caducidad">Caducidad</label>
+                                <input type="text" id="pago-caducidad" placeholder="MM/AA" maxlength="5" readonly>
+                            </div>
+                            <div>
+                                <label for="pago-cvv">CVV</label>
+                                <input type="text" id="pago-cvv" placeholder="123" maxlength="3" readonly>
+                            </div>
+                        </div>
+                        <p style="font-size:0.85em; color:#888; margin-top:4px;">Los números se muestran enmascarados por seguridad.</p>
 
                         <div style="margin-top: 20px;">
                             <button type="button" id="btn-edit-pago" class="btn-primary">Editar Pago</button>
@@ -267,7 +278,7 @@
             <h3>Código de Verificación</h3>
             <p style="margin:10px 0;">Te hemos enviado un código a tu correo electrónico. Introdúcelo a continuación
                 para confirmar la eliminación de la cuenta.</p>
-            <input type="text" id="input-delete-code" placeholder="Código de 6 dígitos"
+            <input type="text" id="input-delete-code" placeholder="Código de 6 dígitos" maxlength="6" type="number"
                 style="width:100%; padding:7px; margin:10px 0; border:1px solid #ccc; border-radius:5px; text-align:center; font-size:1.2em; letter-spacing:2px;">
             <div style="margin-top:20px; display:flex; gap:10px; justify-content:center;">
                 <button type="button" id="btn-modal-cancelar-verify"

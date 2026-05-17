@@ -1,7 +1,7 @@
 import { API_BASE } from './config.js';
 import { cart, guardarCarrito } from './cart.js';
 import { fetchWithAuth } from './auth.js';
-import { mostrarMensaje } from './ui.js';
+import { mostrarMensaje, validarCaducidad } from './ui.js';
 
 let checkoutData = JSON.parse(sessionStorage.getItem('vapermcf_checkout_data'));
 
@@ -73,6 +73,17 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('input-tarjeta').value = checkoutData.tarjetaCredito || '';
 
     // Manejar Edición de Tarjeta
+    const inputCaducidad = document.getElementById('input-caducidad');
+    if (inputCaducidad) {
+        inputCaducidad.addEventListener('input', (e) => {
+            let val = e.target.value.replace(/\D/g, '');
+            if (val.length > 2) {
+                val = val.substring(0, 2) + '/' + val.substring(2, 4);
+            }
+            e.target.value = val;
+        });
+    }
+
     const btnSavePago = document.getElementById('btn-save-pago');
     if (btnSavePago) {
         btnSavePago.addEventListener('click', async () => {
@@ -83,6 +94,10 @@ document.addEventListener('DOMContentLoaded', () => {
             
             if (!nuevaTarjeta || nuevaTarjeta.trim() === '' || !caducidad || !cvv) {
                 mostrarMensaje('Introduce correctamente todos los datos de la tarjeta.', 'error');
+                return;
+            }
+            if (!validarCaducidad(caducidad)) {
+                mostrarMensaje('La fecha de caducidad no es válida o la tarjeta está caducada.', 'error');
                 return;
             }
             

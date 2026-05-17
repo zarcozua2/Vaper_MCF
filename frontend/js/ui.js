@@ -148,3 +148,25 @@ export function mostrarMensaje(mensaje, tipo = 'error') {
         setTimeout(() => toast.remove(), 300); // Wait for transition
     }, 3000);
 }
+
+export function validarEmail(email) {
+    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+}
+
+export function validarCaducidad(caducidad) {
+    if (!caducidad || caducidad.length !== 5) return false;
+    const [mesStr, anioStr] = caducidad.split('/');
+    const mes = parseInt(mesStr, 10);
+    const anio = parseInt(anioStr, 10);
+    
+    if (isNaN(mes) || isNaN(anio) || mes < 1 || mes > 12) return false;
+    
+    const now = new Date();
+    const currentYear = parseInt(now.getFullYear().toString().slice(-2), 10);
+    const currentMonth = now.getMonth() + 1;
+    
+    if (anio < currentYear) return false;
+    if (anio === currentYear && mes < currentMonth) return false;
+    
+    return true;
+}

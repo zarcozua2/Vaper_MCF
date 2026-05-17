@@ -1,6 +1,6 @@
 import { fetchWithAuth, getUsuarioActual } from '../auth.js';
 import { API_BASE } from '../config.js';
-import { mostrarMensaje } from '../ui.js';
+import { mostrarMensaje, validarEmail } from '../ui.js';
 
 export function renderSeguridad(u) {
     const secEmail = document.getElementById('sec-email');
@@ -61,13 +61,24 @@ export function initSeguridad(reloadCallback) {
     btnEditSeguridad.addEventListener('click', async () => {
         if (modoSeguridadEdicion) {
             const email = document.getElementById('sec-email')?.value?.trim();
+            if (email && !validarEmail(email)) {
+                mostrarMensaje('Por favor, introduce un correo electrónico válido.', 'error');
+                return;
+            }
+            
             const telRaw = document.getElementById('sec-telefono')?.value?.trim();
             const passNueva = document.getElementById('sec-pass-nueva')?.value;
             const passConfirmar = document.getElementById('sec-pass-confirmar')?.value;
 
-            if (passNueva && passNueva !== passConfirmar) {
-                mostrarMensaje('Las contraseñas nuevas no coinciden.', 'error');
-                return;
+            if (passNueva) {
+                if (passNueva.length < 6) {
+                    mostrarMensaje('La nueva contraseña debe tener al menos 6 caracteres.', 'error');
+                    return;
+                }
+                if (passNueva !== passConfirmar) {
+                    mostrarMensaje('Las contraseñas nuevas no coinciden.', 'error');
+                    return;
+                }
             }
 
             const dto = {};

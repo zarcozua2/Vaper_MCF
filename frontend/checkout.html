@@ -102,8 +102,11 @@
                     <div>
                         <label>Teléfono de Contacto</label>
                         <div style="display: flex; gap: 10px;">
-                            <input type="text" id="prefijo-telefono" value="+34" readonly style="width: 60px; background-color: #f1f2f6; text-align: center; color: #7f8c8d; border: 1px solid #ccc; border-radius: 5px;" tabindex="-1">
-                            <input type="tel" id="telefono" placeholder="600000000" pattern="[0-9]{9}" title="Debe contener 9 dígitos" required style="flex-grow: 1;">
+                            <input type="text" id="prefijo-telefono" value="+34" readonly
+                                style="width: 60px; background-color: #f1f2f6; text-align: center; color: #7f8c8d; border: 1px solid #ccc; border-radius: 5px;"
+                                tabindex="-1">
+                            <input type="tel" id="telefono" placeholder="600000000" pattern="[0-9]{9}"
+                                title="Debe contener 9 dígitos" required style="flex-grow: 1;">
                         </div>
                     </div>
 
@@ -120,7 +123,7 @@
                     </div>
                     <div>
                         <label>CP</label>
-                        <input type="text" id="cp" maxlength="5" required>
+                        <input type="number" id="cp" maxlength="5" required>
                     </div>
                     <div>
                         <label>Ciudad</label>
@@ -129,7 +132,8 @@
 
                     <div class="full-width" style="margin-top: 15px;">
                         <input type="checkbox" id="misma-facturacion" checked>
-                        <label for="misma-facturacion" style="display:inline; font-weight:normal; cursor:pointer;">Mi dirección de facturación es la misma que la de envío</label>
+                        <label for="misma-facturacion" style="display:inline; font-weight:normal; cursor:pointer;">Mi
+                            dirección de facturación es la misma que la de envío</label>
                     </div>
 
                     <div id="facturacion-section" style="display:none;" class="full-width">
@@ -141,7 +145,7 @@
                             </div>
                             <div>
                                 <label>CP Facturación</label>
-                                <input type="text" id="cp-fact" maxlength="5">
+                                <input type="number" id="cp-fact" maxlength="5">
                             </div>
                             <div>
                                 <label>Ciudad Facturación</label>
@@ -166,21 +170,24 @@
                     <div class="full-width card-details" style="margin-top: 15px;">
                         <div>
                             <label>Número de Tarjeta</label>
-                            <input type="text" id="tarjeta-numero" placeholder="0000 0000 0000 0000" maxlength="19" required>
+                            <input type="number" id="tarjeta-numero" placeholder="0000 0000 0000 0000" maxlength="16"
+                                required>
                         </div>
                         <div>
                             <label>Caducidad</label>
-                            <input type="text" id="tarjeta-caducidad" placeholder="MM/AA" maxlength="5" required>
+                            <input type="number" id="tarjeta-caducidad" placeholder="MM/AA" maxlength="5" required>
                         </div>
                         <div>
                             <label>CVV</label>
-                            <input type="text" id="tarjeta-cvv" placeholder="123" maxlength="3" required>
+                            <input type="number" id="tarjeta-cvv" placeholder="123" maxlength="3" required>
                         </div>
                     </div>
 
                     <div class="full-width" style="margin-top: 10px;">
                         <input type="checkbox" id="chk-guardar-tarjeta">
-                        <label for="chk-guardar-tarjeta" style="display:inline; font-weight:normal; cursor:pointer;">Guardar tarjeta para futuras compras</label>
+                        <label for="chk-guardar-tarjeta"
+                            style="display:inline; font-weight:normal; cursor:pointer;">Guardar tarjeta para futuras
+                            compras</label>
                     </div>
 
                     <p class="form-error full-width" id="checkout-error"></p>

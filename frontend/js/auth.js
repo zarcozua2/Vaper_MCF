@@ -1,5 +1,5 @@
 import { API_BASE } from './config.js';
-import { actualizarHeaderSesion, mostrarMensaje } from './ui.js';
+import { actualizarHeaderSesion, mostrarMensaje, validarEmail } from './ui.js';
 import { limpiarWishlist, cargarWishlist } from './wishlist.js';
 
 export function getUsuarioActual() {
@@ -262,6 +262,10 @@ export function initAuth() {
                 mostrarError('login-error', 'Por favor, rellena todos los campos.');
                 return;
             }
+            if (!validarEmail(email)) {
+                mostrarError('login-error', 'Por favor, introduce un correo electrónico válido.');
+                return;
+            }
 
             // UI Feedback
             const textoOriginal = btnLoginSubmit.textContent;
@@ -313,6 +317,14 @@ export function initAuth() {
 
             if (!nombre || !email || !contrasenia) {
                 mostrarError('registro-error', 'Por favor, rellena todos los campos.');
+                return;
+            }
+            if (!validarEmail(email)) {
+                mostrarError('registro-error', 'Por favor, introduce un correo electrónico válido.');
+                return;
+            }
+            if (contrasenia.length < 6) {
+                mostrarError('registro-error', 'La contraseña debe tener al menos 6 caracteres.');
                 return;
             }
 
@@ -402,6 +414,10 @@ export function initAuth() {
             resetEmail = document.getElementById('olvido-email')?.value.trim();
             if (!resetEmail) {
                 mostrarError('olvido-error', 'Por favor, introduce tu correo electrónico.');
+                return;
+            }
+            if (!validarEmail(resetEmail)) {
+                mostrarError('olvido-error', 'Por favor, introduce un correo electrónico válido.');
                 return;
             }
             
