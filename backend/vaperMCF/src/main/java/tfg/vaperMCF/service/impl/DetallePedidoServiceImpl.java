@@ -57,6 +57,13 @@ public class DetallePedidoServiceImpl implements DetallePedidoService {
         Producto producto = productoRepository.findById(request.getIdProducto())
                 .orElseThrow(() -> new AppExceptions.ResourceNotFoundException("Producto no encontrado con id: " + request.getIdProducto()));
 
+        if (producto.getStock() < request.getCantidad()) {
+            throw new AppExceptions.BadRequestException("Stock insuficiente para el producto: " + producto.getNombre());
+        }
+
+        producto.setStock(producto.getStock() - request.getCantidad());
+        productoRepository.save(producto);
+
         DetallePedido detalle = new DetallePedido();
         detalle.setPedido(pedido);
         detalle.setProducto(producto);

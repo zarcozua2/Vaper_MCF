@@ -14,6 +14,9 @@ import tfg.vaperMCF.repository.UsuarioRepository;
 import tfg.vaperMCF.repository.DireccionRepository;
 import tfg.vaperMCF.repository.DescuentoRepository;
 import tfg.vaperMCF.repository.PedidoRepository;
+import tfg.vaperMCF.repository.ProductoRepository;
+import tfg.vaperMCF.model.Producto;
+import tfg.vaperMCF.model.DetallePedido;
 import tfg.vaperMCF.service.PedidoService;
 import tfg.vaperMCF.service.EmailService;
 
@@ -25,6 +28,9 @@ public class PedidoServiceImpl implements PedidoService {
 
     @Autowired
     private PedidoRepository pedidoRepository;
+    
+    @Autowired
+    private ProductoRepository productoRepository;
     
     @Autowired
     private PedidoMapper pedidoMapper;
@@ -185,6 +191,28 @@ public class PedidoServiceImpl implements PedidoService {
     pago.setEstado("COMPLETADO");
     pago.setIdTransaccionExterna("SIM_PAGO_" + System.currentTimeMillis());
     entity.getPagos().add(pago);
+
+    // Restar stock
+    if (entity.getDetalles() != null) {
+        for (DetallePedido dp : entity.getDetalles()) {
+            if (dp.getProducto() != null && dp.getProducto().getIdProducto() != null) {
+                Producto prod = productoRepository.findById(dp.getProducto().getIdProducto())
+                        .orElseThrow(() -> new AppExceptions.ResourceNotFoundException("Producto no encontrado: " + dp.getProducto().getIdProducto()));
+                
+                if (prod.getStock() < dp.getCantidad()) {
+                    throw new AppExceptions.BadRequestException("Stock insuficiente para el producto: " + prod.getNombre());
+                }
+                
+                prod.setStock(prod.getStock() - dp.getCantidad());
+                productoRepository.save(prod);
+                
+                // Asegurar que el detalle apunta a la instancia completa del producto
+                dp.setProducto(prod);
+                // Asegurar que el detalle tiene referencia al pedido
+                dp.setPedido(entity);
+            }
+        }
+    }
 
     entity = pedidoRepository.save(entity);
     return pedidoMapper.toResponse(entity);
