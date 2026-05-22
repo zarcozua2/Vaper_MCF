@@ -9,26 +9,24 @@ import java.time.LocalDateTime;
 
 @RestControllerAdvice
 public class GlobalException {
-	
-	//Error 404
+
     @ExceptionHandler(AppExceptions.ResourceNotFoundException.class)
     public ResponseEntity<ErrorResponse> handleNotFound(AppExceptions.ResourceNotFoundException ex) {
         return crearRespuestaError(ex.getMessage(), HttpStatus.NOT_FOUND);
     }
     
-    //Error 400
+
     @ExceptionHandler(AppExceptions.BadRequestException.class)
     public ResponseEntity<ErrorResponse> handleBadRequest(AppExceptions.BadRequestException ex) {
         return crearRespuestaError(ex.getMessage(), HttpStatus.BAD_REQUEST);
     }
-    
-    //Error 401
+
     @ExceptionHandler(AppExceptions.UnauthorizedException.class)
     public ResponseEntity<ErrorResponse> handleNotAuthorized(AppExceptions.UnauthorizedException ex) {
         return crearRespuestaError(ex.getMessage(), HttpStatus.UNAUTHORIZED);
     }
     
-    //Error 500
+  
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ErrorResponse> handleGeneralException(Exception ex) { 
         return crearRespuestaError("Ha ocurrido un error inesperado en el servidor", HttpStatus.INTERNAL_SERVER_ERROR);
